@@ -24,26 +24,27 @@
       <main class="lab">
         <svg class="lab-apparatus" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <path class="spectrum-line" d="M-40 138 C260 32 440 88 670 120 S1120 182 1480 48" />
-          <path class="metal-line" d="M302 160 V706 M204 720 H408" />
-          <path class="metal-thin" d="M302 292 H490 M302 520 H190" />
-          <circle class="clamp" cx="491" cy="292" r="15" />
-          <circle class="clamp" cx="191" cy="520" r="15" />
-          <path class="glass" d="M528 112 H716 L669 192 H575 Z" />
-          <path class="glass-highlight" d="M540 122 H699 M579 192 V243" />
-          <path class="glass" d="M585 242 H662 V291 H585 Z" />
-          <path class="liquid-blue" d="M591 267 H656 V287 H591 Z" />
-          <path class="glass" d="M179 348 H229 V566 Q229 585 210 585 H198 Q179 585 179 566 Z" />
-          <path class="liquid-green" d="M185 455 H223 V564 Q223 578 210 578 H198 Q185 578 185 564 Z" />
-          <path class="glass-highlight" d="M188 361 V538" />
-          <path class="glass" d="M93 583 H225 L257 708 Q261 734 231 734 H89 Q62 734 68 708 Z" />
-          <path class="liquid-pink" d="M80 668 Q163 648 244 668 L253 708 Q256 727 231 727 H89 Q70 727 73 708 Z" />
-          <path class="glass-highlight" d="M103 598 L82 690" />
+          <path class="metal-line" d="M180 230 V700 M120 710 H240" />
+          <path class="metal-thin" d="M180 360 H270 M180 520 H150" />
+          <circle class="clamp" cx="270" cy="360" r="13" />
+          <circle class="clamp" cx="150" cy="520" r="13" />
+          <path class="glass" d="M125 430 H205 L220 470 V620 Q220 645 195 645 H135 Q110 645 110 620 V470 Z" />
+          <path class="liquid-green" d="M115 540 H215 V620 Q215 640 195 640 H135 Q115 640 115 620 Z" />
+          <path class="glass-highlight" d="M125 450 V610" />
+          <rect class="glass" x="150" y="360" width="60" height="65" rx="10" />
+          <path class="liquid-blue" d="M155 395 H205 V415 H155 Z" />
+          <path class="metal-thin" d="M180 395 H300" />
+          <circle class="clamp" cx="300" cy="395" r="12" />
+          <path class="glass" d="M300 395 C420 250 500 210 635 210" />
+          <path class="glass-highlight" d="M305 390 C425 255 500 220 630 220" />
+          <path class="metal-thin" d="M480 210 H810" />
+          <circle class="clamp" cx="635" cy="210" r="10" />
           <path class="glass secondary-instrument" d="M1108 348 H1156 V576 Q1156 595 1137 595 H1127 Q1108 595 1108 576 Z" />
           <path class="liquid-blue secondary-instrument" d="M1114 465 H1150 V574 Q1150 588 1137 588 H1127 Q1114 588 1114 574 Z" />
           <path class="glass-highlight secondary-instrument" d="M1117 361 V449" />
           <path class="metal-thin secondary-instrument" d="M1159 430 H1240 M1159 582 H1260" />
           <g class="scan-labels">
-            <text x="86" y="320">DISTILLATION / 01</text>
+            <text x="86" y="320">REAGENT / 01</text>
             <text x="1090" y="320">SAMPLE INPUT</text>
             <text x="1110" y="760">STABLE · 60 HZ</text>
           </g>
@@ -69,10 +70,12 @@
           <section class="receiver" aria-label="LLM 合成游戏区">
             <div class="receiver-label">TRANSPARENT RECEIVER</div>
             <div class="capacity-line"><span>容量警戒线</span></div>
+            <div id="drop-nozzle" class="drop-nozzle" aria-hidden="true"><svg viewBox="0 0 24 36"><path class="glass" d="M7 0H17V22L14 34H10L7 22Z" /><path class="glass-highlight" d="M10 3V21" /></svg></div>
             <canvas id="game-canvas" aria-label="移动鼠标或手指瞄准，点击或松手投下模型"></canvas>
-            <div id="game-over" class="game-over" hidden>
+            <div id="game-over" class="game-over" role="dialog" aria-modal="false" aria-labelledby="game-over-title" hidden>
+              <button id="game-over-close" class="game-over-close" type="button" aria-label="关闭结算并查看最终盘面">×</button>
               <div class="eyebrow">EXPERIMENT COMPLETE</div>
-              <h2>本次实验完成</h2>
+              <h2 id="game-over-title">本次实验完成</h2>
               <p>得分 <strong id="final-score">0</strong></p>
               <p>最高合成等级 <strong id="final-level">1</strong> / 11</p>
               <button id="game-over-restart" class="button" type="button">再做一次实验</button>

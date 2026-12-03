@@ -95,6 +95,9 @@ async function start() {
       onRequestRestart: () => {
         if (window.confirm('确定清空当前盘面并重新开始吗？')) game.reset();
       },
+      onAim: x => {
+        byId('drop-nozzle').style.setProperty('--nozzle-x', `${x / 330 * 100}%`);
+      },
     });
     if (debugEnabled) Object.assign(window, { __logoGame: game });
     const restart = () => {
@@ -102,6 +105,7 @@ async function start() {
     };
     byId('restart').addEventListener('click', restart);
     byId('game-over-restart').addEventListener('click', () => game.reset());
+    byId('game-over-close').addEventListener('click', () => { gameOver.hidden = true; });
     modeToggle.addEventListener('change', () => game.setRotationMode(modeToggle.checked));
     muteButton.textContent = game.isMuted() ? '声音：关' : '声音：开';
     muteButton.addEventListener('click', () => { muteButton.textContent = game.toggleMute() ? '声音：关' : '声音：开'; });

@@ -36,6 +36,7 @@ interface Callbacks {
   onUpdate: (snapshot: GameSnapshot, chain: SelectionItem[]) => void;
   onGameOver: (snapshot: GameSnapshot) => void;
   onRequestRestart: () => void;
+  onAim?: (x: number) => void;
 }
 
 interface SavedBody {
@@ -452,6 +453,7 @@ export class LogoGame {
     context.clearRect(0, 0, WIDTH, HEIGHT);
     const showAim = !this.gameOver && !this.paused && !this.activeDrop;
     const x = this.clampX(this.currentX);
+    this.callbacks.onAim?.(x);
     if (showAim) {
       context.save();
       context.strokeStyle = 'rgba(45, 140, 255, .42)';
