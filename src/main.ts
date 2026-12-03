@@ -29,8 +29,10 @@ document.title = t(isClamp ? 'clampPageTitle' : 'pageTitle');
 bindLanguage(() => refresh?.());
 
 const backgroundButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-background]')];
+let currentBackground = 'line';
 function setBackground(mode: string) {
   const background = mode === 'watercolor' ? 'watercolor' : 'line';
+  currentBackground = background;
   const lab = document.querySelector<HTMLElement>('.lab');
   lab?.classList.add('has-image');
   lab?.style.setProperty('background-image', `url('/background-${background}.webp')`);
@@ -44,7 +46,9 @@ function setBackground(mode: string) {
   window.history.replaceState(null, '', url);
 }
 setBackground(new URLSearchParams(location.search).get('bg') ?? 'line');
-for (const button of backgroundButtons) button.addEventListener('click', () => setBackground(button.dataset.background!));
+for (const button of backgroundButtons) {
+  button.addEventListener('click', () => setBackground(currentBackground === 'watercolor' ? 'line' : 'watercolor'));
+}
 
 let onChainReorder: ((chain: SelectionItem[]) => void) | undefined;
 let chainDrag: {
