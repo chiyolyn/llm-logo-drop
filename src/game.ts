@@ -12,6 +12,7 @@ const STORAGE_VARIANT = document.documentElement.dataset.gameVariant;
 const SAVE_KEY = STORAGE_VARIANT ? `llm-logo-drop-save-${STORAGE_VARIANT}-v2` : 'llm-logo-drop-save-v2';
 const BEST_KEY = STORAGE_VARIANT ? `llm-logo-drop-best-${STORAGE_VARIANT}` : 'llm-logo-drop-best';
 const SETTINGS_KEY = STORAGE_VARIANT ? `llm-logo-drop-settings-${STORAGE_VARIANT}` : 'llm-logo-drop-settings';
+const ORDER_KEY = STORAGE_VARIANT ? `llm-logo-drop-order-${STORAGE_VARIANT}` : 'llm-logo-drop-order';
 const RADII = [12.2, 16.1, 22.4, 26.3, 33.2, 41.9, 48.3, 59.1, 66.2, 81, 96];
 
 interface PieceMeta {
@@ -240,6 +241,13 @@ export class LogoGame {
   private buildChain() {
     const main = this.selection.filter(item => item.role === 'main').sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
     this.chain = [...main];
+    const savedOrder = this.readJson(ORDER_KEY);
+    if (!this.rotationMode && Array.isArray(savedOrder)) {
+      const mainById = new Map(main.map(item => [item.provider_id, item]));
+      if (savedOrder.length === main.length && new Set(savedOrder).size === main.length && savedOrder.every(id => mainById.has(id))) {
+        this.chain = savedOrder.map(id => mainById.get(id)!);
+      }
+    }
     if (!this.rotationMode) return;
     const backups = this.selection.filter(item => item.role === 'backup');
     const shuffledBackups = [...backups].sort(() => Math.random() - 0.5).slice(0, 2);
@@ -606,6 +614,15 @@ export class LogoGame {
     this.callbacks.onUpdate(this.snapshot(), this.chain);
   }
 
+  setChainOrder(order: string[]) {
+    const main = this.selection.filter(item => item.role === 'main');
+    const mainById = new Map(main.map(item => [item.provider_id, item]));
+    if (order.length !== main.length || new Set(order).size !== main.length || !order.every(id => mainById.has(id))) return;
+    this.chain = order.map(id => mainById.get(id)!);
+    try { localStorage.setItem(ORDER_KEY, JSON.stringify(order)); } catch { /* Storage is optional. */ }
+    this.reset();
+  }
+
   setRotationMode(enabled: boolean) {
     this.rotationMode = enabled;
     const settings = (this.readJson(SETTINGS_KEY) as { muted?: boolean } | null) ?? {};
@@ -639,6 +656,7 @@ export class LogoGame {
       localStorage.removeItem(SAVE_KEY);
       localStorage.removeItem(BEST_KEY);
       localStorage.removeItem(SETTINGS_KEY);
+      localStorage.removeItem(ORDER_KEY);
     } catch { /* Storage is optional. */ }
     this.best = 0;
     this.muted = false;

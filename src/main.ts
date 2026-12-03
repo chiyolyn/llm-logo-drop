@@ -46,6 +46,23 @@ function setBackground(mode: string) {
 setBackground(new URLSearchParams(location.search).get('bg') ?? 'line');
 for (const button of backgroundButtons) button.addEventListener('click', () => setBackground(button.dataset.background!));
 
+let onChainReorder: ((chain: SelectionItem[]) => void) | undefined;
+let chainDrag: {
+  pointerId: number;
+  providerId: string;
+  startX: number;
+  startY: number;
+  moved: boolean;
+  target: HTMLElement | null;
+} | null = null;
+
+function clearChainDrag() {
+  chainDrag = null;
+  chainElement.querySelectorAll('.is-dragging, .is-drag-target').forEach(element => {
+    element.classList.remove('is-dragging', 'is-drag-target');
+  });
+}
+
 function renderChain(snapshot: GameSnapshot, chain: SelectionItem[]) {
   const key = chain.map(item => item.provider_id).join(',');
   if (key !== chainKey) {
@@ -62,11 +79,49 @@ function renderChain(snapshot: GameSnapshot, chain: SelectionItem[]) {
       const element = document.createElement('div');
       element.className = 'chain-item';
       element.dataset.level = String(index + 1);
+      element.dataset.providerId = item.provider_id;
       element.title = `${index + 1}. ${item.name} · ${item.model}`;
       const image = document.createElement('img');
       image.src = `/logos/${item.provider_id}.png`;
       image.alt = item.name;
+      image.draggable = false;
       element.append(image);
+      element.addEventListener('pointerdown', event => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        chainDrag = { pointerId: event.pointerId, providerId: item.provider_id, startX: event.clientX, startY: event.clientY, moved: false, target: null };
+        element.setPointerCapture(event.pointerId);
+      });
+      element.addEventListener('pointermove', event => {
+        const drag = chainDrag;
+        if (!drag || drag.pointerId !== event.pointerId) return;
+        if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 5) return;
+        if (!drag.moved) {
+          drag.moved = true;
+          element.classList.add('is-dragging');
+        }
+        event.preventDefault();
+        drag.target?.classList.remove('is-drag-target');
+        const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('.chain-item') ?? null;
+        drag.target = hit && chainElement.contains(hit) && hit !== element ? hit : null;
+        drag.target?.classList.add('is-drag-target');
+      });
+      element.addEventListener('pointerup', event => {
+        const drag = chainDrag;
+        if (!drag || drag.pointerId !== event.pointerId) return;
+        const fromIndex = chain.findIndex(entry => entry.provider_id === drag.providerId);
+        const toIndex = chain.findIndex(entry => entry.provider_id === drag.target?.dataset.providerId);
+        const moved = drag.moved;
+        if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId);
+        clearChainDrag();
+        if (!moved || fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
+        const reordered = [...chain];
+        const [movedItem] = reordered.splice(fromIndex, 1);
+        reordered.splice(toIndex, 0, movedItem);
+        onChainReorder?.(reordered);
+      });
+      element.addEventListener('pointercancel', clearChainDrag);
+      element.addEventListener('dragstart', event => event.preventDefault());
       return element;
     }));
   }
@@ -111,6 +166,14 @@ async function start() {
         byId('drop-nozzle').style.setProperty('--nozzle-x', `${x / 330 * 100}%`);
       },
     });
+    onChainReorder = reordered => {
+      if (!lastSnapshot) return;
+      if (!window.confirm(t('chainReorderConfirm'))) {
+        renderChain(lastSnapshot, lastChain);
+        return;
+      }
+      game.setChainOrder(reordered.map(item => item.provider_id));
+    };
     if (debugEnabled) Object.assign(window, { __logoGame: game });
     const restart = () => {
       if (window.confirm(t('restartConfirm'))) game.reset();
