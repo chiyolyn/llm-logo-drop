@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7f5" />
+    <title>Logo 物理测试场 · LLM Logo Drop</title>
+    <style>
+      :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#24313a;background:#f5f7f5}*{box-sizing:border-box}body{margin:0}button,select{font:inherit}button{cursor:pointer}.header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px;border-bottom:1px solid #d5e0e5;background:#fafbf9}.header h1{font-size:18px;margin:0}.header p{font-size:11px;color:#687780;margin:4px 0 0}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar button,.toolbar select{min-height:38px;padding:7px 12px;border:1px solid #d5e0e5;border-radius:999px;background:white;color:#24313a}.toolbar button:hover,.toolbar select:hover{border-color:#7ab8f5}.layout{display:grid;grid-template-columns:minmax(260px,360px) auto;justify-content:center;align-items:start;gap:28px;padding:24px}.library{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.logo-button{min-width:0;padding:12px 6px 9px;border:1px solid #d5e0e5;border-radius:14px;background:#fafbf9;color:#24313a}.logo-button img{display:block;width:54px;height:54px;object-fit:contain;margin:0 auto 7px}.logo-button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}.logo-button.is-selected{border-color:#1674d8;background:#eef6ff;box-shadow:0 0 0 2px rgba(45,140,255,.15)}.receiver{position:relative;width:min(330px,calc((100dvh - 150px)*.6875));aspect-ratio:330/480;border:2px solid #a9c0ca;border-radius:24px 24px 34px 34px;background:linear-gradient(105deg,rgba(255,255,255,.66),transparent 9%,transparent 86%,rgba(199,224,234,.18))}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}.capacity{position:absolute;top:13.75%;left:5%;right:5%;border-top:1px dashed rgba(45,140,255,.52);pointer-events:none}.capacity span{position:absolute;right:0;bottom:5px;color:#568fbf;font-size:9px}.status{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);font-size:11px;color:#687780;white-space:nowrap}.loading{padding:40px;color:#687780}@media(max-width:760px){.header{align-items:flex-start;flex-direction:column;padding:10px 12px}.layout{grid-template-columns:1fr;gap:18px;padding:12px}.library{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.logo-button{padding:7px 3px}.logo-button img{width:36px;height:36px;margin-bottom:3px}.logo-button span{font-size:8px}.receiver{width:auto;height:min(480px,calc(100dvh - 300px));max-width:calc(100vw - 24px);justify-self:center}}
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div><h1>Logo 物理测试场</h1><p>独立测试页 · 不读写主线存档 · 相同 Logo 只碰撞，不自动合成</p></div>
+      <div class="toolbar">
+        <label>尺寸 <select id="size" aria-label="尺寸等级"></select></label>
+        <button id="colliders" type="button">碰撞框：开</button>
+        <button id="pause" type="button">暂停</button>
+        <button id="clear" type="button">清空</button>
+      </div>
+    </header>
+    <main class="layout">
+      <section id="library" class="library" aria-label="全部 Logo"></section>
+      <section class="receiver" aria-label="Logo 物理测试池">
+        <div class="capacity"><span>容量线（仅参考）</span></div>
+        <canvas id="canvas" aria-label="移动指针选择位置，点击或松手投下 Logo"></canvas>
+        <div id="status" class="status">正在装载…</div>
+      </section>
+    </main>
+    <script type="module" src="/src/sandbox.ts"></script>
+  </body>
+</html>
