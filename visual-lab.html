@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,viewport-fit=cover">
+  <title>LLM Logo Drop — A / C 视觉稿</title>
+  <style>
+    :root { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body {
+      --bg: #edf2f4;
+      --bg2: #f8fafa;
+      --ink: #18232d;
+      --muted: #60717c;
+      --panel: rgba(255, 255, 255, .68);
+      --line: #8fa5b1;
+      --glass: rgba(199, 224, 234, .16);
+      --accent: #1688f8;
+      --accent-soft: rgba(22, 136, 248, .14);
+      --metal: #7d8991;
+      --glow: rgba(255, 255, 255, .85);
+      --spectrum: linear-gradient(90deg, #1688f8, #62d6b4, #f5b2cc);
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      transition: background .25s, color .25s;
+    }
+    body[data-theme="c"] {
+      --bg: #070b1a;
+      --bg2: #0b1230;
+      --ink: #eef5ff;
+      --muted: #9aaccc;
+      --panel: rgba(13, 22, 49, .82);
+      --line: #4b77a8;
+      --glass: rgba(48, 102, 180, .13);
+      --accent: #67e8f9;
+      --accent-soft: rgba(103, 232, 249, .15);
+      --metal: #466783;
+      --glow: rgba(103, 232, 249, .8);
+      --spectrum: linear-gradient(90deg, #67e8f9, #8b5cf6, #fb923c);
+    }
+    button { font: inherit; }
+    .switcher {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      z-index: 20;
+    }
+    .brand { font-weight: 750; letter-spacing: -.02em; }
+    .brand small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: .04em; margin-top: 2px; }
+    .theme-buttons { display: flex; gap: 8px; }
+    .theme-button {
+      min-width: 44px;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 17px;
+      color: var(--ink);
+      background: transparent;
+      cursor: pointer;
+    }
+    .theme-button[aria-pressed="true"] { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+    .scene {
+      height: min(760px, calc(100dvh - 88px));
+      min-height: 650px;
+      max-width: 1440px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        linear-gradient(180deg, transparent 72%, var(--accent-soft)),
+        radial-gradient(ellipse at 50% 0%, var(--bg2), var(--bg) 70%);
+    }
+    .scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(var(--accent-soft) 1px, transparent 1px),
+        linear-gradient(90deg, var(--accent-soft) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, #000, transparent 72%);
+      opacity: .38;
+    }
+    .scene::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 104px;
+      z-index: -1;
+      background: linear-gradient(180deg, var(--panel), var(--bg2));
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -22px 70px var(--glow);
+    }
+    body[data-theme="c"] .scene::before { opacity: .55; }
+    body[data-theme="c"] .scene::after { box-shadow: 0 -20px 90px rgba(74, 107, 255, .14); }
+    .hud-card {
+      position: absolute;
+      z-index: 8;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 35px rgba(20, 40, 60, .08);
+    }
+    .score { left: 28px; top: 28px; padding: 17px 22px; min-width: 190px; }
+    .eyebrow { color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .score-number { font-size: 36px; font-weight: 760; letter-spacing: -.05em; line-height: 1.15; margin-top: 4px; }
+    .score-note { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .next { right: 28px; top: 28px; display: flex; align-items: center; gap: 15px; padding: 12px 18px; }
+    .next img { width: 46px; height: 46px; object-fit: contain; }
+    .next-name { font-size: 15px; font-weight: 700; margin-top: 3px; }
+    .apparatus { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+    .glass-shape { fill: var(--glass); stroke: var(--line); stroke-width: 2; }
+    .glass-light { fill: none; stroke: var(--glow); stroke-width: 3; opacity: .72; }
+    .metal-line { fill: none; stroke: var(--metal); stroke-width: 8; stroke-linecap: round; }
+    .metal-thin { fill: none; stroke: var(--metal); stroke-width: 4; stroke-linecap: round; }
+    .liquid-green { fill: rgba(39, 177, 137, .58); }
+    .liquid-pink { fill: rgba(232, 157, 183, .48); }
+    .liquid-blue { fill: rgba(38, 139, 242, .5); }
+    body[data-theme="c"] .liquid-green { fill: rgba(103, 232, 249, .36); }
+    body[data-theme="c"] .liquid-pink { fill: rgba(139, 92, 246, .38); }
+    body[data-theme="c"] .liquid-blue { fill: rgba(59, 130, 246, .42); }
+    .spectrum-stroke { fill: none; stroke: var(--spectrum); stroke-width: 4; stroke-linecap: round; opacity: .28; }
+    body[data-theme="c"] .spectrum-stroke { opacity: .9; filter: drop-shadow(0 0 7px var(--glow)); }
+    .receiver {
+      position: absolute;
+      z-index: 3;
+      left: 50%;
+      top: 130px;
+      width: 330px;
+      height: 480px;
+      transform: translateX(-50%);
+      border: 2px solid var(--line);
+      border-top-color: var(--glow);
+      border-radius: 22px 22px 34px 34px;
+      background:
+        linear-gradient(105deg, var(--glow), transparent 9%, transparent 86%, var(--glass)),
+        linear-gradient(180deg, var(--glass), transparent 55%);
+      box-shadow: inset 0 0 0 7px var(--glass), 0 30px 65px rgba(21, 45, 65, .13);
+    }
+    body[data-theme="c"] .receiver { box-shadow: inset 0 0 0 7px var(--glass), 0 0 46px rgba(71, 123, 240, .18); }
+    .receiver-label {
+      position: absolute;
+      top: -29px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      letter-spacing: .15em;
+      white-space: nowrap;
+    }
+    .limit {
+      position: absolute;
+      top: 68px;
+      left: 16px;
+      right: 16px;
+      border-top: 1px dashed var(--accent);
+      opacity: .7;
+    }
+    .limit span {
+      position: absolute;
+      right: 0;
+      bottom: 6px;
+      color: var(--accent);
+      font-size: 9px;
+      letter-spacing: .06em;
+    }
+    .drop-guide {
+      position: absolute;
+      left: 50%;
+      top: -42px;
+      bottom: 12px;
+      border-left: 1px solid var(--accent);
+      opacity: .38;
+    }
+    .drop-guide::after {
+      content: "";
+      position: absolute;
+      left: -4px;
+      top: 40px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 16px var(--glow);
+    }
+    .piece { position: absolute; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(12, 27, 45, .16)); }
+    body[data-theme="c"] .piece { filter: drop-shadow(0 0 8px rgba(181, 222, 255, .32)); }
+    .current { width: 50px; height: 50px; left: calc(50% - 25px); top: 18px; }
+    .deepseek { width: 83px; height: 83px; left: 28px; bottom: 26px; transform: rotate(-16deg); }
+    .qwen { width: 83px; height: 83px; right: 32px; bottom: 25px; transform: rotate(11deg); }
+    .gemini { width: 67px; height: 67px; left: 123px; bottom: 116px; transform: rotate(-9deg); }
+    .ant { width: 53px; height: 53px; right: 31px; bottom: 135px; transform: rotate(17deg); }
+    .zai { width: 58px; height: 58px; left: 38px; bottom: 153px; transform: rotate(-20deg); }
+    .merge-ring {
+      position: absolute;
+      width: 105px;
+      height: 105px;
+      left: 116px;
+      bottom: 82px;
+      border: 3px solid var(--accent);
+      border-radius: 50%;
+      opacity: .22;
+      animation: merge 2.8s ease-out infinite;
+    }
+    .merge-score { position: absolute; left: 151px; bottom: 175px; color: var(--accent); font-size: 14px; font-weight: 800; }
+    @keyframes merge { 0% { transform: scale(.65); opacity: .35; } 80%, 100% { transform: scale(1.2); opacity: 0; } }
+    .evolution {
+      position: absolute;
+      right: 36px;
+      top: 232px;
+      width: 160px;
+      z-index: 6;
+      padding: 17px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+    }
+    .evolution-title { font-size: 12px; font-weight: 700; margin-bottom: 13px; }
+    .evolution-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .chain-item {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--glass);
+    }
+    .chain-item img { width: 27px; height: 27px; object-fit: contain; }
+    body[data-theme="c"] .chain-item { background: rgba(241, 247, 255, .9); }
+    .experiment-note {
+      position: absolute;
+      left: 30px;
+      bottom: 30px;
+      z-index: 7;
+      max-width: 270px;
+    }
+    .experiment-note strong { display: block; font-size: 14px; margin-bottom: 6px; }
+    .experiment-note p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .scan-status { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--accent); font: 10px ui-monospace, monospace; letter-spacing: .08em; }
+    .scan-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--glow); }
+    .mobile-chain { display: none; }
+    .a-copy, .c-copy { display: inline; }
+    body[data-theme="c"] .a-copy { display: none; }
+    body:not([data-theme="c"]) .c-copy { display: none; }
+    @media (max-width: 700px) {
+      .switcher { min-height: 60px; padding: 8px 12px; gap: 8px; }
+      .brand { font-size: 13px; }
+      .brand small { font-size: 9px; }
+      .theme-button { padding: 7px 12px; font-size: 12px; }
+      .scene {
+        height: max(600px, calc(100dvh - 60px));
+        min-height: 600px;
+        border-radius: 0;
+      }
+      .scene::before { background-size: 36px 36px; }
+      .score { left: 12px; top: 12px; min-width: 0; padding: 10px 13px; border-radius: 14px; }
+      .score-number { font-size: 25px; }
+      .score-note { display: none; }
+      .next { right: 12px; top: 12px; padding: 8px 10px; gap: 8px; border-radius: 14px; }
+      .next img { width: 34px; height: 34px; }
+      .next-name { font-size: 12px; }
+      .receiver {
+        top: 104px;
+        width: auto;
+        height: min(480px, calc(100dvh - 225px));
+        max-width: calc(100vw - 24px);
+        aspect-ratio: 330 / 480;
+        border-radius: 18px 18px 28px 28px;
+      }
+      .apparatus { width: 760px; left: 50%; transform: translateX(-50%); opacity: .6; }
+      .desktop-detail, .evolution { display: none; }
+      .experiment-note { left: 14px; right: 14px; bottom: 72px; max-width: none; pointer-events: none; }
+      .experiment-note strong { display: none; }
+      .experiment-note p { display: none; }
+      .scan-status { margin: 0; font-size: 9px; }
+      .mobile-chain {
+        display: flex;
+        gap: 8px;
+        position: absolute;
+        z-index: 12;
+        left: 12px;
+        right: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        overflow-x: auto;
+        padding: 7px 8px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--panel);
+        scrollbar-width: none;
+      }
+      .mobile-chain::-webkit-scrollbar { display: none; }
+      .mobile-chain .chain-item { flex: 0 0 36px; }
+      .hud-card { backdrop-filter: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body data-theme="a">
+  <nav class="switcher" aria-label="视觉风格">
+    <div class="brand">LLM Logo Drop<small>静态视觉 DEMO · 不可游玩 · 仅用于配色与构图</small></div>
+    <div class="theme-buttons">
+      <button class="theme-button" data-theme="a" aria-pressed="true">A 玻璃实验室</button>
+      <button class="theme-button" data-theme="c" aria-pressed="false">C 光谱实验室</button>
+    </div>
+  </nav>
+  <main class="scene">
+    <section class="hud-card score" aria-label="分数">
+      <div class="eyebrow">实验进度 / Score</div>
+      <div class="score-number">1,280</div>
+      <div class="score-note">最高 2,460 · 11 级合成</div>
+    </section>
+    <section class="hud-card next" aria-label="下一个模型">
+      <img src="../../assets/llm-logos/google-deepmind/gemini-color.svg" alt="Gemini">
+      <div><div class="eyebrow">下一个 / Next</div><div class="next-name">Gemini</div></div>
+    </section>
+    <svg class="apparatus" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path class="spectrum-stroke" d="M112 128 C320 62 445 75 618 111 S977 168 1322 82"/>
+      <path class="metal-line" d="M330 134 V662 M244 674 H428"/>
+      <path class="metal-thin" d="M328 238 H482 M328 443 H492 M327 574 H211"/>
+      <circle class="glass-shape" cx="484" cy="238" r="14"/>
+      <circle class="glass-shape" cx="493" cy="443" r="14"/>
+      <path class="glass-shape" d="M542 106 H714 L668 180 H586 Z"/>
+      <path class="glass-light" d="M552 113 H697 M586 180 V225"/>
+      <path class="metal-thin" d="M588 225 H668"/>
+      <path class="glass-shape" d="M610 225 H650 V292 H610 Z"/>
+      <path class="liquid-blue" d="M615 260 H645 V288 H615 Z"/>
+      <path class="glass-light" d="M616 232 V254 M616 266 V282"/>
+      <path class="glass-shape" d="M227 286 H267 V488 Q267 505 250 505 H244 Q227 505 227 488 Z"/>
+      <path class="liquid-green" d="M231 388 H263 V487 Q263 500 250 500 H244 Q231 500 231 487 Z"/>
+      <path class="glass-light" d="M235 296 V474"/>
+      <path class="glass-shape" d="M122 526 H214 L242 651 Q245 673 220 673 H116 Q91 673 96 651 Z"/>
+      <path class="liquid-pink" d="M107 601 Q166 584 229 601 L239 651 Q241 666 220 666 H116 Q98 666 101 651 Z"/>
+      <path class="glass-light" d="M125 540 L107 630"/>
+      <path class="glass-shape" d="M990 332 H1042 V534 Q1042 553 1023 553 H1009 Q990 553 990 534 Z"/>
+      <path class="liquid-blue" d="M996 444 H1036 V532 Q1036 547 1022 547 H1010 Q996 547 996 532 Z"/>
+      <path class="glass-light" d="M1000 343 V429"/>
+      <path class="metal-thin desktop-detail" d="M1045 405 H1138 M1045 541 H1163"/>
+      <path class="glass-shape desktop-detail" d="M1138 384 H1166 V456 Q1166 469 1153 469 H1151 Q1138 469 1138 456 Z"/>
+      <path class="spectrum-stroke desktop-detail" d="M1070 624 C1150 595 1220 602 1310 640"/>
+      <g opacity=".42">
+        <circle cx="247" cy="373" r="3" fill="var(--glow)"/>
+        <circle cx="247" cy="353" r="2" fill="var(--glow)"/>
+        <circle cx="1017" cy="428" r="3" fill="var(--glow)"/>
+      </g>
+    </svg>
+    <section class="receiver" aria-label="透明接收容器中的 Logo">
+      <div class="receiver-label">RECEIVER · 330 × 480</div>
+      <div class="limit"><span>容量警戒线</span></div>
+      <div class="drop-guide"></div>
+      <img class="piece current" src="../../assets/llm-logos/anthropic/claude-color.svg" alt="Claude">
+      <img class="piece deepseek" src="../../assets/llm-logos/deepseek/deepseek-color.svg" alt="DeepSeek">
+      <img class="piece qwen" src="../../assets/llm-logos/alibaba-qwen/qwen-color.svg" alt="Qwen">
+      <img class="piece gemini" src="../../assets/llm-logos/google-deepmind/gemini-color.svg" alt="Gemini">
+      <img class="piece ant" src="../../assets/llm-logos/ant-ling/ling-color.svg" alt="Ant Ling">
+      <img class="piece zai" src="../../assets/llm-logos/zai/zai.svg" alt="Z.ai">
+      <div class="merge-ring"></div>
+      <div class="merge-score">+55</div>
+    </section>
+    <aside class="evolution" aria-label="合成等级">
+      <div class="evolution-title">合成序列 / 11 级</div>
+      <div class="evolution-list">
+        <div class="chain-item"><img src="../../assets/llm-logos/ant-ling/ling-color.svg" alt="Ant Ling"></div>
+        <div class="chain-item"><img src="../../assets/llm-logos/zai/zai.svg" alt="Z.ai"></div>
+        <div class="chain-item"><img src="../../assets/llm-logos/deepseek/deepseek-color.svg" alt="DeepSeek"></div>
+        <div class="chain-item"><img src="../../assets/llm-logos/xai/grok.svg" alt="Grok"></div>
+        <div class="chain-item"><img src="../../assets/llm-logos/tencent/hunyuan-color.svg" alt="Tencent HY"></div>
+        <div class="chain-item"><img src="../../assets/llm-logos/alibaba-qwen/qwen-color.svg" alt="Qwen"></div>
+        <div class="chain-item"><img src="../../assets/llm-logos/moonshot/kimi.svg" alt="Kimi"></div>
+        <div class="chain-item"><img src="../../assets/llm-logos/meta/meta-color.svg" alt="Meta"></div>
+        <div class="chain-item"><img src="../../assets/llm-logos/openai/openai.svg" alt="OpenAI"></div>
+      </div>
+    </aside>
+    <section class="experiment-note">
+      <strong><span class="a-copy">A · 清透玻璃与实验静物</span><span class="c-copy">C · 扁平玻璃与受控光谱</span></strong>
+      <p><span class="a-copy">真实结构、克制高光、少量扫描。冷凝管出口作为模型生成口，中央容器始终保持清晰。</span><span class="c-copy">扁平玻璃、诊断界面、短时光谱。发光只用于反馈，不覆盖 Logo 的轮廓。</span></p>
+      <div class="scan-status"><span class="scan-dot"></span>SCAN STABLE · PHYSICS 60 HZ</div>
+    </section>
+    <div class="mobile-chain" aria-label="移动端合成序列">
+      <div class="chain-item"><img src="../../assets/llm-logos/ant-ling/ling-color.svg" alt="Ant Ling"></div>
+      <div class="chain-item"><img src="../../assets/llm-logos/zai/zai.svg" alt="Z.ai"></div>
+      <div class="chain-item"><img src="../../assets/llm-logos/deepseek/deepseek-color.svg" alt="DeepSeek"></div>
+      <div class="chain-item"><img src="../../assets/llm-logos/xai/grok.svg" alt="Grok"></div>
+      <div class="chain-item"><img src="../../assets/llm-logos/tencent/hunyuan-color.svg" alt="Tencent HY"></div>
+      <div class="chain-item"><img src="../../assets/llm-logos/alibaba-qwen/qwen-color.svg" alt="Qwen"></div>
+      <div class="chain-item"><img src="../../assets/llm-logos/moonshot/kimi.svg" alt="Kimi"></div>
+    </div>
+  </main>
+  <script>
+    const buttons = [...document.querySelectorAll('.theme-button')];
+    function setTheme(theme) {
+      document.body.dataset.theme = theme;
+      buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.theme === theme)));
+      const url = new URL(location.href);
+      url.searchParams.set('theme', theme);
+      history.replaceState(null, '', url);
+    }
+    buttons.forEach(button => button.addEventListener('click', () => setTheme(button.dataset.theme)));
+    setTheme(new URLSearchParams(location.search).get('theme') === 'c' ? 'c' : 'a');
+  </script>
+</body>
+</html>

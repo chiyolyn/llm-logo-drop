@@ -1,0 +1,183 @@
+{
+  "updated_at": "2026-12-03",
+  "asset_library": "../../assets/llm-logos/",
+  "strength_basis": {
+    "source": "Artificial Analysis Intelligence Index",
+    "url": "https://artificialanalysis.ai/leaderboards/models",
+    "scope": "这是游戏自定义合成等级，不是 AA 官方排名。AA 2026-12-02 主榜分数仅作历史参考；当前主链由用户自定义为 HY、Ant Ling、Qwen、Meta、Grok、DeepSeek、Z.ai、Kimi、OpenAI、Gemini、Claude。Thinking Machines 与 Amazon 已从备选移除。"
+  },
+  "main_count": 11,
+  "backup_count": 4,
+  "selection": [
+    {
+      "role": "main",
+      "level": 1,
+      "provider_id": "tencent",
+      "name": "Tencent HY（腾讯混元）",
+      "model": "Tencent Hy4",
+      "aa_score": 35,
+      "aa_row": 20,
+      "radius": 12.2,
+      "asset": "tencent/hunyuan-color.svg"
+    },
+    {
+      "role": "main",
+      "provider_id": "ant-ling",
+      "name": "Ant Ling（蚂蚁百灵）",
+      "model": "Ling 3.1 Flash 1019",
+      "aa_score": 30,
+      "aa_row": 26,
+      "asset": "ant-ling/ling-color.svg",
+      "level": 2,
+      "radius": 16.1
+    },
+    {
+      "role": "main",
+      "level": 3,
+      "provider_id": "alibaba-qwen",
+      "name": "Qwen",
+      "model": "Qwen4 Max",
+      "aa_score": 43,
+      "aa_row": 14,
+      "radius": 22.4,
+      "asset": "alibaba-qwen/qwen-color.svg",
+      "fill_open_gaps": true,
+      "collision_asset": "sources/collision-qwen.svg"
+    },
+    {
+      "role": "main",
+      "level": 4,
+      "provider_id": "meta",
+      "name": "Meta AI / Muse",
+      "model": "Muse Wonder Full",
+      "aa_score": 50,
+      "aa_row": 11,
+      "radius": 26.3,
+      "asset": "meta/meta-color.svg"
+    },
+    {
+      "role": "main",
+      "level": 5,
+      "provider_id": "xai",
+      "name": "Grok",
+      "model": "Grok 4.7",
+      "aa_score": 35,
+      "aa_row": 19,
+      "radius": 33.2,
+      "asset": "xai/grok.svg",
+      "fill_open_gaps": true,
+      "collision_asset": "sources/collision-grok.svg"
+    },
+    {
+      "role": "main",
+      "level": 6,
+      "provider_id": "deepseek",
+      "name": "DeepSeek",
+      "model": "DeepSeek V4.1 Flash 1017",
+      "aa_score": 32,
+      "aa_row": 21,
+      "radius": 41.9,
+      "asset": "deepseek/deepseek-color.svg"
+    },
+    {
+      "role": "main",
+      "provider_id": "zai",
+      "name": "Z.ai",
+      "model": "GLM-5.3",
+      "aa_score": 32,
+      "aa_row": 22,
+      "asset": "zai/zai.svg",
+      "fill_open_gaps": true,
+      "collision_asset": "sources/collision-zai.svg",
+      "level": 7,
+      "radius": 48.3
+    },
+    {
+      "role": "main",
+      "level": 8,
+      "provider_id": "moonshot",
+      "name": "Moonshot AI / Kimi",
+      "model": "Kimi K3.1 Pro",
+      "aa_score": 47,
+      "aa_row": 12,
+      "radius": 59.1,
+      "asset": "moonshot/kimi.svg",
+      "fill_open_gaps": true,
+      "collision_asset": "sources/collision-moonshot.svg"
+    },
+    {
+      "role": "main",
+      "level": 9,
+      "provider_id": "openai",
+      "name": "OpenAI",
+      "model": "GPT-6.2 Astra",
+      "aa_score": 62,
+      "aa_row": 2,
+      "radius": 66.2,
+      "asset": "openai/openai.svg"
+    },
+    {
+      "role": "main",
+      "level": 10,
+      "provider_id": "google-deepmind",
+      "name": "Gemini",
+      "model": "Gemini 4 Neon",
+      "aa_score": 62,
+      "aa_row": 3,
+      "radius": 81,
+      "asset": "google-deepmind/gemini-color.svg"
+    },
+    {
+      "role": "main",
+      "level": 11,
+      "provider_id": "anthropic",
+      "name": "Anthropic / Claude",
+      "model": "Claude Fable 5.2",
+      "aa_score": 65,
+      "aa_row": 1,
+      "radius": 96,
+      "asset": "anthropic/claude-color.svg"
+    },
+    {
+      "role": "backup",
+      "provider_id": "stepfun",
+      "name": "StepFun（阶跃星辰）",
+      "model": "Step 5",
+      "aa_score": 40,
+      "aa_row": 15,
+      "asset": "stepfun/official-mark-current.svg",
+      "backup_order": 1
+    },
+    {
+      "role": "backup",
+      "backup_order": 2,
+      "provider_id": "baidu",
+      "name": "Baidu（百度）",
+      "model": "ERNIE 5.5 Flash Preview",
+      "aa_score": 31,
+      "aa_row": 23,
+      "asset": "baidu/baidu-color.svg"
+    },
+    {
+      "role": "backup",
+      "backup_order": 3,
+      "provider_id": "xiaomi",
+      "name": "Xiaomi / MiMo",
+      "model": "MiMo-V2.6-Pro",
+      "aa_score": 30,
+      "aa_row": 25,
+      "asset": "xiaomi/xiaomimimo.svg",
+      "clean_asset": "sources/xiaomi-mimo.svg"
+    },
+    {
+      "provider_id": "minimax",
+      "name": "MiniMax",
+      "model": "MiniMax-M3.1-Flash",
+      "aa_score": 29,
+      "aa_row": 27,
+      "asset": "minimax/minimax-color.svg",
+      "role": "backup",
+      "backup_order": 4
+    }
+  ]
+}

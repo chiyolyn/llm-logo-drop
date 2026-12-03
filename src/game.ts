@@ -1,0 +1,660 @@
+import { Bodies, Body, Common, Composite, Engine, Events, Vertices } from 'matter-js';
+import type { Body as MatterBody } from 'matter-js';
+import decomp from 'poly-decomp';
+import type { AssetSelection, ColliderAsset, GameSnapshot, LoadedAssets, SelectionItem } from './types';
+
+const WIDTH = 330;
+const HEIGHT = 480;
+const LIMIT_Y = 66;
+const STEP = 1000 / 60;
+const SAVE_KEY = 'llm-logo-drop-save-v2';
+const BEST_KEY = 'llm-logo-drop-best';
+const SETTINGS_KEY = 'llm-logo-drop-settings';
+const RADII = [12.2, 16.1, 22.4, 26.3, 33.2, 41.9, 48.3, 59.1, 66.2, 81, 96];
+
+interface PieceMeta {
+  level: number;
+  assetId: string;
+  bornAt: number;
+  merged: boolean;
+  dropped: boolean;
+  settled: boolean;
+  stillSince: number | null;
+}
+
+type GameBody = MatterBody & { game: PieceMeta };
+
+interface Particle {
+  x: number;
+  y: number;
+  radius: number;
+  age: number;
+  color: string;
+}
+
+interface Callbacks {
+  onUpdate: (snapshot: GameSnapshot, chain: SelectionItem[]) => void;
+  onGameOver: (snapshot: GameSnapshot) => void;
+  onRequestRestart: () => void;
+}
+
+interface SavedBody {
+  level: number;
+  x: number;
+  y: number;
+  angle: number;
+  vx: number;
+  vy: number;
+  va: number;
+  age: number;
+}
+
+interface SavedGame {
+  version: 2;
+  rotationMode: boolean;
+  chain: string[];
+  score: number;
+  currentLevel: number;
+  nextLevel: number;
+  drops: number;
+  highestLevel: number;
+  pieces: SavedBody[];
+}
+
+Common.setDecomp(decomp);
+
+export class LogoGame {
+  private readonly canvas: HTMLCanvasElement;
+  private readonly context: CanvasRenderingContext2D;
+  private readonly assets: LoadedAssets;
+  private readonly selection: SelectionItem[];
+  private readonly callbacks: Callbacks;
+  private readonly engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
+  private readonly pieces = new Set<GameBody>();
+  private readonly particles: Particle[] = [];
+  private chain: SelectionItem[] = [];
+  private currentLevel = 0;
+  private nextLevel = 0;
+  private currentX = WIDTH / 2;
+  private activeDrop: GameBody | null = null;
+  private pendingMerges: [GameBody, GameBody][] = [];
+  private score = 0;
+  private best = 0;
+  private drops = 0;
+  private highestLevel = 0;
+  private gameTime = 0;
+  private gameOver = false;
+  private gameOverShown = false;
+  private gameOverReason: string | null = null;
+  private failedPiece: GameBody | null = null;
+  private runId = 0;
+  private paused = false;
+  private rotationMode = false;
+  private debug = false;
+  private readonly debugEnabled: boolean;
+  private muted = false;
+  private audioContext: AudioContext | null = null;
+  private previousFrame = 0;
+  private accumulator = 0;
+  private previousSave = 0;
+  private scale = 1;
+  private pointerId: number | null = null;
+
+  constructor(canvas: HTMLCanvasElement, assets: LoadedAssets, selection: AssetSelection, callbacks: Callbacks) {
+    this.canvas = canvas;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('浏览器无法创建 Canvas 2D 上下文');
+    this.context = context;
+    this.assets = assets;
+    this.selection = selection.selection;
+    this.callbacks = callbacks;
+    this.debugEnabled = new URLSearchParams(location.search).has('debug');
+    this.debug = this.debugEnabled;
+    this.best = this.readNumber(BEST_KEY);
+    const settings = this.readJson(SETTINGS_KEY) as { muted?: boolean; rotationMode?: boolean } | null;
+    this.muted = settings?.muted === true;
+    this.rotationMode = settings?.rotationMode === true;
+    this.createWorld();
+    this.bindEvents();
+    this.resize();
+    new ResizeObserver(() => this.resize()).observe(canvas);
+    this.buildChain();
+    if (!this.restore()) this.reset();
+    this.callbacks.onUpdate(this.snapshot(), this.chain);
+    requestAnimationFrame(time => this.frame(time));
+  }
+
+  private readNumber(key: string) {
+    try {
+      return Number(localStorage.getItem(key)) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  private readJson(key: string): unknown {
+    try {
+      return JSON.parse(localStorage.getItem(key) ?? 'null');
+    } catch {
+      return null;
+    }
+  }
+
+  private createWorld() {
+    this.engine.gravity.y = 1;
+    this.engine.enableSleeping = false;
+    const wallOptions = { isStatic: true, friction: 0.2 / 6, frictionStatic: 0, restitution: 0 };
+    Composite.add(this.engine.world, [
+      Bodies.rectangle(WIDTH / 2, 580, WIDTH + 400, 200, wallOptions),
+      Bodies.rectangle(-100, HEIGHT / 2 - HEIGHT, 200, HEIGHT * 4, wallOptions),
+      Bodies.rectangle(WIDTH + 100, HEIGHT / 2 - HEIGHT, 200, HEIGHT * 4, wallOptions),
+    ]);
+  }
+
+  private bindEvents() {
+    const handleCollisions = (event: { pairs: { bodyA: MatterBody; bodyB: MatterBody; restitution: number }[] }, initial: boolean) => {
+      for (const pair of event.pairs) {
+        const a = pair.bodyA.parent as GameBody;
+        const b = pair.bodyB.parent as GameBody;
+        if (this.activeDrop && (a === this.activeDrop || b === this.activeDrop)) {
+          const other = a === this.activeDrop ? b : a;
+          if (other.isStatic || other.game) this.activeDrop = null;
+        }
+        if (!a.game || !b.game) continue;
+        if (initial) pair.restitution = 0.1;
+        if (a.game.level === b.game.level && !a.game.merged && !b.game.merged) {
+          a.game.merged = true;
+          b.game.merged = true;
+          this.pendingMerges.push([a, b]);
+        }
+      }
+    };
+    Events.on(this.engine, 'collisionStart', event => handleCollisions(event, true));
+    Events.on(this.engine, 'collisionActive', event => handleCollisions(event, false));
+
+    this.canvas.addEventListener('pointermove', event => {
+      if (!this.gameOver && !this.paused) this.currentX = this.clampX(this.toWorldX(event.clientX));
+    });
+    this.canvas.addEventListener('pointerdown', event => {
+      if (this.gameOver || this.paused) return;
+      this.unlockAudio();
+      this.currentX = this.clampX(this.toWorldX(event.clientX));
+      this.pointerId = event.pointerId;
+      this.canvas.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    this.canvas.addEventListener('pointerup', event => {
+      if (event.pointerId !== this.pointerId) return;
+      this.pointerId = null;
+      this.currentX = this.clampX(this.toWorldX(event.clientX));
+      this.drop();
+    });
+    this.canvas.addEventListener('pointercancel', () => { this.pointerId = null; });
+    window.addEventListener('keydown', event => {
+      if (event.target instanceof HTMLElement && event.target.closest('button, input, select, textarea')) return;
+      if (event.key === 'ArrowLeft') this.currentX = this.clampX(this.currentX - 12);
+      else if (event.key === 'ArrowRight') this.currentX = this.clampX(this.currentX + 12);
+      else if (event.key === ' ' || event.key === 'ArrowDown') {
+        this.unlockAudio();
+        this.drop();
+      } else if (event.key.toLowerCase() === 'h' && this.debugEnabled) this.debug = !this.debug;
+      else if (event.key.toLowerCase() === 'r') this.callbacks.onRequestRestart();
+      else return;
+      event.preventDefault();
+    });
+    document.addEventListener('visibilitychange', () => {
+      this.paused = document.hidden;
+      this.previousFrame = 0;
+      if (this.paused) this.save();
+    });
+    window.addEventListener('pagehide', () => this.save());
+  }
+
+  private resize() {
+    const bounds = this.canvas.getBoundingClientRect();
+    const pixelRatio = Math.min(devicePixelRatio || 1, 2);
+    this.canvas.width = Math.max(1, Math.round(bounds.width * pixelRatio));
+    this.canvas.height = Math.max(1, Math.round(bounds.height * pixelRatio));
+    this.scale = this.canvas.width / WIDTH;
+  }
+
+  private toWorldX(clientX: number) {
+    const bounds = this.canvas.getBoundingClientRect();
+    return (clientX - bounds.left) / bounds.width * WIDTH;
+  }
+
+  private clampX(x: number) {
+    const asset = this.assets.colliders.get(this.chain[this.currentLevel]?.provider_id);
+    const halfWidth = (asset?.halfWidth ?? 0.5) * RADII[this.currentLevel];
+    return Math.min(WIDTH - halfWidth - 1, Math.max(halfWidth + 1, x));
+  }
+
+  private randomLevel() {
+    return Math.floor(Math.random() * 5);
+  }
+
+  private buildChain() {
+    const main = this.selection.filter(item => item.role === 'main').sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
+    this.chain = [...main];
+    if (!this.rotationMode) return;
+    const backups = this.selection.filter(item => item.role === 'backup');
+    const shuffledBackups = [...backups].sort(() => Math.random() - 0.5).slice(0, 2);
+    const positions = Array.from({ length: 7 }, (_, index) => index + 2).sort(() => Math.random() - 0.5).slice(0, 2);
+    shuffledBackups.forEach((backup, index) => { this.chain[positions[index]] = backup; });
+  }
+
+  private setBodyMass(body: GameBody, mass: number) {
+    if (body.parts.length <= 1) {
+      Body.setMass(body, mass);
+      return;
+    }
+    const parts = body.parts.slice(1);
+    const totalMass = parts.reduce((sum, part) => sum + part.mass, 0);
+    const inertia = parts.reduce((sum, part) => sum + part.inertia + part.mass * ((part.position.x - body.position.x) ** 2 + (part.position.y - body.position.y) ** 2), 0);
+    Body.setMass(body, mass);
+    Body.setInertia(body, inertia * mass / totalMass);
+  }
+
+  private createPiece(level: number, x: number, y: number): GameBody {
+    const item = this.chain[level];
+    const asset = this.assets.colliders.get(item.provider_id);
+    if (!asset) throw new Error(`缺少 ${item.provider_id} 的碰撞体`);
+    const radius = RADII[level];
+    const options = {
+      restitution: 0,
+      friction: 0.12 / 6,
+      frictionStatic: 0.6 / 6,
+      frictionAir: 0.004 / 6,
+    };
+    const vertices = asset.parts.map(part => part.map(([px, py]) => ({ x: px * radius, y: py * radius })));
+    let body: GameBody;
+    if (vertices.length === 1) {
+      body = Bodies.fromVertices(x, y, vertices, options, true) as GameBody;
+    } else {
+      const parts = vertices.map(part => {
+        const centre = Vertices.centre(part);
+        return Bodies.fromVertices(x + centre.x, y + centre.y, [part], options, true);
+      }).filter(part => part && Number.isFinite(part.position.x) && Number.isFinite(part.position.y));
+      body = parts.length ? Body.create({ parts, ...options }) as GameBody : Bodies.fromVertices(x, y, vertices, options, true) as GameBody;
+    }
+    this.setBodyMass(body, 2);
+    body.game = {
+      level,
+      assetId: item.provider_id,
+      bornAt: this.gameTime,
+      merged: false,
+      dropped: false,
+      settled: true,
+      stillSince: null,
+    };
+    this.pieces.add(body);
+    Composite.add(this.engine.world, body);
+    return body;
+  }
+
+  private drop() {
+    if (this.gameOver || this.paused || this.activeDrop) return;
+    const piece = this.createPiece(this.currentLevel, this.clampX(this.currentX) + (Math.random() - 0.5) * 0.01, 56);
+    Body.setAngularVelocity(piece, (Math.random() - 0.5) * 0.08);
+    piece.game.dropped = true;
+    piece.game.settled = false;
+    this.activeDrop = piece;
+    this.drops += 1;
+    this.highestLevel = Math.max(this.highestLevel, this.currentLevel);
+    this.currentLevel = this.nextLevel;
+    this.nextLevel = this.randomLevel();
+    this.playSound('drop', 0);
+    this.save();
+    this.callbacks.onUpdate(this.snapshot(), this.chain);
+  }
+
+  private removePiece(piece: GameBody) {
+    this.pieces.delete(piece);
+    Composite.remove(this.engine.world, piece);
+    if (this.activeDrop === piece) this.activeDrop = null;
+  }
+
+  private processMerges() {
+    for (const [a, b] of this.pendingMerges) {
+      if (!this.pieces.has(a) || !this.pieces.has(b)) continue;
+      const level = a.game.level;
+      const x = (a.position.x + b.position.x) / 2;
+      const y = (a.position.y + b.position.y) / 2;
+      this.removePiece(a);
+      this.removePiece(b);
+      if (level === this.chain.length - 1) {
+        this.addScore(66);
+        this.addParticle(x, y, 150);
+        this.playSound('final', level);
+      } else {
+        const piece = this.createPiece(level + 1, x, y);
+        Body.setVelocity(piece, {
+          x: (a.velocity.x + b.velocity.x) / 2,
+          y: Math.min(0, (a.velocity.y + b.velocity.y) / 2),
+        });
+        this.addScore((level + 1) * (level + 2) / 2);
+        this.addParticle(x, y, RADII[level + 1] * 1.4);
+        this.playSound('merge', level);
+      }
+      this.highestLevel = Math.max(this.highestLevel, Math.min(level + 1, this.chain.length - 1));
+    }
+    this.pendingMerges = [];
+  }
+
+  private addScore(points: number) {
+    this.score += points;
+    if (this.score > this.best) {
+      this.best = this.score;
+      try { localStorage.setItem(BEST_KEY, String(this.best)); } catch { /* Storage is optional. */ }
+    }
+    this.callbacks.onUpdate(this.snapshot(), this.chain);
+  }
+
+  private addParticle(x: number, y: number, radius: number) {
+    this.particles.push({ x, y, radius, age: 0, color: '#2d8cff' });
+  }
+
+  private checkGameOver() {
+    for (const piece of this.pieces) {
+      if (this.gameTime - piece.game.bornAt < 1200) continue;
+      if (piece.game.dropped && !piece.game.settled) {
+        if (piece.speed < 0.25 && Math.abs(piece.angularVelocity) < 0.02) {
+          piece.game.stillSince ??= this.gameTime;
+          if (this.gameTime - piece.game.stillSince >= 300) piece.game.settled = true;
+        } else piece.game.stillSince = null;
+        if (!piece.game.settled && this.gameTime - piece.game.bornAt < 3000) continue;
+      }
+      if (piece.bounds.min.y < LIMIT_Y) {
+        this.endGame(piece);
+        return;
+      }
+    }
+  }
+
+  private endGame(piece: GameBody) {
+    if (this.gameOver) return;
+    this.gameOver = true;
+    this.failedPiece = piece;
+    this.activeDrop = null;
+    const item = this.chain[piece.game.level];
+    this.gameOverReason = `${item.name} 越线：顶部 ${piece.bounds.min.y.toFixed(1)}，警戒线 ${LIMIT_Y}，中心 (${piece.position.x.toFixed(1)}, ${piece.position.y.toFixed(1)})`;
+    try { localStorage.removeItem(SAVE_KEY); } catch { /* Storage is optional. */ }
+    this.callbacks.onUpdate(this.snapshot(), this.chain);
+    const runId = this.runId;
+    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650;
+    window.setTimeout(() => {
+      if (!this.gameOver || this.runId !== runId) return;
+      this.gameOverShown = true;
+      this.callbacks.onUpdate(this.snapshot(), this.chain);
+      this.callbacks.onGameOver(this.snapshot());
+    }, delay);
+  }
+
+  private frame(time: number) {
+    if (!this.previousFrame) this.previousFrame = time;
+    const elapsed = Math.min(time - this.previousFrame, 100);
+    this.previousFrame = time;
+    if (!this.gameOver && !this.paused) {
+      this.accumulator += elapsed;
+      while (this.accumulator >= STEP) {
+        this.gameTime += STEP;
+        Engine.update(this.engine, STEP);
+        if (this.activeDrop && this.gameTime - this.activeDrop.game.bornAt >= 3000) this.activeDrop = null;
+        this.processMerges();
+        this.accumulator -= STEP;
+      }
+      this.checkGameOver();
+    }
+    for (const particle of this.particles) particle.age += elapsed;
+    while (this.particles.length && this.particles[0].age > 350) this.particles.shift();
+    this.render();
+    if (!this.gameOver && this.drops > 0 && time - this.previousSave >= 500) {
+      this.save();
+      this.previousSave = time;
+    }
+    requestAnimationFrame(next => this.frame(next));
+  }
+
+  private drawAsset(assetId: string, x: number, y: number, angle: number, radius: number) {
+    const asset = this.assets.colliders.get(assetId);
+    const image = this.assets.images.get(assetId);
+    if (!asset || !image) return;
+    const context = this.context;
+    context.save();
+    context.translate(x, y);
+    context.rotate(angle);
+    context.drawImage(image, asset.image.x * radius, asset.image.y * radius, asset.image.width * radius, asset.image.height * radius);
+    context.restore();
+  }
+
+  private drawDebugAsset(asset: ColliderAsset, x: number, y: number, angle: number, radius: number) {
+    const context = this.context;
+    context.save();
+    context.translate(x, y);
+    context.rotate(angle);
+    context.strokeStyle = '#ff3b6b';
+    context.lineWidth = 1 / this.scale;
+    for (const part of asset.parts) {
+      context.beginPath();
+      part.forEach(([px, py], index) => {
+        if (index) context.lineTo(px * radius, py * radius);
+        else context.moveTo(px * radius, py * radius);
+      });
+      context.closePath();
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  private render() {
+    const context = this.context;
+    context.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    context.clearRect(0, 0, WIDTH, HEIGHT);
+    const showAim = !this.gameOver && !this.paused && !this.activeDrop;
+    const x = this.clampX(this.currentX);
+    if (showAim) {
+      context.save();
+      context.strokeStyle = 'rgba(45, 140, 255, .42)';
+      context.lineWidth = 1;
+      context.setLineDash([4, 5]);
+      context.beginPath();
+      context.moveTo(x, 58);
+      context.lineTo(x, HEIGHT);
+      context.stroke();
+      context.restore();
+      this.drawAsset(this.chain[this.currentLevel].provider_id, x, 56, 0, RADII[this.currentLevel]);
+      if (this.debug) this.drawDebugAsset(this.assets.colliders.get(this.chain[this.currentLevel].provider_id)!, x, 56, 0, RADII[this.currentLevel]);
+    }
+    for (const piece of this.pieces) {
+      this.drawAsset(piece.game.assetId, piece.position.x, piece.position.y, piece.angle, RADII[piece.game.level]);
+      if (this.debug) {
+        context.save();
+        context.strokeStyle = '#ff3b6b';
+        context.lineWidth = 0.8;
+        const parts = piece.parts.length > 1 ? piece.parts.slice(1) : [piece];
+        for (const part of parts) {
+          context.beginPath();
+          part.vertices.forEach((point, index) => index ? context.lineTo(point.x, point.y) : context.moveTo(point.x, point.y));
+          context.closePath();
+          context.stroke();
+        }
+        context.restore();
+      }
+    }
+    if (this.failedPiece) {
+      const { min, max } = this.failedPiece.bounds;
+      context.save();
+      context.strokeStyle = '#e5484d';
+      context.fillStyle = 'rgba(229, 72, 77, .08)';
+      context.lineWidth = 2;
+      context.setLineDash([5, 4]);
+      context.beginPath();
+      context.moveTo(0, LIMIT_Y);
+      context.lineTo(WIDTH, LIMIT_Y);
+      context.stroke();
+      context.setLineDash([]);
+      context.fillRect(min.x - 3, min.y - 3, max.x - min.x + 6, max.y - min.y + 6);
+      context.strokeRect(min.x - 3, min.y - 3, max.x - min.x + 6, max.y - min.y + 6);
+      context.restore();
+    }
+    for (const particle of this.particles) {
+      const progress = particle.age / 350;
+      context.save();
+      context.globalAlpha = 1 - progress;
+      context.strokeStyle = particle.color;
+      context.lineWidth = 3;
+      context.beginPath();
+      context.arc(particle.x, particle.y, particle.radius * (0.55 + progress * 0.55), 0, Math.PI * 2);
+      context.stroke();
+      context.restore();
+    }
+  }
+
+  private save() {
+    if (this.gameOver || this.drops === 0) return;
+    const saved: SavedGame = {
+      version: 2,
+      rotationMode: this.rotationMode,
+      chain: this.chain.map(item => item.provider_id),
+      score: this.score,
+      currentLevel: this.currentLevel,
+      nextLevel: this.nextLevel,
+      drops: this.drops,
+      highestLevel: this.highestLevel,
+      pieces: [...this.pieces].map(piece => ({
+        level: piece.game.level,
+        x: piece.position.x,
+        y: piece.position.y,
+        angle: piece.angle,
+        vx: piece.velocity.x,
+        vy: piece.velocity.y,
+        va: piece.angularVelocity,
+        age: Math.round(this.gameTime - piece.game.bornAt),
+      })),
+    };
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); } catch { /* Storage is optional. */ }
+  }
+
+  private restore() {
+    const saved = this.readJson(SAVE_KEY) as SavedGame | null;
+    const known = new Set(this.selection.map(item => item.provider_id));
+    if (!saved || saved.version !== 2 || saved.rotationMode !== this.rotationMode || saved.chain?.length !== 11 || !saved.chain.every(id => known.has(id))) return false;
+    if (!saved.pieces.every(piece => Number.isInteger(piece.level) && piece.level >= 0 && piece.level < 11)) return false;
+    this.chain = saved.chain.map(id => this.selection.find(item => item.provider_id === id)!);
+    this.score = saved.score;
+    this.currentLevel = saved.currentLevel;
+    this.nextLevel = saved.nextLevel;
+    this.drops = saved.drops;
+    this.highestLevel = saved.highestLevel;
+    for (const piece of saved.pieces) {
+      const body = this.createPiece(piece.level, piece.x, piece.y);
+      Body.setAngle(body, piece.angle);
+      Body.setVelocity(body, { x: piece.vx, y: piece.vy });
+      Body.setAngularVelocity(body, piece.va);
+      body.game.bornAt = this.gameTime - piece.age;
+      body.game.dropped = true;
+      body.game.settled = true;
+    }
+    return true;
+  }
+
+  private snapshot(): GameSnapshot {
+    return {
+      score: this.score,
+      best: this.best,
+      currentLevel: this.currentLevel,
+      nextLevel: this.nextLevel,
+      drops: this.drops,
+      gameOver: this.gameOverShown,
+      gameOverReason: this.gameOverReason,
+      rotationMode: this.rotationMode,
+      highestLevel: this.highestLevel,
+      pieceCount: this.pieces.size,
+    };
+  }
+
+  reset() {
+    this.runId += 1;
+    for (const piece of [...this.pieces]) this.removePiece(piece);
+    this.pendingMerges = [];
+    this.particles.length = 0;
+    this.activeDrop = null;
+    this.score = 0;
+    this.drops = 0;
+    this.highestLevel = 0;
+    this.gameTime = 0;
+    this.gameOver = false;
+    this.gameOverShown = false;
+    this.gameOverReason = null;
+    this.failedPiece = null;
+    this.accumulator = 0;
+    this.currentLevel = this.randomLevel();
+    this.nextLevel = this.randomLevel();
+    try { localStorage.removeItem(SAVE_KEY); } catch { /* Storage is optional. */ }
+    this.callbacks.onUpdate(this.snapshot(), this.chain);
+  }
+
+  setRotationMode(enabled: boolean) {
+    this.rotationMode = enabled;
+    const settings = (this.readJson(SETTINGS_KEY) as { muted?: boolean } | null) ?? {};
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...settings, rotationMode: enabled })); } catch { /* Storage is optional. */ }
+    this.buildChain();
+    this.reset();
+  }
+
+  setCurrentLevelForDebug(level: number) {
+    if (!this.debugEnabled || level < 0 || level >= 11) return;
+    this.currentLevel = level;
+    this.callbacks.onUpdate(this.snapshot(), this.chain);
+  }
+
+  unlockAudio() {
+    if (this.muted) return;
+    this.audioContext ??= new AudioContext();
+    if (this.audioContext.state === 'suspended') void this.audioContext.resume();
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    const settings = (this.readJson(SETTINGS_KEY) as { rotationMode?: boolean } | null) ?? {};
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...settings, muted: this.muted })); } catch { /* Storage is optional. */ }
+    return this.muted;
+  }
+
+  clearDataForDebug() {
+    if (!this.debugEnabled) return;
+    try {
+      localStorage.removeItem(SAVE_KEY);
+      localStorage.removeItem(BEST_KEY);
+      localStorage.removeItem(SETTINGS_KEY);
+    } catch { /* Storage is optional. */ }
+    this.best = 0;
+    this.muted = false;
+    this.rotationMode = false;
+    this.buildChain();
+    this.reset();
+  }
+
+  isMuted() {
+    return this.muted;
+  }
+
+  private playSound(kind: 'drop' | 'merge' | 'final', level: number) {
+    if (this.muted) return;
+    this.unlockAudio();
+    const audio = this.audioContext;
+    if (!audio) return;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    const now = audio.currentTime;
+    oscillator.type = kind === 'drop' ? 'sine' : 'triangle';
+    oscillator.frequency.setValueAtTime(kind === 'drop' ? 190 : 300 + level * 38, now);
+    if (kind !== 'drop') oscillator.frequency.exponentialRampToValueAtTime(460 + level * 45, now + 0.12);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(kind === 'final' ? 0.12 : 0.07, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + (kind === 'final' ? 0.42 : 0.18));
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.start(now);
+    oscillator.stop(now + (kind === 'final' ? 0.44 : 0.2));
+  }
+}

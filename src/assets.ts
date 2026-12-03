@@ -1,0 +1,24 @@
+import type { ColliderAsset, LoadedAssets } from './types';
+
+export async function loadAssets(): Promise<LoadedAssets> {
+  const response = await fetch('/colliders.json');
+  if (!response.ok) throw new Error(`无法加载碰撞体：${response.status}`);
+  const payload = await response.json() as { assets: ColliderAsset[] };
+  const colliders = new Map(payload.assets.map(asset => [asset.id, asset]));
+  const images = new Map<string, HTMLImageElement>();
+  await Promise.all(payload.assets.map(asset => new Promise<void>((resolve, reject) => {
+    const image = new Image();
+    const timeout = window.setTimeout(() => reject(new Error(`Logo 加载超时：${asset.name}`)), 15000);
+    image.addEventListener('load', () => {
+      window.clearTimeout(timeout);
+      images.set(asset.id, image);
+      resolve();
+    }, { once: true });
+    image.addEventListener('error', () => {
+      window.clearTimeout(timeout);
+      reject(new Error(`Logo 加载失败：${asset.name}`));
+    }, { once: true });
+    image.src = asset.visual;
+  })));
+  return { colliders, images };
+}

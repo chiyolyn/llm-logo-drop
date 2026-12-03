@@ -1,0 +1,24 @@
+{
+  "name": "llm-logo-drop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "assets": "node tools/build-assets.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "d3-contour": "^4.0.3",
+    "matter-js": "^0.20.0",
+    "poly-decomp": "^0.3.0"
+  },
+  "devDependencies": {
+    "@types/d3-contour": "^3.0.6",
+    "@types/matter-js": "^0.19.8",
+    "sharp": "^0.35.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0"
+  }
+}

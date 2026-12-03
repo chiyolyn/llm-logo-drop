@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Logo 碰撞体审核</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#24313a;background:#eef2f4}*{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer}header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 24px;background:rgba(250,251,249,.97);border-bottom:1px solid #d5e0e5}h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#687780;font-size:12px}.progress{white-space:nowrap;font-size:13px;font-weight:650}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;padding:20px}.card{background:white;border:1px solid #d5e0e5;border-radius:16px;overflow:hidden}.card.is-approved{border-color:#62a98d}.card.needs-work{border-color:#d68b62}.stage{display:block;width:100%;aspect-ratio:1;background:linear-gradient(45deg,#f4f6f7 25%,transparent 25%),linear-gradient(-45deg,#f4f6f7 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#f4f6f7 75%),linear-gradient(-45deg,transparent 75%,#f4f6f7 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}.stage image{transition:opacity .15s}.stage[data-mode="original"] .collider{display:none}.stage[data-mode="lines"] image{opacity:.12}.collider{fill:rgba(255,59,107,.07);stroke:#ff3b6b;stroke-width:1.25;vector-effect:non-scaling-stroke}.centre{fill:#1674d8}.meta{padding:14px}.title-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.title-row strong{font-size:14px}.review-state{font-size:11px;color:#687780}.is-approved .review-state{color:#237756}.needs-work .review-state{color:#a64e22}.stats{display:block;color:#687780;font-size:11px;margin-top:4px}.controls{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.controls button{min-height:32px;padding:5px 10px;border:1px solid #d5e0e5;border-radius:8px;background:#fafbf9;color:#43535c;font-size:11px}.controls button:hover{background:#eef4f7}.controls button.is-active{color:white;border-color:#1674d8;background:#237fdf}.review-controls{padding-top:10px;margin-top:10px;border-top:1px solid #e7edef}.review-controls button[data-review="approved"].is-active{border-color:#398569;background:#398569}.review-controls button[data-review="needs-work"].is-active{border-color:#b96536;background:#b96536}@media(max-width:600px){header{align-items:flex-start;padding:12px 14px}.grid{padding:10px;gap:10px;grid-template-columns:1fr}header p{max-width:260px}.progress{font-size:11px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>Logo 碰撞体审核</h1><p>红线来自 colliders.json 的全部实际物理凸块；蓝点为质心。审核记录保存在本机。</p></div>
+    <div id="progress" class="progress">0 / 15 已审核</div>
+  </header>
+  <main id="grid" class="grid"></main>
+  <script type="module">
+    const reviewKey = 'llm-logo-drop-collider-review-v1';
+    const readReviews = () => {
+      try { return JSON.parse(localStorage.getItem(reviewKey) ?? '{}'); }
+      catch { return {}; }
+    };
+    const reviews = readReviews();
+    const response = await fetch('/colliders.json');
+    const data = await response.json();
+    const grid = document.getElementById('grid');
+    const progress = document.getElementById('progress');
+
+    function updateProgress() {
+      const reviewed = data.assets.filter(asset => reviews[asset.reviewKey]).length;
+      progress.textContent = `${reviewed} / ${data.assets.length} 已审核`;
+    }
+
+    function makeButton(label, className = '') {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.className = className;
+      return button;
+    }
+
+    for (const asset of data.assets) {
+      const card = document.createElement('section');
+      card.className = 'card';
+      const corners = [
+        [asset.image.x, asset.image.y],
+        [asset.image.x + asset.image.width, asset.image.y],
+        [asset.image.x, asset.image.y + asset.image.height],
+        [asset.image.x + asset.image.width, asset.image.y + asset.image.height],
+      ];
+      const extent = Math.max(...corners.map(([x, y]) => Math.hypot(x, y))) * 1.12;
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', `${-extent} ${-extent} ${extent * 2} ${extent * 2}`);
+      svg.setAttribute('class', 'stage');
+      svg.dataset.mode = 'overlay';
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', `${asset.name} 碰撞体叠加图`);
+      const rotated = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+      image.setAttribute('href', asset.visual);
+      image.setAttribute('x', asset.image.x);
+      image.setAttribute('y', asset.image.y);
+      image.setAttribute('width', asset.image.width);
+      image.setAttribute('height', asset.image.height);
+      rotated.append(image);
+      for (const part of asset.parts) {
+        const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        polygon.setAttribute('points', part.map(point => point.join(',')).join(' '));
+        polygon.setAttribute('class', 'collider');
+        rotated.append(polygon);
+      }
+      const centre = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      centre.setAttribute('r', String(extent * 0.008));
+      centre.setAttribute('class', 'centre');
+      svg.append(rotated, centre);
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      const titleRow = document.createElement('div');
+      titleRow.className = 'title-row';
+      const name = document.createElement('strong');
+      name.textContent = asset.name;
+      const reviewState = document.createElement('span');
+      reviewState.className = 'review-state';
+      titleRow.append(name, reviewState);
+      const stats = document.createElement('span');
+      stats.className = 'stats';
+      stats.textContent = `${asset.parts.length} 个凸块 · ${asset.vertexCount} 个顶点 · 外扩 ${asset.padding}px${asset.fillOpenGaps ? ' · 开放间隙已闭合' : ''}`;
+      const controls = document.createElement('div');
+      controls.className = 'controls';
+      const modeButtons = [];
+      for (const [mode, label] of [['overlay', '叠加'], ['original', '原图'], ['lines', '红线']]) {
+        const button = makeButton(label, mode === 'overlay' ? 'is-active' : '');
+        button.addEventListener('click', () => {
+          svg.dataset.mode = mode;
+          modeButtons.forEach(item => item.classList.toggle('is-active', item === button));
+        });
+        modeButtons.push(button);
+        controls.append(button);
+      }
+      for (const angle of [0, 90, 180, 270]) {
+        const button = makeButton(`${angle}°`, angle === 0 ? 'is-active' : '');
+        button.dataset.angle = String(angle);
+        button.addEventListener('click', () => {
+          rotated.setAttribute('transform', `rotate(${angle})`);
+          [...controls.querySelectorAll('[data-angle]')].forEach(item => item.classList.toggle('is-active', item === button));
+        });
+        controls.append(button);
+      }
+      const reviewControls = document.createElement('div');
+      reviewControls.className = 'controls review-controls';
+      const reviewButtons = [];
+      const renderReview = () => {
+        const state = reviews[asset.reviewKey];
+        reviewState.textContent = state === 'approved' ? '已通过' : state === 'needs-work' ? '需修改' : '未审核';
+        card.classList.toggle('is-approved', state === 'approved');
+        card.classList.toggle('needs-work', state === 'needs-work');
+        reviewButtons.forEach(button => button.classList.toggle('is-active', button.dataset.review === state));
+      };
+      for (const [state, label] of [['approved', '通过'], ['needs-work', '需修改']]) {
+        const button = makeButton(label);
+        button.dataset.review = state;
+        button.addEventListener('click', () => {
+          if (reviews[asset.reviewKey] === state) delete reviews[asset.reviewKey];
+          else reviews[asset.reviewKey] = state;
+          try { localStorage.setItem(reviewKey, JSON.stringify(reviews)); } catch {}
+          renderReview();
+          updateProgress();
+        });
+        reviewButtons.push(button);
+        reviewControls.append(button);
+      }
+      renderReview();
+      meta.append(titleRow, stats, controls, reviewControls);
+      card.append(svg, meta);
+      grid.append(card);
+    }
+    updateProgress();
+  </script>
+</body>
+</html>
