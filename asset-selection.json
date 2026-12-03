@@ -103,7 +103,6 @@
       "aa_row": 12,
       "radius": 59.1,
       "asset": "moonshot/kimi.svg",
-      "fill_open_gaps": true,
       "collision_asset": "sources/collision-moonshot.svg"
     },
     {
