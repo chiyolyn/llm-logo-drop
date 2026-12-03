@@ -355,7 +355,7 @@ export class LogoGame {
   }
 
   private addParticle(x: number, y: number, radius: number) {
-    this.particles.push({ x, y, radius, age: 0, color: '#2d8cff' });
+    this.particles.push({ x, y, radius: Math.min(radius, 28), age: 0, color: '#2d8cff' });
   }
 
   private checkGameOver() {
@@ -514,7 +514,7 @@ export class LogoGame {
       context.save();
       context.globalAlpha = 1 - progress;
       context.strokeStyle = particle.color;
-      context.lineWidth = 3;
+      context.lineWidth = 1.5;
       context.beginPath();
       context.arc(particle.x, particle.y, particle.radius * (0.55 + progress * 0.55), 0, Math.PI * 2);
       context.stroke();
