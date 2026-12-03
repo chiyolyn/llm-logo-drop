@@ -335,7 +335,7 @@ const dictionary: Record<Language, Record<string, string>> = {
 };
 
 const languageCycle: Language[] = ['en', 'zh-TW', 'zh-CN', 'ja'];
-const languageLabels: Record<Language, string> = { en: 'EN', 'zh-TW': '繁', 'zh-CN': '简', ja: '日' };
+const languageLabels: Record<Language, string> = { en: 'EN', 'zh-TW': '繁體中文', 'zh-CN': '简体中文', ja: '日本語' };
 const languageNames: Record<Language, string> = { en: 'English', 'zh-TW': '繁體中文', 'zh-CN': '简体中文', ja: '日本語' };
 
 function detectSystemLanguage(): Language {
