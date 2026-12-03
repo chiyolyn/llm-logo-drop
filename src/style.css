@@ -152,6 +152,21 @@ button:disabled { cursor: wait; opacity: .65; }
 .game-over h2 { font-size: 22px; margin: 10px 0; }
 .game-over p { color: var(--muted); margin: 5px 0 14px; }
 .game-over p strong { color: var(--ink); }
+.site-credit { position: fixed; z-index: 20; right: 14px; bottom: 10px; color: var(--muted); font-size: 11px; font-weight: 500; text-decoration: none; }
+.site-credit:hover { color: var(--ink); }
+.help-dialog { width: min(390px, calc(100vw - 32px)); max-height: 85dvh; overflow: auto; padding: 24px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: rgba(250,251,249,.98); box-shadow: 0 18px 50px rgba(39,74,94,.18); }
+.help-dialog::backdrop { background: rgba(39,49,55,.2); }
+.help-dialog h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.help-dialog h3 { margin: 20px 0 6px; font-size: 13px; font-weight: 600; }
+.help-dialog p { color: var(--muted); font-size: 12px; line-height: 1.65; }
+.help-close { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; color: var(--muted); background: transparent; font-size: 22px; }
+.help-close:hover { color: var(--ink); background: var(--glass); }
+.scoring-table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 12px; text-align: left; }
+.scoring-table th, .scoring-table td { padding: 4px 6px; border-bottom: 1px solid rgba(213,224,229,.65); }
+.scoring-table th { color: var(--muted); font-weight: 500; }
+.scoring-table td:last-child, .scoring-table th:last-child { text-align: right; }
+.help-dialog a { color: var(--ink); text-underline-offset: 3px; }
+.source-link { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 600; }
 .entry { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; background: #f5f7f5; transition: opacity .45s ease, visibility .45s; }
 .entry.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 .entry-blinds { position: absolute; inset: 0; background: repeating-linear-gradient(98deg, transparent 0 34px, rgba(63,82,94,.05) 35px 40px, transparent 41px 67px); transform: scale(1.2); }

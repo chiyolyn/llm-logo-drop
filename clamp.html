@@ -33,6 +33,9 @@
         <button class="glass-control background-option" type="button" data-background="watercolor" data-i18n-aria="backgroundWatercolor" data-i18n-title="backgroundWatercolor" aria-label="水彩背景" title="水彩背景">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#icon-dark)" d="M12 2S5 10.2 5 14.5a7 7 0 0 0 14 0C19 10.2 12 2 12 2Z" /><path fill="url(#icon-glass)" d="M11.7 6.2c-1 2.1-3.8 5.7-3.8 8.3a4.3 4.3 0 0 0 4.3 4.3c-1.8-3.2 1.5-6.8-.5-12.6Z" /></svg>
         </button>
+        <button id="info-toggle" class="glass-control" type="button" data-i18n-aria="help" data-i18n-title="help" aria-label="游戏说明" title="游戏说明">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle fill="url(#icon-dark)" cx="12" cy="12" r="9" /><path fill="url(#icon-glass)" d="M10.7 9h2.6v8h-2.6Zm0-4h2.6v2.6h-2.6Z" /></svg>
+        </button>
       </div>
       <main class="lab">
         <svg class="lab-apparatus" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -131,6 +134,28 @@
         </div>
         <div id="status" class="status" role="status" data-i18n="statusLoading">正在装载实验样本…</div>
       </main>
+      <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+        <button id="help-close" class="help-close" type="button" data-i18n-aria="helpClose" aria-label="关闭说明">×</button>
+        <div class="eyebrow">GAME NOTES</div>
+        <h2 id="help-title" data-i18n="help">游戏说明</h2>
+        <h3 data-i18n="scoringTitle">计分规则</h3>
+        <p data-i18n="scoringIntro">两个同级 Logo 合成下一级，投下本身不得分。</p>
+        <table class="scoring-table">
+          <thead><tr><th data-i18n="scoreLevel">合成后等级</th><th data-i18n="scorePoints">得分</th></tr></thead>
+          <tbody>
+            <tr><td>2</td><td>1</td></tr><tr><td>3</td><td>3</td></tr>
+            <tr><td>4</td><td>6</td></tr><tr><td>5</td><td>10</td></tr>
+            <tr><td>6</td><td>15</td></tr><tr><td>7</td><td>21</td></tr>
+            <tr><td>8</td><td>28</td></tr><tr><td>9</td><td>36</td></tr>
+            <tr><td>10</td><td>45</td></tr><tr><td>11</td><td>55</td></tr>
+          </tbody>
+        </table>
+        <p data-i18n="scoringFinal">两个第 11 级相遇时，两者消失并获得 66 分。自然连锁逐次计分，没有额外倍率。</p>
+        <h3 data-i18n="inspirationTitle">灵感来源</h3>
+        <a class="source-link" href="https://salmon-learn-nw.gungee.jp/zh-hans/drop/" target="_blank" rel="noopener noreferrer">Salmon Learn NW《合成巨颚》（合成鲑鱼）</a>
+        <p data-i18n="inspirationDescription">参考其核心合成与计分规则；Logo、视觉与界面为本项目独立设计。</p>
+      </dialog>
+      <a class="site-credit" href="https://x.com/Chiyo_memo_" target="_blank" rel="noopener noreferrer" aria-label="chiyo on X">chiyo</a>
     </div>
     <script type="module" src="/src/clamp.ts"></script>
   </body>

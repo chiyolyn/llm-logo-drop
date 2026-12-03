@@ -50,6 +50,15 @@ for (const button of backgroundButtons) {
   button.addEventListener('click', () => setBackground(currentBackground === 'watercolor' ? 'line' : 'watercolor'));
 }
 
+const helpDialog = byId<HTMLDialogElement>('help-dialog');
+byId('info-toggle').addEventListener('click', () => helpDialog.showModal());
+byId('help-close').addEventListener('click', () => helpDialog.close());
+helpDialog.addEventListener('click', event => {
+  if (event.target !== helpDialog) return;
+  const bounds = helpDialog.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) helpDialog.close();
+});
+
 let onChainReorder: ((chain: SelectionItem[]) => void) | undefined;
 let chainDrag: {
   pointerId: number;
