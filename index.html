@@ -9,6 +9,14 @@
   </head>
   <body>
     <div class="app-shell">
+      <div class="language-switch">
+        <select id="language" class="language-select" data-i18n-aria="language">
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="ja">日本語</option>
+        </select>
+      </div>
       <main class="lab">
         <svg class="lab-apparatus" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <path class="spectrum-line" d="M-40 138 C260 32 440 88 670 120 S1120 182 1480 48" />
@@ -41,12 +49,6 @@
           <aside class="panel left-panel">
             <div class="brand">LLM Logo Drop <span>合成大模型</span></div>
             <div class="side-controls">
-              <select id="language" class="language-select" data-i18n-aria="language">
-                <option value="zh-CN">简体中文</option>
-                <option value="zh-TW">繁體中文</option>
-                <option value="en">English</option>
-                <option value="ja">日本語</option>
-              </select>
               <select id="background-mode" class="language-select" data-i18n-aria="background">
                 <option value="default" data-i18n="backgroundDefault">默认背景</option>
                 <option value="line" data-i18n="backgroundLine">线稿背景</option>
@@ -59,12 +61,6 @@
             <div class="eyebrow" data-i18n="score">实验进度 / SCORE</div>
             <div id="score" class="score">0</div>
             <div class="best"><span data-i18n="best">最高</span> <strong id="best">0</strong></div>
-            <div class="stats"><span id="drops">0 次投下</span><span id="piece-count">0 个模型</span></div>
-            <div class="instructions">
-              <p data-i18n="instructionDrop">移动鼠标选择管口位置，点击投下。</p>
-              <p data-i18n="instructionMerge">相同图形会合成下一级。越过容量警戒线即结束。</p>
-              <p class="keyboard" data-i18n="instructionKeyboard">键盘：← → 移动，空格投下，R 重开。</p>
-            </div>
             <div id="debug-panel" hidden>
               <label for="debug-level" data-i18n="debugLevel">调试等级</label>
               <select id="debug-level"></select>
@@ -73,6 +69,9 @@
             </div>
           </aside>
           <section class="receiver" aria-label="LLM 合成游戏区">
+            <svg class="receiver-outline" viewBox="0 0 330 480" preserveAspectRatio="none" aria-hidden="true">
+              <path vector-effect="non-scaling-stroke" d="M20 1.5H321Q328.5 1.5 328.5 10V463Q328.5 478.5 313 478.5H17Q1.5 478.5 1.5 463V16Q1.5 8 -13 1.5H20" />
+            </svg>
             <div class="receiver-label">TRANSPARENT RECEIVER</div>
             <div class="capacity-line"><span data-i18n="capacityLine">容量警戒线</span></div>
             <div id="drop-nozzle" class="drop-nozzle" aria-hidden="true"><svg viewBox="0 0 24 36"><path class="glass" d="M7 0H17V22L14 34H10L7 22Z" /><path class="glass-highlight" d="M10 3V21" /></svg></div>

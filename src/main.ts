@@ -81,8 +81,6 @@ async function start() {
       lastChain = chain;
       byId('score').textContent = snapshot.score.toLocaleString();
       byId('best').textContent = snapshot.best.toLocaleString();
-      byId('drops').textContent = t('drops', { count: snapshot.drops });
-      byId('piece-count').textContent = t('pieces', { count: snapshot.pieceCount });
       const next = chain[snapshot.nextLevel];
       nextIcon.src = `/logos/${next.provider_id}.png`;
       nextIcon.alt = next.name;
