@@ -28,12 +28,20 @@ applyLanguage();
 document.title = t(isClamp ? 'clampPageTitle' : 'pageTitle');
 bindLanguage(() => refresh?.());
 
-const background = new URLSearchParams(location.search).get('bg');
-if (background === 'line' || background === 'watercolor') {
+const backgroundSelect = byId<HTMLSelectElement>('background-mode');
+function setBackground(mode: string) {
   const lab = document.querySelector<HTMLElement>('.lab');
-  lab?.classList.add('has-image');
-  lab?.style.setProperty('background-image', `url('/background-${background}.webp')`);
+  const hasImage = mode === 'line' || mode === 'watercolor';
+  lab?.classList.toggle('has-image', hasImage);
+  lab?.style.setProperty('background-image', hasImage ? `url('/background-${mode}.webp')` : '');
+  backgroundSelect.value = hasImage ? mode : 'default';
+  const url = new URL(location.href);
+  if (hasImage) url.searchParams.set('bg', mode);
+  else url.searchParams.delete('bg');
+  window.history.replaceState(null, '', url);
 }
+setBackground(new URLSearchParams(location.search).get('bg') ?? 'default');
+backgroundSelect.addEventListener('change', () => setBackground(backgroundSelect.value));
 
 function renderChain(snapshot: GameSnapshot, chain: SelectionItem[]) {
   const key = chain.map(item => item.provider_id).join(',');
