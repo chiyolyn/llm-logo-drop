@@ -12,13 +12,15 @@
       <header class="site-header">
         <div class="brand">LLM Logo Drop <span>合成大模型</span></div>
         <div class="header-actions">
-          <label class="mode-toggle" title="从 6 个备选中随机替换两个非首尾等级">
-            <input id="rotation-mode" type="checkbox" />
-            随机轮换
-          </label>
-          <button id="debug-toggle" class="button secondary" type="button" hidden>碰撞体</button>
+          <select id="language" class="language-select" data-i18n-aria="language">
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁體中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+          </select>
+          <button id="debug-toggle" class="button secondary" type="button" data-i18n="debugToggle" hidden>碰撞体</button>
           <button id="mute" class="button secondary" type="button" aria-label="切换声音">声音：关</button>
-          <button id="restart" class="button" type="button">重新开始</button>
+          <button id="restart" class="button" type="button" data-i18n="restart">重新开始</button>
         </div>
       </header>
       <main class="lab">
@@ -51,68 +53,53 @@
         </svg>
         <div class="game-layout">
           <aside class="panel left-panel">
-            <div class="eyebrow">实验进度 / SCORE</div>
+            <div class="eyebrow" data-i18n="score">实验进度 / SCORE</div>
             <div id="score" class="score">0</div>
-            <div class="best">最高 <strong id="best">0</strong></div>
+            <div class="best"><span data-i18n="best">最高</span> <strong id="best">0</strong></div>
             <div class="stats"><span id="drops">0 次投下</span><span id="piece-count">0 个模型</span></div>
             <div class="instructions">
-              <p>移动鼠标选择管口位置，点击投下。</p>
-              <p>相同图形会合成下一级。越过容量警戒线即结束。</p>
-              <p class="keyboard">键盘：← → 移动，空格投下，R 重开。</p>
+              <p data-i18n="instructionDrop">移动鼠标选择管口位置，点击投下。</p>
+              <p data-i18n="instructionMerge">相同图形会合成下一级。越过容量警戒线即结束。</p>
+              <p class="keyboard" data-i18n="instructionKeyboard">键盘：← → 移动，空格投下，R 重开。</p>
             </div>
             <div id="debug-panel" hidden>
-              <label for="debug-level">调试等级</label>
+              <label for="debug-level" data-i18n="debugLevel">调试等级</label>
               <select id="debug-level"></select>
-              <button id="clear-data" class="button secondary" type="button">清除测试数据</button>
-              <p>开启 `?debug=1` 后可指定当前等级。按 H 切换碰撞体。</p>
+              <button id="clear-data" class="button secondary" type="button" data-i18n="clearData">清除测试数据</button>
+              <p data-i18n="debugHint">开启 `?debug=1` 后可指定当前等级。按 H 切换碰撞体。</p>
             </div>
           </aside>
           <section class="receiver" aria-label="LLM 合成游戏区">
             <div class="receiver-label">TRANSPARENT RECEIVER</div>
-            <div class="capacity-line"><span>容量警戒线</span></div>
+            <div class="capacity-line"><span data-i18n="capacityLine">容量警戒线</span></div>
             <div id="drop-nozzle" class="drop-nozzle" aria-hidden="true"><svg viewBox="0 0 24 36"><path class="glass" d="M7 0H17V22L14 34H10L7 22Z" /><path class="glass-highlight" d="M10 3V21" /></svg></div>
-            <canvas id="game-canvas" aria-label="移动鼠标或手指瞄准，点击或松手投下模型"></canvas>
+            <canvas id="game-canvas" tabindex="0" data-i18n-aria="canvasLabel" aria-label="移动鼠标或手指瞄准，点击或松手投下模型"></canvas>
             <div id="game-over" class="game-over" role="dialog" aria-modal="false" aria-labelledby="game-over-title" hidden>
-              <button id="game-over-close" class="game-over-close" type="button" aria-label="关闭结算并查看最终盘面">×</button>
+              <button id="game-over-close" class="game-over-close" type="button" data-i18n-aria="gameOverClose" aria-label="关闭结算并查看最终盘面">×</button>
               <div class="eyebrow">EXPERIMENT COMPLETE</div>
-              <h2 id="game-over-title">本次实验完成</h2>
-              <p>得分 <strong id="final-score">0</strong></p>
-              <p>最高合成等级 <strong id="final-level">1</strong> / 11</p>
-              <button id="game-over-restart" class="button" type="button">再做一次实验</button>
+              <h2 id="game-over-title" data-i18n="gameComplete">本次实验完成</h2>
+              <p><span data-i18n="finalScore">得分</span> <strong id="final-score">0</strong></p>
+              <p><span data-i18n="finalLevel">最高合成等级</span> <strong id="final-level">1</strong> / 11</p>
+              <button id="game-over-restart" class="button" type="button" data-i18n="gameOverRestart">再做一次实验</button>
             </div>
           </section>
           <aside class="right-panel">
             <section class="panel next-panel">
-              <div class="eyebrow">下一个 / NEXT</div>
+              <div class="eyebrow" data-i18n="next">下一个 / NEXT</div>
               <img id="next-icon" class="next-icon" alt="" />
               <div id="next-name" class="next-name">—</div>
-              <div id="next-model" class="next-model">装载中</div>
+              <div id="next-model" class="next-model" data-i18n="nextLoading">装载中</div>
             </section>
             <section class="panel chain-panel">
-              <div class="chain-title">合成序列 <span>11 级</span></div>
+              <div class="chain-title"><span data-i18n="chainTitle">合成序列</span> <span data-i18n="levelCount">11 级</span></div>
               <div id="chain" class="chain"></div>
-              <p class="chain-note">等级参考模型强度，不代表厂商整体实力。</p>
+              <p class="chain-note" data-i18n="chainNote">等级参考模型强度，不代表厂商整体实力。</p>
             </section>
           </aside>
         </div>
-        <div id="status" class="status" role="status">正在装载实验样本…</div>
+        <div id="status" class="status" role="status" data-i18n="statusLoading">正在装载实验样本…</div>
       </main>
     </div>
-    <section id="entry" class="entry" aria-label="进入实验室">
-      <div class="entry-blinds"></div>
-      <div class="entry-spectrum"></div>
-      <svg class="entry-instrument" viewBox="0 0 300 320" aria-hidden="true">
-        <path d="M72 24 H228 L189 105 V184 M111 105 V184 M137 184 H163 M150 184 V238" />
-        <path d="M67 236 H233 L255 294 Q259 309 239 309 H61 Q42 309 47 294 Z" />
-        <path class="entry-liquid" d="M55 278 Q151 260 246 278 L253 296 Q255 303 238 303 H62 Q48 303 50 294 Z" />
-      </svg>
-      <div class="entry-content">
-        <div class="eyebrow">LLM LOGO LABORATORY</div>
-        <h1>合成大模型</h1>
-        <p>让每一份样本，在碰撞中释放更大的可能。</p>
-        <button id="entry-start" class="button entry-button" type="button" disabled>正在准备样本…</button>
-      </div>
-    </section>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

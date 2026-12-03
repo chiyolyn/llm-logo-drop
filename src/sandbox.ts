@@ -4,6 +4,7 @@ import decomp from 'poly-decomp';
 import selection from '../asset-selection.json';
 import { loadAssets } from './assets';
 import type { ColliderAsset, LoadedAssets } from './types';
+import { applyLanguage, bindLanguage, t } from './i18n';
 
 const WIDTH = 330;
 const HEIGHT = 480;
@@ -25,12 +26,16 @@ const pauseButton = document.getElementById('pause') as HTMLButtonElement;
 const clearButton = document.getElementById('clear') as HTMLButtonElement;
 const collidersButton = document.getElementById('colliders') as HTMLButtonElement;
 const context = canvas.getContext('2d')!;
-if (!context) throw new Error('浏览器无法创建 Canvas 2D 上下文');
+if (!context) throw new Error(t('canvasError'));
+
+applyLanguage();
+document.title = t('sandboxPageTitle');
+bindLanguage(refresh);
 
 RADII.forEach((_, index) => {
   const option = document.createElement('option');
   option.value = String(index);
-  option.textContent = `${index + 1} 级`;
+  option.textContent = t('sizeLevel', { level: index + 1 });
   sizeSelect.append(option);
 });
 
@@ -117,7 +122,19 @@ function drop() {
 
 function updateStatus() {
   const asset = assets.colliders.get(selectedId);
-  status.textContent = `${asset?.name ?? selectedId} · ${pieces.size} 个物体 · ${paused ? '已暂停' : '点击池子投下'}`;
+  status.textContent = t('sandboxStatus', {
+    name: asset?.name ?? selectedId,
+    count: pieces.size,
+    state: t(paused ? 'sandboxPaused' : 'sandboxPlaying'),
+  });
+  pauseButton.textContent = t(paused ? 'resume' : 'pause');
+  collidersButton.textContent = t(showColliders ? 'collidersOn' : 'collidersOff');
+}
+
+function refresh() {
+  applyLanguage();
+  document.title = t('sandboxPageTitle');
+  if (assets) updateStatus();
 }
 
 function resize() {
@@ -219,6 +236,7 @@ canvas.addEventListener('pointermove', event => {
 });
 canvas.addEventListener('pointerdown', event => {
   if (paused) return;
+  canvas.focus();
   currentX = clampX(toWorldX(event.clientX));
   pointerId = event.pointerId;
   canvas.setPointerCapture(pointerId);
@@ -234,7 +252,6 @@ canvas.addEventListener('pointercancel', () => { pointerId = null; });
 new ResizeObserver(resize).observe(canvas);
 pauseButton.addEventListener('click', () => {
   paused = !paused;
-  pauseButton.textContent = paused ? '继续' : '暂停';
   updateStatus();
 });
 clearButton.addEventListener('click', () => {
@@ -244,7 +261,7 @@ clearButton.addEventListener('click', () => {
 });
 collidersButton.addEventListener('click', () => {
   showColliders = !showColliders;
-  collidersButton.textContent = `碰撞框：${showColliders ? '开' : '关'}`;
+  updateStatus();
 });
 sizeSelect.addEventListener('change', updateStatus);
 

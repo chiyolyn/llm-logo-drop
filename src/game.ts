@@ -2,6 +2,7 @@ import { Bodies, Body, Common, Composite, Engine, Events, Vertices } from 'matte
 import type { Body as MatterBody } from 'matter-js';
 import decomp from 'poly-decomp';
 import type { AssetSelection, ColliderAsset, GameSnapshot, LoadedAssets, SelectionItem } from './types';
+import { t } from './i18n';
 
 const WIDTH = 330;
 const HEIGHT = 480;
@@ -105,7 +106,7 @@ export class LogoGame {
   constructor(canvas: HTMLCanvasElement, assets: LoadedAssets, selection: AssetSelection, callbacks: Callbacks) {
     this.canvas = canvas;
     const context = canvas.getContext('2d');
-    if (!context) throw new Error('浏览器无法创建 Canvas 2D 上下文');
+    if (!context) throw new Error(t('canvasError'));
     this.context = context;
     this.assets = assets;
     this.selection = selection.selection;
@@ -115,7 +116,7 @@ export class LogoGame {
     this.best = this.readNumber(BEST_KEY);
     const settings = this.readJson(SETTINGS_KEY) as { muted?: boolean; rotationMode?: boolean } | null;
     this.muted = settings?.muted === true;
-    this.rotationMode = settings?.rotationMode === true;
+    this.rotationMode = false;
     this.createWorld();
     this.bindEvents();
     this.resize();
@@ -179,6 +180,7 @@ export class LogoGame {
     });
     this.canvas.addEventListener('pointerdown', event => {
       if (this.gameOver || this.paused) return;
+      this.canvas.focus();
       this.unlockAudio();
       this.currentX = this.clampX(this.toWorldX(event.clientX));
       this.pointerId = event.pointerId;
@@ -260,7 +262,7 @@ export class LogoGame {
   private createPiece(level: number, x: number, y: number): GameBody {
     const item = this.chain[level];
     const asset = this.assets.colliders.get(item.provider_id);
-    if (!asset) throw new Error(`缺少 ${item.provider_id} 的碰撞体`);
+    if (!asset) throw new Error(t('missingCollider', { id: item.provider_id }));
     const radius = RADII[level];
     const options = {
       restitution: 0,
@@ -379,7 +381,13 @@ export class LogoGame {
     this.failedPiece = piece;
     this.activeDrop = null;
     const item = this.chain[piece.game.level];
-    this.gameOverReason = `${item.name} 越线：顶部 ${piece.bounds.min.y.toFixed(1)}，警戒线 ${LIMIT_Y}，中心 (${piece.position.x.toFixed(1)}, ${piece.position.y.toFixed(1)})`;
+    this.gameOverReason = t('gameOverReason', {
+      name: item.name,
+      top: piece.bounds.min.y.toFixed(1),
+      limit: LIMIT_Y,
+      x: piece.position.x.toFixed(1),
+      y: piece.position.y.toFixed(1),
+    });
     try { localStorage.removeItem(SAVE_KEY); } catch { /* Storage is optional. */ }
     this.callbacks.onUpdate(this.snapshot(), this.chain);
     const runId = this.runId;
@@ -461,12 +469,13 @@ export class LogoGame {
       context.lineWidth = 1;
       context.setLineDash([4, 5]);
       context.beginPath();
-      context.moveTo(x, 58);
+      context.moveTo(x, 64);
       context.lineTo(x, HEIGHT);
       context.stroke();
       context.restore();
-      this.drawAsset(this.chain[this.currentLevel].provider_id, x, 56, 0, RADII[this.currentLevel]);
-      if (this.debug) this.drawDebugAsset(this.assets.colliders.get(this.chain[this.currentLevel].provider_id)!, x, 56, 0, RADII[this.currentLevel]);
+      const previewRadius = Math.min(RADII[this.currentLevel], 30);
+      this.drawAsset(this.chain[this.currentLevel].provider_id, x, 30, 0, previewRadius);
+      if (this.debug) this.drawDebugAsset(this.assets.colliders.get(this.chain[this.currentLevel].provider_id)!, x, 30, 0, previewRadius);
     }
     for (const piece of this.pieces) {
       this.drawAsset(piece.game.assetId, piece.position.x, piece.position.y, piece.angle, RADII[piece.game.level]);

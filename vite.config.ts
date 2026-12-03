@@ -7,6 +7,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         clamp: resolve(__dirname, 'clamp.html'),
+        debug: resolve(__dirname, 'debug.html'),
         sandbox: resolve(__dirname, 'sandbox.html'),
       },
     },

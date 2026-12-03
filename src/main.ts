@@ -3,6 +3,7 @@ import selection from '../asset-selection.json';
 import { loadAssets } from './assets';
 import { LogoGame } from './game';
 import type { AssetSelection, GameSnapshot, SelectionItem } from './types';
+import { applyLanguage, bindLanguage, t } from './i18n';
 
 const byId = <T extends HTMLElement>(id: string) => {
   const element = document.getElementById(id);
@@ -10,30 +11,29 @@ const byId = <T extends HTMLElement>(id: string) => {
   return element as T;
 };
 
-const entry = byId('entry');
-const entryStart = byId<HTMLButtonElement>('entry-start');
 const nextIcon = byId<HTMLImageElement>('next-icon');
 const nextName = byId('next-name');
 const nextModel = byId('next-model');
 const chainElement = byId('chain');
-const modeToggle = byId<HTMLInputElement>('rotation-mode');
 const muteButton = byId<HTMLButtonElement>('mute');
 const gameOver = byId('game-over');
 const debugPanel = byId('debug-panel');
 const debugLevel = byId<HTMLSelectElement>('debug-level');
 const debugEnabled = new URLSearchParams(location.search).has('debug');
+const isClamp = document.documentElement.dataset.gameVariant === 'clamp';
 let chainKey = '';
+let refresh: (() => void) | undefined;
 
-function hideEntry() {
-  if (entryStart.disabled) return;
-  entry.classList.add('is-hidden');
-  entry.setAttribute('aria-hidden', 'true');
+applyLanguage();
+document.title = t(isClamp ? 'clampPageTitle' : 'pageTitle');
+bindLanguage(() => refresh?.());
+
+const background = new URLSearchParams(location.search).get('bg');
+if (background === 'line' || background === 'watercolor') {
+  const lab = document.querySelector<HTMLElement>('.lab');
+  lab?.classList.add('has-image');
+  lab?.style.setProperty('background-image', `url('/background-${background}.webp')`);
 }
-
-entryStart.addEventListener('click', hideEntry);
-entry.addEventListener('click', event => {
-  if (event.target === entry) hideEntry();
-});
 
 function renderChain(snapshot: GameSnapshot, chain: SelectionItem[]) {
   const key = chain.map(item => item.provider_id).join(',');
@@ -66,23 +66,26 @@ async function start() {
   try {
     const assets = await loadAssets();
     let game: LogoGame;
+    let lastSnapshot: GameSnapshot | null = null;
+    let lastChain: SelectionItem[] = [];
     const update = (snapshot: GameSnapshot, chain: SelectionItem[]) => {
+      lastSnapshot = snapshot;
+      lastChain = chain;
       byId('score').textContent = snapshot.score.toLocaleString();
       byId('best').textContent = snapshot.best.toLocaleString();
-      byId('drops').textContent = `${snapshot.drops} 次投下`;
-      byId('piece-count').textContent = `${snapshot.pieceCount} 个模型`;
+      byId('drops').textContent = t('drops', { count: snapshot.drops });
+      byId('piece-count').textContent = t('pieces', { count: snapshot.pieceCount });
       const next = chain[snapshot.nextLevel];
       nextIcon.src = `/logos/${next.provider_id}.png`;
       nextIcon.alt = next.name;
       nextName.textContent = next.name;
       nextModel.textContent = next.model;
       byId('status').textContent = snapshot.gameOver
-        ? debugEnabled && snapshot.gameOverReason ? snapshot.gameOverReason : '实验完成'
-        : `当前：${chain[snapshot.currentLevel].name} · ${snapshot.pieceCount} 个模型在容器中`;
+        ? debugEnabled && snapshot.gameOverReason ? snapshot.gameOverReason : t('gameComplete')
+        : t('currentStatus', { name: chain[snapshot.currentLevel].name, count: snapshot.pieceCount });
       gameOver.hidden = !snapshot.gameOver;
       byId('final-score').textContent = snapshot.score.toLocaleString();
       byId('final-level').textContent = String(snapshot.highestLevel + 1);
-      modeToggle.checked = snapshot.rotationMode;
       renderChain(snapshot, chain);
     };
     game = new LogoGame(byId<HTMLCanvasElement>('game-canvas'), assets, selection as AssetSelection, {
@@ -93,7 +96,7 @@ async function start() {
         gameOver.hidden = false;
       },
       onRequestRestart: () => {
-        if (window.confirm('确定清空当前盘面并重新开始吗？')) game.reset();
+        if (window.confirm(t('restartConfirm'))) game.reset();
       },
       onAim: x => {
         byId('drop-nozzle').style.setProperty('--nozzle-x', `${x / 330 * 100}%`);
@@ -101,33 +104,34 @@ async function start() {
     });
     if (debugEnabled) Object.assign(window, { __logoGame: game });
     const restart = () => {
-      if (window.confirm('确定清空当前盘面并重新开始吗？')) game.reset();
+      if (window.confirm(t('restartConfirm'))) game.reset();
     };
     byId('restart').addEventListener('click', restart);
     byId('game-over-restart').addEventListener('click', () => game.reset());
     byId('game-over-close').addEventListener('click', () => { gameOver.hidden = true; });
-    modeToggle.addEventListener('change', () => game.setRotationMode(modeToggle.checked));
-    muteButton.textContent = game.isMuted() ? '声音：关' : '声音：开';
-    muteButton.addEventListener('click', () => { muteButton.textContent = game.toggleMute() ? '声音：关' : '声音：开'; });
+    const updateMute = () => { muteButton.textContent = t(game.isMuted() ? 'muteOff' : 'muteOn'); };
+    updateMute();
+    muteButton.addEventListener('click', () => { game.toggleMute(); updateMute(); });
+    refresh = () => {
+      applyLanguage();
+      document.title = t(isClamp ? 'clampPageTitle' : 'pageTitle');
+      if (lastSnapshot) update(lastSnapshot, lastChain);
+      updateMute();
+    };
 
     if (debugEnabled) {
       debugPanel.hidden = false;
       debugLevel.addEventListener('change', () => game.setCurrentLevelForDebug(Number(debugLevel.value)));
       byId('clear-data').addEventListener('click', () => {
         game.clearDataForDebug();
-        muteButton.textContent = '声音：关';
+        updateMute();
       });
-      byId('status').textContent = '调试模式：可指定等级；按 H 切换碰撞体。';
+      byId('status').textContent = t('debugStatus');
     }
 
-    entryStart.disabled = false;
-    entryStart.textContent = '开始实验';
-    if (debugEnabled) hideEntry();
-    else window.setTimeout(hideEntry, 1400);
   } catch (error) {
     console.error(error);
-    entryStart.textContent = '装载失败，请刷新重试';
-    byId('status').textContent = error instanceof Error ? error.message : '资源装载失败';
+    byId('status').textContent = error instanceof Error ? error.message : t('loadingError');
   }
 }
 
