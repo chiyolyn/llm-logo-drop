@@ -28,20 +28,23 @@ applyLanguage();
 document.title = t(isClamp ? 'clampPageTitle' : 'pageTitle');
 bindLanguage(() => refresh?.());
 
-const backgroundSelect = byId<HTMLSelectElement>('background-mode');
+const backgroundButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-background]')];
 function setBackground(mode: string) {
+  const background = mode === 'watercolor' ? 'watercolor' : 'line';
   const lab = document.querySelector<HTMLElement>('.lab');
-  const hasImage = mode === 'line' || mode === 'watercolor';
-  lab?.classList.toggle('has-image', hasImage);
-  lab?.style.setProperty('background-image', hasImage ? `url('/background-${mode}.webp')` : '');
-  backgroundSelect.value = hasImage ? mode : 'default';
+  lab?.classList.add('has-image');
+  lab?.style.setProperty('background-image', `url('/background-${background}.webp')`);
+  for (const button of backgroundButtons) {
+    const active = button.dataset.background === background;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
   const url = new URL(location.href);
-  if (hasImage) url.searchParams.set('bg', mode);
-  else url.searchParams.delete('bg');
+  url.searchParams.set('bg', background);
   window.history.replaceState(null, '', url);
 }
-setBackground(new URLSearchParams(location.search).get('bg') ?? 'default');
-backgroundSelect.addEventListener('change', () => setBackground(backgroundSelect.value));
+setBackground(new URLSearchParams(location.search).get('bg') ?? 'line');
+for (const button of backgroundButtons) button.addEventListener('click', () => setBackground(button.dataset.background!));
 
 function renderChain(snapshot: GameSnapshot, chain: SelectionItem[]) {
   const key = chain.map(item => item.provider_id).join(',');

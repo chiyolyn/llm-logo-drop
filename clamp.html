@@ -8,8 +8,10 @@
     <title>机械夹爪版 · LLM Logo Drop</title>
     <style>
       .clamp-nozzle { width: 40px; height: 44px; top: -18px; }
-      .clamp-nozzle .clamp-metal { fill: #f7f9fa; stroke: #7d8991; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-      .clamp-nozzle .clamp-arm { fill: none; stroke: #7d8991; stroke-width: 3; stroke-linecap: round; transition: transform .18s ease; }
+      .clamp-nozzle { filter: drop-shadow(0 2px 2px rgba(20, 22, 24, .18)); }
+      .clamp-nozzle .clamp-metal { fill: url(#icon-dark); }
+      .clamp-nozzle .clamp-glass { fill: url(#icon-glass); }
+      .clamp-nozzle .clamp-arm { transition: transform .18s ease; }
       .clamp-nozzle .clamp-left { transform-origin: 15px 16px; }
       .clamp-nozzle .clamp-right { transform-origin: 25px 16px; }
       .clamp-nozzle.is-open .clamp-left { transform: rotate(18deg); }
@@ -19,13 +21,21 @@
   </head>
   <body>
     <div class="app-shell">
-      <div class="language-switch">
-        <select id="language" class="language-select" data-i18n-aria="language">
-          <option value="en">EN</option>
-          <option value="zh-TW">繁體中文</option>
-          <option value="zh-CN">简体中文</option>
-          <option value="ja">日本語</option>
-        </select>
+      <svg class="svg-defs" aria-hidden="true">
+        <defs>
+          <linearGradient id="icon-dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55575a" /><stop offset=".48" stop-color="#202224" /><stop offset="1" stop-color="#050607" /></linearGradient>
+          <linearGradient id="icon-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".94" /><stop offset=".48" stop-color="#e8e9eb" stop-opacity=".72" /><stop offset="1" stop-color="#9fa2a6" stop-opacity=".38" /></linearGradient>
+        </defs>
+      </svg>
+      <div class="top-controls">
+        <button id="language" class="glass-control language-toggle" type="button" aria-label="界面语言" title="界面语言">简</button>
+        <span class="control-divider" aria-hidden="true"></span>
+        <button class="glass-control background-option" type="button" data-background="line" data-i18n-aria="backgroundLine" data-i18n-title="backgroundLine" aria-label="线稿背景" title="线稿背景">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#icon-dark)" d="M5 3h14a2 2 0 0 1 2 2v16H3V5a2 2 0 0 1 2-2Z" /><path fill="url(#icon-glass)" d="m7 17 1.2-4.8L16 4.4l3.6 3.6-7.8 7.8L7 17Zm3-4 1.8 1.8 5.8-5.8-1.8-1.8L10 13Z" /></svg>
+        </button>
+        <button class="glass-control background-option" type="button" data-background="watercolor" data-i18n-aria="backgroundWatercolor" data-i18n-title="backgroundWatercolor" aria-label="水彩背景" title="水彩背景">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#icon-dark)" d="M12 2S5 10.2 5 14.5a7 7 0 0 0 14 0C19 10.2 12 2 12 2Z" /><path fill="url(#icon-glass)" d="M11.7 6.2c-1 2.1-3.8 5.7-3.8 8.3a4.3 4.3 0 0 0 4.3 4.3c-1.8-3.2 1.5-6.8-.5-12.6Z" /></svg>
+        </button>
       </div>
       <main class="lab">
         <svg class="lab-apparatus" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -59,21 +69,16 @@
           <aside class="panel left-panel">
             <div class="brand">LLM Logo Drop <span data-i18n="clampBrand">机械夹爪测试版</span></div>
             <div class="side-controls">
-              <select id="background-mode" class="language-select" data-i18n-aria="background">
-                <option value="default" data-i18n="backgroundDefault">默认背景</option>
-                <option value="line" data-i18n="backgroundLine">线稿背景</option>
-                <option value="watercolor" data-i18n="backgroundWatercolor">水彩背景</option>
-              </select>
               <div class="icon-controls">
                 <button id="mute" class="button secondary icon-button" type="button" data-i18n-aria="muteOn" data-muted="false" aria-label="声音：开" title="声音：开">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M11 5 6 9H3v6h3l5 4Z" />
-                    <path class="sound-on" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14" />
-                    <path class="sound-off" d="m16 9 5 6m0-6-5 6" />
+                    <path fill="url(#icon-dark)" d="M11 4 5.5 8.5H2v7h3.5L11 20Z" />
+                    <path class="sound-on" fill="none" stroke="url(#icon-dark)" stroke-width="2.6" stroke-linecap="round" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14" />
+                    <path class="sound-off" fill="none" stroke="url(#icon-dark)" stroke-width="2.8" stroke-linecap="round" d="m16 9 5 6m0-6-5 6" />
                   </svg>
                 </button>
-                <button id="restart" class="button secondary icon-button" type="button" data-i18n-aria="restart" aria-label="重新开始" title="重新开始">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7" /></svg>
+                <button id="restart" class="button secondary icon-button" type="button" data-i18n-aria="restart" data-i18n-title="restart" aria-label="重新开始" title="重新开始">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="url(#icon-dark)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2 6M20 4v7h-7" /><path fill="url(#icon-glass)" d="m9 5 4 3-4 3Z" /></svg>
                 </button>
               </div>
               <button id="debug-toggle" class="button secondary" type="button" data-i18n="debugToggle" hidden>碰撞体</button>
@@ -96,12 +101,12 @@
             <div class="capacity-line"><span data-i18n="capacityLine">容量警戒线</span></div>
             <div id="drop-nozzle" class="drop-nozzle clamp-nozzle" aria-hidden="true">
               <svg viewBox="0 0 40 44">
-                <path class="clamp-metal" d="M20 0V8" />
-                <rect class="clamp-metal" x="12" y="8" width="16" height="8" rx="2" />
-                <path class="clamp-arm clamp-left" d="M15 16L8 34" />
-                <path class="clamp-arm clamp-right" d="M25 16L32 34" />
-                <path class="clamp-metal" d="M8 34L12 35M32 34L28 35" />
-                <circle class="clamp-metal" cx="20" cy="16" r="2.4" />
+                <rect class="clamp-metal" x="18" y="0" width="4" height="10" rx="1" />
+                <rect class="clamp-metal" x="11" y="8" width="18" height="9" rx="2" />
+                <path class="clamp-arm clamp-left clamp-glass" d="M14 15h6L11 35l-4 2-2-4Z" />
+                <path class="clamp-arm clamp-right clamp-metal" d="M20 15h6l9 18-2 4-4-2Z" />
+                <path class="clamp-glass" d="m6 32 6 2-1 4-6-2Zm28 0-6 2 1 4 6-2Z" />
+                <circle class="clamp-glass" cx="20" cy="13" r="3" />
               </svg>
             </div>
             <canvas id="game-canvas" tabindex="0" data-i18n-aria="canvasClampLabel" aria-label="移动夹爪瞄准，点击或松手投下模型"></canvas>

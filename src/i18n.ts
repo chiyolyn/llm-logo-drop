@@ -330,12 +330,27 @@ const dictionary: Record<Language, Record<string, string>> = {
   },
 };
 
+const languageCycle: Language[] = ['en', 'zh-TW', 'zh-CN', 'ja'];
+const languageLabels: Record<Language, string> = { en: 'EN', 'zh-TW': '繁', 'zh-CN': '简', ja: '日' };
+const languageNames: Record<Language, string> = { en: 'English', 'zh-TW': '繁體中文', 'zh-CN': '简体中文', ja: '日本語' };
+
+function detectSystemLanguage(): Language {
+  const locales = navigator.languages?.length ? navigator.languages : [navigator.language];
+  for (const locale of locales) {
+    const normalized = locale.toLowerCase();
+    if (normalized.startsWith('ja')) return 'ja';
+    if (normalized.startsWith('zh')) return /hant|tw|hk|mo/.test(normalized) ? 'zh-TW' : 'zh-CN';
+    if (normalized.startsWith('en')) return 'en';
+  }
+  return 'en';
+}
+
 export function getLanguage(): Language {
   try {
     const value = localStorage.getItem(STORAGE_KEY) as Language | null;
     if (value && languages.includes(value)) return value;
   } catch {}
-  return 'zh-CN';
+  return detectSystemLanguage();
 }
 
 export function t(key: string, variables: Record<string, string | number> = {}) {
@@ -354,15 +369,35 @@ export function applyLanguage(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>('[data-i18n-aria]').forEach(element => {
     element.setAttribute('aria-label', t(element.dataset.i18nAria!));
   });
-  root.querySelectorAll<HTMLSelectElement>('#language').forEach(select => { select.value = language; });
+  root.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach(element => {
+    element.title = t(element.dataset.i18nTitle!);
+  });
+  root.querySelectorAll<HTMLElement>('#language').forEach(control => {
+    if (control instanceof HTMLSelectElement) {
+      control.value = language;
+      return;
+    }
+    const label = `${t('language')}: ${languageNames[language]}`;
+    control.textContent = languageLabels[language];
+    control.setAttribute('aria-label', label);
+    control.title = label;
+  });
 }
 
 export function bindLanguage(onChange: () => void) {
-  for (const select of document.querySelectorAll<HTMLSelectElement>('#language')) {
-    select.addEventListener('change', () => {
-      try { localStorage.setItem(STORAGE_KEY, select.value); } catch {}
-      applyLanguage();
-      onChange();
-    });
+  const setLanguage = (language: Language) => {
+    try { localStorage.setItem(STORAGE_KEY, language); } catch {}
+    applyLanguage();
+    onChange();
+  };
+  for (const control of document.querySelectorAll<HTMLElement>('#language')) {
+    if (control instanceof HTMLSelectElement) {
+      control.addEventListener('change', () => setLanguage(control.value as Language));
+    } else {
+      control.addEventListener('click', () => {
+        const index = languageCycle.indexOf(getLanguage());
+        setLanguage(languageCycle[(index + 1) % languageCycle.length]);
+      });
+    }
   }
 }
