@@ -109,7 +109,7 @@ export class LogoGame {
     this.selection = selection.selection;
     this.callbacks = callbacks;
     this.debugEnabled = new URLSearchParams(location.search).has('debug');
-    this.debug = this.debugEnabled;
+    this.debug = false;
     this.best = this.readNumber(BEST_KEY);
     const settings = this.readJson(SETTINGS_KEY) as { muted?: boolean; rotationMode?: boolean } | null;
     this.muted = settings?.muted === true;

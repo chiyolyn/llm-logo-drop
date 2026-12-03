@@ -15,7 +15,7 @@ npm run dev
 ```
 
 - 打开终端显示的本地地址，默认 `http://127.0.0.1:5173/`。
-- `http://127.0.0.1:5173/?debug=1`：跳过入场，可指定等级并显示全部实际碰撞凸块；结束时显示越线物体与坐标。
+- `http://127.0.0.1:5173/?debug=1`：跳过入场，可指定等级；正式游戏默认不显示碰撞红线，按 `H` 可切换；结束时显示越线物体与坐标。
 - `http://127.0.0.1:5173/debug.html`：审核全部 15 个 Logo，粗红线为真实外框、细浅线为内部凸块分割；支持原图/红线/叠加、四向旋转和本地通过/需修改记录。
 - `http://127.0.0.1:5173/sandbox.html`：独立物理测试场，15 个 Logo 全部可选、11 级尺寸可调，支持自由投下、堆叠、暂停和清空；不读写主线存档。
 - `npm run build`：TypeScript 检查与生产构建。
@@ -237,7 +237,7 @@ npm run dev
 | 1 | Tencent HY | Tencent Hy4 | 35 | `tencent/hunyuan-color.svg` | 12.2 |
 | 2 | Ant Ling | Ling 3.1 Flash 1019 | 30 | `ant-ling/ling-color.svg` | 16.1 |
 | 3 | Qwen | Qwen4 Max | 43 | `alibaba-qwen/qwen-color.svg` | 22.4 |
-| 4 | Meta AI / Muse | Muse Wonder Full | 50 | `meta/meta-color.svg` | 26.3 |
+| 4 | Meta | Muse Wonder Full | 50 | `meta/meta-color.svg` | 26.3 |
 | 5 | Grok | Grok 4.7 | 35 | `xai/grok.svg` | 33.2 |
 | 6 | DeepSeek | DeepSeek V4.1 Flash 1017 | 32 | `deepseek/deepseek-color.svg` | 41.9 |
 | 7 | Z.ai | GLM-5.3 | 32 | `zai/zai.svg` | 48.3 |
@@ -250,7 +250,7 @@ npm run dev
 |---:|---|---|---:|---|
 | 1 | StepFun | Step 5 | 40 | `stepfun/official-mark-current.svg` |
 | 2 | Baidu | ERNIE 5.5 Flash Preview | 31 | `baidu/baidu-color.svg` |
-| 3 | Xiaomi / MiMo | MiMo-V2.6-Pro | 30 | `xiaomi/xiaomimimo.svg` |
+| 3 | Mimo | MiMo-V2.6-Pro | 30 | `xiaomi/xiaomimimo.svg` |
 | 4 | MiniMax | MiniMax-M3.1-Flash | 29 | `minimax/minimax-color.svg` |
 
 正常难度固定使用主链 11 级；随机轮换从 4 个备选补入或替换，仍保持 11 级。Joy Future Academy 保留在资产库，但不占本次 15 个名额。

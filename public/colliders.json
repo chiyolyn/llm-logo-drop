@@ -3,7 +3,7 @@
   "assets": [
     {
       "id": "tencent",
-      "name": "Tencent HY（腾讯混元）",
+      "name": "Tencent HY",
       "source": "tencent/hunyuan-color.svg",
       "sha256": "510e7bb438506b5aadfaf8b9551d1606efd5b4171161a64a64204c72a453658a",
       "reviewKey": "c2cc5d3f64934dc666ef48222f14358d7b85461880a562fe0ff499153e2f876a",
@@ -537,7 +537,7 @@
     },
     {
       "id": "ant-ling",
-      "name": "Ant Ling（蚂蚁百灵）",
+      "name": "Ant Ling",
       "source": "ant-ling/ling-color.svg",
       "sha256": "312e3603256b1fe1199aff23c34cd3f57eca0305e8df60150cfda22db5059390",
       "reviewKey": "e52e06db0a8764e74c3e0b8cc94d674702551b11ada784b8bbcb3ee56240791a",
@@ -2009,7 +2009,7 @@
     },
     {
       "id": "meta",
-      "name": "Meta AI / Muse",
+      "name": "Meta",
       "source": "meta/meta-color.svg",
       "sha256": "adf9f2c1a646ccd3a37ca8c2e7e5985d64630cd633f4b95fba393d1d44e0578c",
       "reviewKey": "fdbc33fb42e46e5df17781641a33034f452a56e4df72fe83a8981a621706a83c",
@@ -4709,7 +4709,7 @@
     },
     {
       "id": "moonshot",
-      "name": "Moonshot AI / Kimi",
+      "name": "Kimi",
       "source": "moonshot/kimi.svg",
       "sha256": "ed08131b46acf70e6e2144eceb775e74098b58ea65fa21eaee04be7b05cfe63b",
       "reviewKey": "1f69af433cbe129530365fb09390763c733c8c8e4c1e199a4bf9ccef7c29557f",
@@ -6679,7 +6679,7 @@
     },
     {
       "id": "anthropic",
-      "name": "Anthropic / Claude",
+      "name": "Claude",
       "source": "anthropic/claude-color.svg",
       "sha256": "a3101f3047a119aa11825ad9369510f0c472428c8c52d420e31bc62db44a8364",
       "reviewKey": "de942ec803a55b98a71d5c6681d90dc941760fd1b84ad7a9b91e9ae895bcdd66",
@@ -7899,7 +7899,7 @@
     },
     {
       "id": "stepfun",
-      "name": "StepFun（阶跃星辰）",
+      "name": "StepFun",
       "source": "stepfun/official-mark-current.svg",
       "sha256": "dcee1ffa4eaecbd6fd9ba4c503c1c0d78fa9012781e3bafe7dbabf811adadcd5",
       "reviewKey": "9e32affa8d876572f2a92da024349a909a70470fd4d399cbeec83950c4a7e544",
@@ -8449,7 +8449,7 @@
     },
     {
       "id": "baidu",
-      "name": "Baidu（百度）",
+      "name": "Baidu",
       "source": "baidu/baidu-color.svg",
       "sha256": "1059750a2069aec6080ff48732931e87a99bd3d22db3e8471cebe255b6014b75",
       "reviewKey": "19d79751e08df7995682ea1db726d54f73d3449b99380637e40234c8656f8890",
@@ -9707,7 +9707,7 @@
     },
     {
       "id": "xiaomi",
-      "name": "Xiaomi / MiMo",
+      "name": "Mimo",
       "source": "sources/xiaomi-mimo.svg",
       "sha256": "fc54ae058042f22f08ad23430ef17d50decce50f9495f448be534f38aae495ad",
       "reviewKey": "6e1a78acb2c09c38050c14fa8a439e7ab8618c3e63bca1b45b461c8259798e9f",
