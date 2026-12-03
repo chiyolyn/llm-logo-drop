@@ -369,11 +369,51 @@ function fitContours(contours, assetId, optimal = false) {
   return { shapes, simplification };
 }
 
-async function renderVisual(sourcePath) {
-  return sharp(sourcePath, { density: 1024 })
+async function alphaCrop(sourcePath) {
+  const rendered = await sharp(sourcePath, { density: 1024 })
     .ensureAlpha()
     .resize({ width: 512, height: 512, fit: 'contain', background: transparent, kernel: sharp.kernel.lanczos3 })
-    .trim({ threshold: 8 })
+    .png()
+    .toBuffer();
+  const { data, info } = await sharp(rendered).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let minX = info.width;
+  let minY = info.height;
+  let maxX = -1;
+  let maxY = -1;
+  for (let index = 0; index < info.width * info.height; index += 1) {
+    if (data[index * info.channels + 3] < 128) continue;
+    const x = index % info.width;
+    const y = Math.floor(index / info.width);
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y);
+  }
+  const left = Math.max(0, minX - 2);
+  const top = Math.max(0, minY - 2);
+  const right = Math.min(info.width, maxX + 3);
+  const bottom = Math.min(info.height, maxY + 3);
+  return { left, top, width: right - left, height: bottom - top };
+}
+
+async function renderVisual(sourcePath, crop) {
+  if (!crop) {
+    return sharp(sourcePath, { density: 1024 })
+      .ensureAlpha()
+      .resize({ width: 512, height: 512, fit: 'contain', background: transparent, kernel: sharp.kernel.lanczos3 })
+      .trim({ threshold: 8 })
+      .resize({ width: 416, height: 416, fit: 'contain', background: transparent, kernel: sharp.kernel.lanczos3 })
+      .extend({ top: 48, bottom: 48, left: 48, right: 48, background: transparent })
+      .png()
+      .toBuffer();
+  }
+  const rendered = await sharp(sourcePath, { density: 1024 })
+    .ensureAlpha()
+    .resize({ width: 512, height: 512, fit: 'contain', background: transparent, kernel: sharp.kernel.lanczos3 })
+    .png()
+    .toBuffer();
+  return sharp(rendered)
+    .extract(crop)
     .resize({ width: 416, height: 416, fit: 'contain', background: transparent, kernel: sharp.kernel.lanczos3 })
     .extend({ top: 48, bottom: 48, left: 48, right: 48, background: transparent })
     .png()
@@ -385,8 +425,9 @@ async function buildAsset(item) {
   console.log(`START ${item.provider_id}`);
   const sourcePath = item.clean_asset ? path.join(ROOT, item.clean_asset) : path.join(sourceRoot, item.asset);
   const sourceBytes = await readFile(sourcePath);
-  const visual = await renderVisual(sourcePath);
-  const collisionVisual = item.collision_asset ? await renderVisual(path.join(ROOT, item.collision_asset)) : visual;
+  const crop = item.collision_asset ? await alphaCrop(sourcePath) : undefined;
+  const visual = await renderVisual(sourcePath, crop);
+  const collisionVisual = item.collision_asset ? await renderVisual(path.join(ROOT, item.collision_asset), crop) : visual;
   await writeFile(path.join(publicRoot, 'logos', `${item.provider_id}.png`), visual);
 
   const { data, info } = await sharp(collisionVisual)
