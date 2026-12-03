@@ -7,9 +7,10 @@ const WIDTH = 330;
 const HEIGHT = 480;
 const LIMIT_Y = 66;
 const STEP = 1000 / 60;
-const SAVE_KEY = 'llm-logo-drop-save-v2';
-const BEST_KEY = 'llm-logo-drop-best';
-const SETTINGS_KEY = 'llm-logo-drop-settings';
+const STORAGE_VARIANT = document.documentElement.dataset.gameVariant;
+const SAVE_KEY = STORAGE_VARIANT ? `llm-logo-drop-save-${STORAGE_VARIANT}-v2` : 'llm-logo-drop-save-v2';
+const BEST_KEY = STORAGE_VARIANT ? `llm-logo-drop-best-${STORAGE_VARIANT}` : 'llm-logo-drop-best';
+const SETTINGS_KEY = STORAGE_VARIANT ? `llm-logo-drop-settings-${STORAGE_VARIANT}` : 'llm-logo-drop-settings';
 const RADII = [12.2, 16.1, 22.4, 26.3, 33.2, 41.9, 48.3, 59.1, 66.2, 81, 96];
 
 interface PieceMeta {

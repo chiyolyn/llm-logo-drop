@@ -6,6 +6,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
+        clamp: resolve(__dirname, 'clamp.html'),
         sandbox: resolve(__dirname, 'sandbox.html'),
       },
     },
