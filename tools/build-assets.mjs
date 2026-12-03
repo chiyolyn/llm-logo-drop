@@ -36,6 +36,27 @@ function polygonArea(polygon) {
   return area / 2;
 }
 
+function polygonPerimeter(polygon) {
+  return polygon.reduce((sum, point, index) => {
+    const next = polygon[(index + 1) % polygon.length];
+    return sum + Math.hypot(next[0] - point[0], next[1] - point[1]);
+  }, 0);
+}
+
+function pointOnSegment(point, a, b) {
+  const cross = (point[0] - a[0]) * (b[1] - a[1]) - (point[1] - a[1]) * (b[0] - a[0]);
+  if (Math.abs(cross) > 0.01) return false;
+  return point[0] >= Math.min(a[0], b[0]) - 0.01 && point[0] <= Math.max(a[0], b[0]) + 0.01
+    && point[1] >= Math.min(a[1], b[1]) - 0.01 && point[1] <= Math.max(a[1], b[1]) + 0.01;
+}
+
+function isOuterEdge(a, b, outer) {
+  return outer.some((point, index) => {
+    const next = outer[(index + 1) % outer.length];
+    return pointOnSegment(a, point, next) && pointOnSegment(b, point, next);
+  });
+}
+
 function polygonCentroid(polygon) {
   const area = polygonArea(polygon);
   if (Math.abs(area) < 0.00001) return [0, 0];
@@ -233,14 +254,37 @@ function contoursOf(mask, width, height) {
   return contours;
 }
 
-function decompose(contour) {
+function decompose(contour, optimal = false) {
   const polygon = contour.map(point => [...point]);
   decomp.removeDuplicatePoints(polygon, 0.01);
   decomp.removeCollinearPoints(polygon, 0.01);
   if (polygon.length < 3) return null;
   decomp.makeCCW(polygon);
   if (!decomp.isSimple(polygon)) return { outer: convexHull(polygon), parts: [convexHull(polygon)] };
-  let parts = decomp.quickDecomp(polygon);
+  let parts;
+  if (optimal) {
+    let bestScore = Infinity;
+    const outerPerimeter = polygonPerimeter(polygon);
+    for (let shift = 0; shift < polygon.length; shift += 1) {
+      const rotated = [...polygon.slice(shift), ...polygon.slice(0, shift)];
+      const candidate = decomp.quickDecomp(rotated).filter(part => part.length >= 3 && Math.abs(polygonArea(part)) > 0.1);
+      if (!candidate.length) continue;
+      const internalCuts = (candidate.reduce((sum, part) => sum + polygonPerimeter(part), 0) - outerPerimeter) / 2;
+      let longestCut = 0;
+      for (const part of candidate) {
+        for (let index = 0; index < part.length; index += 1) {
+          const a = part[index];
+          const b = part[(index + 1) % part.length];
+          if (!isOuterEdge(a, b, polygon)) longestCut = Math.max(longestCut, Math.hypot(b[0] - a[0], b[1] - a[1]));
+        }
+      }
+      const score = longestCut + internalCuts * 0.05 + candidate.length * 1.5;
+      if (score < bestScore) {
+        bestScore = score;
+        parts = candidate;
+      }
+    }
+  } else parts = decomp.quickDecomp(polygon);
   if (!parts?.length) parts = [convexHull(polygon)];
   parts = parts.filter(part => part.length >= 3 && Math.abs(polygonArea(part)) > 0.1);
   return { outer: polygon, parts };
@@ -302,12 +346,12 @@ function dilateMask(mask, width, height, radius) {
   return output;
 }
 
-function fitContours(contours, assetId) {
+function fitContours(contours, assetId, optimal = false) {
   let shapes;
   let simplification = 0;
   for (const epsilon of [1.1, 1.5, 2, 2.75, 3.5, 4.5, 6, 8]) {
     const candidate = contours.map(contour => {
-      const shape = decompose(simplifyLoop(contour, epsilon));
+      const shape = decompose(simplifyLoop(contour, epsilon), optimal);
       if (!shape) return null;
       if (epsilon === 8 && shape.parts.length > 1) return { outer: shape.outer, parts: [smoothConvex(convexHull(shape.outer))] };
       return { outer: smoothLoop(shape.outer), parts: shape.parts.map(part => smoothConvex(part)) };
@@ -356,7 +400,7 @@ async function buildAsset(item) {
   console.log(`  mask ${Date.now() - startedAt}ms`);
   const contours = contoursOf(physicsMask, info.width, info.height);
   console.log(`  contours ${contours.length} ${Date.now() - startedAt}ms`);
-  const base = fitContours(contours, item.provider_id);
+  const base = fitContours(contours, item.provider_id, item.decomposition === 'optimal');
   const hull = convexHull(base.shapes.flatMap(shape => shape.outer));
   const hullArea = Math.abs(polygonArea(hull));
   const scale = 1 / Math.sqrt(hullArea / Math.PI);
@@ -365,7 +409,7 @@ async function buildAsset(item) {
   const referenceRadius = item.radius ?? BACKUP_REFERENCE_RADIUS;
   const maskPadding = COLLISION_PADDING / (referenceRadius * scale);
   const paddedMask = dilateMask(physicsMask, info.width, info.height, maskPadding);
-  const collision = fitContours(contoursOf(paddedMask, info.width, info.height), item.provider_id);
+  const collision = fitContours(contoursOf(paddedMask, info.width, info.height), item.provider_id, item.decomposition === 'optimal');
   console.log(`  base epsilon ${base.simplification}, collision epsilon ${collision.simplification}, padding ${maskPadding.toFixed(2)} mask px`);
   console.log(`    hull ${hullArea.toFixed(2)} scale ${scale.toFixed(6)} normalized area ${(rawPartsArea * scale * scale).toFixed(4)}`);
 
@@ -392,6 +436,10 @@ async function buildAsset(item) {
     return isConvex(rounded) ? rounded : convexHull(rounded, 0.00001);
   });
   const flat = parts.flat();
+  const outlines = collision.shapes.map(shape => shape.outer.map(point => [
+    Number(((point[0] - centerX) * scale).toFixed(5)),
+    Number(((point[1] - centerY) * scale).toFixed(5)),
+  ]));
   const image = {
     x: Number((-centerX * scale).toFixed(5)),
     y: Number((-centerY * scale).toFixed(5)),
@@ -416,6 +464,7 @@ async function buildAsset(item) {
     debug: `/debug/${item.provider_id}.svg`,
     image,
     parts,
+    outlines,
     halfWidth: Math.max(...flat.map(point => Math.abs(point[0]))),
     vertexCount: flat.length,
     padding: COLLISION_PADDING,

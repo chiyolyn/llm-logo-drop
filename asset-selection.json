@@ -89,6 +89,7 @@
       "asset": "zai/zai.svg",
       "fill_open_gaps": true,
       "collision_asset": "sources/collision-zai.svg",
+      "decomposition": "optimal",
       "level": 7,
       "radius": 48.3
     },

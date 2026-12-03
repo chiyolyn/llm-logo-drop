@@ -12,6 +12,7 @@ export interface SelectionItem {
   clean_asset?: string;
   fill_open_gaps?: boolean;
   collision_asset?: string;
+  decomposition?: 'quick' | 'optimal';
 }
 
 export interface AssetSelection {
@@ -30,6 +31,7 @@ export interface ColliderAsset {
   debug: string;
   image: { x: number; y: number; width: number; height: number };
   parts: [number, number][][];
+  outlines: [number, number][][];
   halfWidth: number;
   vertexCount: number;
   padding: number;
