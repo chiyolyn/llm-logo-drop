@@ -25,6 +25,12 @@ button:disabled { cursor: wait; opacity: .65; }
 .left-panel .brand span { display: block; margin: 2px 0 0; }
 .side-controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 .side-controls .button, .side-controls .language-select { width: 100%; max-width: none; }
+.icon-controls { display: flex; gap: 8px; }
+.button.icon-button { display: inline-grid; place-items: center; flex: 0 0 auto; width: 34px; min-height: 34px; max-width: 34px; padding: 0; border-radius: 7px; }
+.icon-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.icon-button .sound-off { display: none; }
+.icon-button[data-muted="true"] .sound-on { display: none; }
+.icon-button[data-muted="true"] .sound-off { display: block; }
 .button {
   min-height: 44px;
   border: 1px solid #1674d8;

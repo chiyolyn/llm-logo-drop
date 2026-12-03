@@ -115,7 +115,15 @@ async function start() {
     byId('restart').addEventListener('click', restart);
     byId('game-over-restart').addEventListener('click', () => game.reset());
     byId('game-over-close').addEventListener('click', () => { gameOver.hidden = true; });
-    const updateMute = () => { muteButton.textContent = t(game.isMuted() ? 'muteOff' : 'muteOn'); };
+    const updateMute = () => {
+      const muted = game.isMuted();
+      const label = t(muted ? 'muteOff' : 'muteOn');
+      muteButton.dataset.muted = String(muted);
+      muteButton.setAttribute('aria-label', label);
+      muteButton.setAttribute('aria-pressed', String(!muted));
+      muteButton.title = label;
+      byId('restart').title = t('restart');
+    };
     updateMute();
     muteButton.addEventListener('click', () => { game.toggleMute(); updateMute(); });
     refresh = () => {

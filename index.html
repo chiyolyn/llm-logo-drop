@@ -54,8 +54,18 @@
                 <option value="line" data-i18n="backgroundLine">线稿背景</option>
                 <option value="watercolor" data-i18n="backgroundWatercolor">水彩背景</option>
               </select>
-              <button id="mute" class="button secondary" type="button" aria-label="切换声音">声音：关</button>
-              <button id="restart" class="button" type="button" data-i18n="restart">重新开始</button>
+              <div class="icon-controls">
+                <button id="mute" class="button secondary icon-button" type="button" data-i18n-aria="muteOn" data-muted="false" aria-label="声音：开" title="声音：开">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M11 5 6 9H3v6h3l5 4Z" />
+                    <path class="sound-on" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14" />
+                    <path class="sound-off" d="m16 9 5 6m0-6-5 6" />
+                  </svg>
+                </button>
+                <button id="restart" class="button secondary icon-button" type="button" data-i18n-aria="restart" aria-label="重新开始" title="重新开始">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7" /></svg>
+                </button>
+              </div>
               <button id="debug-toggle" class="button secondary" type="button" data-i18n="debugToggle" hidden>碰撞体</button>
             </div>
             <div class="eyebrow" data-i18n="score">实验进度 / SCORE</div>
