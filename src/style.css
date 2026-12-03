@@ -118,7 +118,6 @@ button:disabled { cursor: wait; opacity: .65; }
 .receiver::after { display: none; }
 .drop-nozzle { position: absolute; z-index: 4; left: var(--nozzle-x, 50%); top: -14px; width: 22px; height: 34px; transform: translateX(-50%); pointer-events: none; }
 .drop-nozzle svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.receiver-label { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); color: #8a9ba5; font: 9px ui-monospace, monospace; letter-spacing: .15em; white-space: nowrap; }
 .capacity-line { position: absolute; top: 13.75%; left: 5%; right: 5%; border-top: 1px dashed rgba(45,140,255,.52); pointer-events: none; z-index: 2; }
 .capacity-line span { position: absolute; right: 0; bottom: 5px; color: #568fbf; font-size: 9px; }
 #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; position: relative; z-index: 1; }
