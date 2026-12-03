@@ -48,6 +48,7 @@ button:disabled { cursor: wait; opacity: .65; }
 .mode-toggle input { width: 17px; height: 17px; accent-color: var(--accent); }
 .lab { min-height: calc(100dvh - 64px); position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, #fff, #f5f7f5 70%); }
 .lab.has-image { background-size: cover; background-position: center; }
+.lab.has-image::after { content: ""; position: absolute; inset: 0; background: rgba(245,247,245,.32); pointer-events: none; z-index: 0; }
 .lab.has-image .lab-apparatus { display: none; }
 .lab::before {
   content: "";
@@ -78,6 +79,7 @@ button:disabled { cursor: wait; opacity: .65; }
   gap: clamp(22px, 4vw, 64px);
   padding: 28px 24px 42px;
   position: relative;
+  z-index: 1;
 }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; box-shadow: 0 14px 40px rgba(45, 70, 85, .06); }
 .eyebrow { color: var(--muted); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
@@ -95,14 +97,14 @@ button:disabled { cursor: wait; opacity: .65; }
   width: min(330px, calc((100dvh - 176px) * .6875));
   aspect-ratio: 330 / 480;
   position: relative;
-  border: 2px solid #a9c0ca;
+  border: 1.5px solid #a9c0ca;
   border-top-color: transparent;
   border-radius: 12px 12px 20px 20px;
   background: linear-gradient(105deg, rgba(255,255,255,.66), transparent 9%, transparent 86%, rgba(199,224,234,.18)), linear-gradient(180deg, rgba(199,224,234,.16), transparent 60%);
-  box-shadow: inset 0 0 0 7px rgba(199,224,234,.14), 0 28px 70px rgba(39,74,94,.12);
+  box-shadow: inset 0 0 0 2px rgba(199,224,234,.06), 0 18px 45px rgba(39,74,94,.08);
 }
-.receiver::before { content: ""; position: absolute; z-index: 3; left: -7px; right: -7px; top: -9px; height: 16px; border: 2px solid #a9c0ca; border-radius: 50%; background: rgba(248,253,255,.9); pointer-events: none; }
-.receiver::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 9px; height: 9px; border-radius: 50%; background: rgba(169,192,202,.22); pointer-events: none; }
+.receiver::before { content: ""; position: absolute; z-index: 3; left: -5px; right: -5px; top: -5px; height: 8px; border: 1.5px solid #a9c0ca; border-radius: 50%; background: transparent; pointer-events: none; }
+.receiver::after { display: none; }
 .drop-nozzle { position: absolute; z-index: 4; left: var(--nozzle-x, 50%); top: -14px; width: 22px; height: 34px; transform: translateX(-50%); pointer-events: none; }
 .drop-nozzle svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .receiver-label { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); color: #8a9ba5; font: 9px ui-monospace, monospace; letter-spacing: .15em; white-space: nowrap; }
