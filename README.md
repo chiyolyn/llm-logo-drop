@@ -24,7 +24,7 @@ npm run dev
 - 模块材质测试：`?surface=panel` 让左卡、烧杯、右两卡统一为 82% 乳白背景且无模糊；`?surface=beaker` 让四块统一为半透明渐变和 10px Liquid Glass 背景模糊。默认 `panel`，参数可与 `bg` 叠加。
 - 英文和数字使用本地打包的开源 Manrope 可变字体（SIL OFL，许可位于 `public/fonts/OFL-Manrope.txt`），中文使用系统黑体；品牌、分数和名称采用较细字重。
 - 右侧 12 级合成链采用查看态 / 编辑态：查看态显示“编辑 / 恢复默认”，编辑态显示“完成 / 取消”。编辑时可通过 Pointer Events 连续拖动多次且不弹提示，点击完成后只确认一次并重开；取消编辑丢弃草稿，取消确认保留草稿。恢复默认同样需要确认。自定义顺序按正式版/夹爪版分别持久化，刷新后保留。合成链标题使用固定 Flex 布局，日语等长文本不会挤压图标网格；已移除“出现过就变蓝”的发现状态，图标边框和背景统一。拖动使用 `requestAnimationFrame` 驱动浮起跟随模块；按图标中点和间隙实时计算插入索引，拖动经过图标之间即重排预览，其他模块通过 240ms FLIP 动画实时让位，快速经过多个位置时取消旧动画避免叠加，并尊重减少动态效果设置。重开按钮、键盘 R 和排序确认统一使用页面内 `<dialog>`，支持取消、Esc 和遮罩关闭，不再使用浏览器 `window.confirm`。
-- 右上角皮肤按钮旁为玻璃质感说明按钮，弹窗包含完整计分表、最高级规则和 [Salmon Learn NW《合成巨颚》](https://salmon-learn-nw.gungee.jp/zh-hans/drop/) 灵感来源链接；底部 Contact 为 `chiyo` 署名及 [X @Chiyo_memo_](https://x.com/Chiyo_memo_) 链接，并注明 Logo 及商标归各厂商所有、游戏设计/界面/代码由 chiyo 创作。
+- 右上角皮肤按钮旁为玻璃质感说明按钮，弹窗包含完整计分表、最高级规则和 [Salmon Learn NW《合成巨颚》（作者：ガンジー）](https://salmon-learn-nw.gungee.jp/zh-hans/drop/) 灵感来源链接；底部 Contact 为 `chiyo` 署名及 [X @Chiyo_memo_](https://x.com/Chiyo_memo_) 链接，并注明 Logo 及商标归各厂商所有、游戏设计/界面/代码由 chiyo 创作。
 - 本轮仅验收桌面端布局，手机端专项适配暂缓。
 - `npm run build`：TypeScript 检查与生产构建。
 - 修改 `asset-selection.json` 后需重新执行 `npm run assets`。原始 Logo 仍由独立资产库保存，不在游戏内修改。
