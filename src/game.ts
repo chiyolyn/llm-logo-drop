@@ -6,6 +6,7 @@ import { t } from './i18n';
 
 const WIDTH = 330;
 const HEIGHT = 480;
+const WALL_INSET = 5;
 const LIMIT_Y = 66;
 const STEP = 1000 / 60;
 const STORAGE_VARIANT = document.documentElement.dataset.gameVariant;
@@ -149,9 +150,9 @@ export class LogoGame {
     this.engine.enableSleeping = false;
     const wallOptions = { isStatic: true, friction: 0.2 / 6, frictionStatic: 0, restitution: 0 };
     Composite.add(this.engine.world, [
-      Bodies.rectangle(WIDTH / 2, 580, WIDTH + 400, 200, wallOptions),
-      Bodies.rectangle(-100, HEIGHT / 2 - HEIGHT, 200, HEIGHT * 4, wallOptions),
-      Bodies.rectangle(WIDTH + 100, HEIGHT / 2 - HEIGHT, 200, HEIGHT * 4, wallOptions),
+      Bodies.rectangle(WIDTH / 2, HEIGHT - WALL_INSET + 100, WIDTH + 400, 200, wallOptions),
+      Bodies.rectangle(WALL_INSET - 100, HEIGHT / 2 - HEIGHT, 200, HEIGHT * 4, wallOptions),
+      Bodies.rectangle(WIDTH - WALL_INSET + 100, HEIGHT / 2 - HEIGHT, 200, HEIGHT * 4, wallOptions),
     ]);
   }
 
@@ -231,7 +232,7 @@ export class LogoGame {
   private clampX(x: number) {
     const asset = this.assets.colliders.get(this.chain[this.currentLevel]?.provider_id);
     const halfWidth = (asset?.halfWidth ?? 0.5) * RADII[this.currentLevel];
-    return Math.min(WIDTH - halfWidth - 1, Math.max(halfWidth + 1, x));
+    return Math.min(WIDTH - WALL_INSET - halfWidth, Math.max(WALL_INSET + halfWidth, x));
   }
 
   private randomLevel() {
@@ -478,7 +479,7 @@ export class LogoGame {
       context.setLineDash([4, 5]);
       context.beginPath();
       context.moveTo(x, 64);
-      context.lineTo(x, HEIGHT);
+      context.lineTo(x, HEIGHT - WALL_INSET);
       context.stroke();
       context.restore();
       const previewRadius = Math.min(RADII[this.currentLevel], 30);
