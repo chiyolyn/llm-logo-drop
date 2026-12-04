@@ -139,7 +139,7 @@ button:disabled { cursor: wait; opacity: .65; }
 .chain-panel { margin-top: 18px; }
 .chain-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 18px; font-size: 13px; font-weight: 600; }
 .chain-title span { color: var(--muted); font-size: 10px; font-weight: 500; }
-.chain-title span:first-child { color: var(--ink); font-size: 13px; font-weight: 600; }
+.chain-title span:first-child { flex: none; color: var(--ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .chain-title span:last-child { flex: none; }
 .chain-actions { display: flex; align-items: center; gap: 9px; flex: none; }
 .chain-action { padding: 2px 0; border: 0; color: var(--muted); background: transparent; font-size: 10px; font-weight: 500; }
