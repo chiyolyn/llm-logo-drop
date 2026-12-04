@@ -346,12 +346,15 @@ function dilateMask(mask, width, height, radius) {
   return output;
 }
 
-function fitContours(contours, assetId, optimal = false) {
+function fitContours(contours, assetId, mode = 'decompose') {
   let shapes;
   let simplification = 0;
   for (const epsilon of [1.1, 1.5, 2, 2.75, 3.5, 4.5, 6, 8]) {
     const candidate = contours.map(contour => {
-      const shape = decompose(simplifyLoop(contour, epsilon), optimal);
+      const simplified = simplifyLoop(contour, epsilon);
+      const shape = mode === 'convex'
+        ? { outer: smoothLoop(simplified), parts: [smoothConvex(convexHull(simplified))] }
+        : decompose(simplified, mode === 'optimal');
       if (!shape) return null;
       if (epsilon === 8 && shape.parts.length > 1) return { outer: shape.outer, parts: [smoothConvex(convexHull(shape.outer))] };
       return { outer: smoothLoop(shape.outer), parts: shape.parts.map(part => smoothConvex(part)) };
@@ -441,7 +444,7 @@ async function buildAsset(item) {
   console.log(`  mask ${Date.now() - startedAt}ms`);
   const contours = contoursOf(physicsMask, info.width, info.height);
   console.log(`  contours ${contours.length} ${Date.now() - startedAt}ms`);
-  const base = fitContours(contours, item.provider_id, item.decomposition === 'optimal');
+  const base = fitContours(contours, item.provider_id, item.decomposition);
   const hull = convexHull(base.shapes.flatMap(shape => shape.outer));
   const hullArea = Math.abs(polygonArea(hull));
   const scale = 1 / Math.sqrt(hullArea / Math.PI);
@@ -450,7 +453,7 @@ async function buildAsset(item) {
   const referenceRadius = item.radius ?? BACKUP_REFERENCE_RADIUS;
   const maskPadding = COLLISION_PADDING / (referenceRadius * scale);
   const paddedMask = dilateMask(physicsMask, info.width, info.height, maskPadding);
-  const collision = fitContours(contoursOf(paddedMask, info.width, info.height), item.provider_id, item.decomposition === 'optimal');
+  const collision = fitContours(contoursOf(paddedMask, info.width, info.height), item.provider_id, item.decomposition);
   console.log(`  base epsilon ${base.simplification}, collision epsilon ${collision.simplification}, padding ${maskPadding.toFixed(2)} mask px`);
   console.log(`    hull ${hullArea.toFixed(2)} scale ${scale.toFixed(6)} normalized area ${(rawPartsArea * scale * scale).toFixed(4)}`);
 

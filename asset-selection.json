@@ -40,6 +40,7 @@
       "aa_score": 29,
       "aa_row": 27,
       "radius": 22.4,
+      "decomposition": "convex",
       "asset": "minimax/minimax-color.svg"
     },
     {
