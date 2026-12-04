@@ -28,6 +28,9 @@ applyLanguage();
 document.title = t(isClamp ? 'clampPageTitle' : 'pageTitle');
 bindLanguage(() => refresh?.());
 
+const surfaceMode = new URLSearchParams(location.search).get('surface') === 'panel' ? 'panel' : 'beaker';
+document.querySelector<HTMLElement>('.app-shell')?.setAttribute('data-surface', surfaceMode);
+
 const backgroundButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-background]')];
 let currentBackground = 'line';
 function setBackground(mode: string) {
