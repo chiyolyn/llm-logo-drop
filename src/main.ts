@@ -79,7 +79,7 @@ confirmDialog.addEventListener('click', event => {
   if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) confirmDialog.close('cancel');
 });
 
-let onChainReorder: ((chain: SelectionItem[]) => void) | undefined;
+let onChainReorder: ((chain: SelectionItem[], preserveDom?: boolean) => void) | undefined;
 let chainEditing = false;
 let editChain: SelectionItem[] = [];
 const chainEditButton = byId<HTMLButtonElement>('chain-edit');
@@ -169,6 +169,26 @@ function animateChainReorder(positions: Map<string, DOMRect>, exceptProviderId?:
   });
 }
 
+function updateChainMetadata(chain: SelectionItem[]) {
+  const items = new Map(chain.map(item => [item.provider_id, item]));
+  chainElement.querySelectorAll<HTMLElement>('.chain-item').forEach((element, index) => {
+    const item = items.get(element.dataset.providerId!);
+    if (!item) return;
+    element.dataset.level = String(index + 1);
+    element.title = `${index + 1}. ${item.name} · ${item.model}`;
+  });
+}
+
+function renderDebugChain(chain: SelectionItem[]) {
+  if (!debugEnabled) return;
+  debugLevel.replaceChildren(...chain.map((item, index) => {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = `${index + 1}. ${item.name}`;
+    return option;
+  }));
+}
+
 function getChainInsertionIndex(clientX: number, clientY: number, source: HTMLElement) {
   const candidates = [...chainElement.querySelectorAll<HTMLElement>('.chain-item')].filter(element => element !== source);
   for (let index = 0; index < candidates.length; index += 1) {
@@ -184,20 +204,14 @@ function previewChainReorder(source: HTMLElement, insertIndex: number) {
   const candidates = [...chainElement.querySelectorAll<HTMLElement>('.chain-item')].filter(element => element !== source);
   chainElement.insertBefore(source, candidates[insertIndex] ?? null);
   animateChainReorder(positions, source.dataset.providerId);
+  updateChainMetadata(editChain);
 }
 
 function renderChain(_snapshot: GameSnapshot, chain: SelectionItem[]) {
   const key = chain.map(item => item.provider_id).join(',');
   if (key !== chainKey) {
     chainKey = key;
-    if (debugEnabled) {
-      debugLevel.replaceChildren(...chain.map((item, index) => {
-        const option = document.createElement('option');
-        option.value = String(index);
-        option.textContent = `${index + 1}. ${item.name}`;
-        return option;
-      }));
-    }
+    renderDebugChain(chain);
     chainElement.replaceChildren(...chain.map((item, index) => {
       const element = document.createElement('div');
       element.className = 'chain-item';
@@ -263,7 +277,7 @@ function renderChain(_snapshot: GameSnapshot, chain: SelectionItem[]) {
         if (!moved || fromIndex < 0 || fromIndex === toIndex) return;
         const reordered = chain.filter(entry => entry.provider_id !== drag.providerId);
         reordered.splice(toIndex, 0, chain[fromIndex]);
-        onChainReorder?.(reordered);
+        onChainReorder?.(reordered, true);
       });
       element.addEventListener('pointercancel', () => {
         const originalOrder = [...chain];
@@ -317,8 +331,19 @@ async function start() {
         byId('drop-nozzle').style.setProperty('--nozzle-x', `${x / 330 * 100}%`);
       },
     });
-    onChainReorder = reordered => {
+    onChainReorder = (reordered, preserveDom = false) => {
       if (!chainEditing || !lastSnapshot) return;
+      if (preserveDom) {
+        editChain = reordered;
+        chainKey = chainOrderKey(reordered);
+        chainElement.querySelectorAll<HTMLElement>('.chain-item').forEach(element => {
+          element.getAnimations().forEach(animation => animation.cancel());
+          chainAnimations.delete(element);
+        });
+        updateChainMetadata(reordered);
+        renderDebugChain(reordered);
+        return;
+      }
       const positions = captureChainPositions();
       editChain = reordered;
       renderChain(lastSnapshot, editChain);
