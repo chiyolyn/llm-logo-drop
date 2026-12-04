@@ -90,7 +90,7 @@
             <div id="drop-nozzle" class="drop-nozzle" aria-hidden="true"><svg viewBox="0 0 24 36"><path class="nozzle-shell" d="M7 4H17V22L14 34H10L7 22Z" /><path class="nozzle-cap" d="M6 0h12v6H6Z" /></svg></div>
             <canvas id="game-canvas" tabindex="0" data-i18n-aria="canvasLabel" aria-label="移动鼠标或手指瞄准，点击或松手投下模型"></canvas>
             <div id="game-over" class="game-over" role="dialog" aria-modal="false" aria-labelledby="game-over-title" hidden>
-              <button id="game-over-close" class="game-over-close" type="button" data-i18n-aria="gameOverClose" aria-label="关闭结算并查看最终盘面">×</button>
+              <button id="game-over-close" class="game-over-close" type="button" data-i18n-aria="gameOverClose" aria-label="关闭结算并查看最后状态">×</button>
               <div class="eyebrow">EXPERIMENT COMPLETE</div>
               <h2 id="game-over-title" data-i18n="gameComplete">本次实验完成</h2>
               <p><span data-i18n="finalScore">得分</span> <strong id="final-score">0</strong></p>
@@ -146,7 +146,7 @@
       <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title">
         <div class="eyebrow">MODEL SOUP</div>
         <h2 id="confirm-title" data-i18n="restartTitle">重新开始？</h2>
-        <p id="confirm-message" data-i18n="restartConfirm">确定清空当前盘面并重新开始吗？</p>
+        <p id="confirm-message" data-i18n="restartConfirm">确定清空当前材料并重新开始实验吗？</p>
         <form class="confirm-actions" method="dialog">
           <button id="confirm-cancel" class="button secondary" value="cancel" data-i18n="cancel" autofocus>取消</button>
           <button id="confirm-accept" class="button" value="confirm" data-i18n="restart">重新开始</button>
