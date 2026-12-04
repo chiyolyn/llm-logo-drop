@@ -38,14 +38,14 @@ button:disabled { cursor: wait; opacity: .65; }
 .icon-controls { display: flex; gap: 8px; }
 .button {
   min-height: 44px;
-  border: 1px solid #1674d8;
+  border: 1px solid #557a7b;
   border-radius: 10px;
   padding: 9px 18px;
   color: white;
-  background: #237fdf;
+  background: #557a7b;
   font-weight: 650;
 }
-.button:hover { background: #166ec5; }
+.button:hover { background: #48696b; }
 .button.secondary { color: var(--ink); background: transparent; border-color: var(--line); }
 .button.secondary:hover { background: var(--glass); }
 .glass-control, .button.icon-button { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: 32px; min-height: 32px; max-width: 32px; padding: 0; border: 0; border-radius: 8px; color: var(--ink); background: transparent; }
