@@ -79,7 +79,7 @@ confirmDialog.addEventListener('click', event => {
   if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) confirmDialog.close('cancel');
 });
 
-let onChainReorder: ((chain: SelectionItem[], preserveDom?: boolean) => void) | undefined;
+let onChainReorder: ((chain: SelectionItem[]) => void) | undefined;
 let chainEditing = false;
 let editChain: SelectionItem[] = [];
 const chainEditButton = byId<HTMLButtonElement>('chain-edit');
@@ -128,12 +128,13 @@ function moveChainGhost(event: PointerEvent) {
   });
 }
 
-function clearChainDrag() {
+function clearChainDrag(resetOrder = false) {
   if (chainDrag?.frame !== null && chainDrag?.frame !== undefined) cancelAnimationFrame(chainDrag.frame);
   chainDrag?.ghost.remove();
   chainDrag = null;
-  chainElement.querySelectorAll('.is-dragging, .is-drag-target').forEach(element => {
+  chainElement.querySelectorAll<HTMLElement>('.chain-item').forEach(element => {
     element.classList.remove('is-dragging', 'is-drag-target');
+    if (resetOrder) element.style.order = '';
   });
 }
 
@@ -171,9 +172,11 @@ function animateChainReorder(positions: Map<string, DOMRect>, exceptProviderId?:
 
 function updateChainMetadata(chain: SelectionItem[]) {
   const items = new Map(chain.map(item => [item.provider_id, item]));
-  chainElement.querySelectorAll<HTMLElement>('.chain-item').forEach((element, index) => {
+  const positions = new Map(chain.map((item, index) => [item.provider_id, index]));
+  chainElement.querySelectorAll<HTMLElement>('.chain-item').forEach(element => {
     const item = items.get(element.dataset.providerId!);
-    if (!item) return;
+    const index = positions.get(element.dataset.providerId!);
+    if (!item || index === undefined) return;
     element.dataset.level = String(index + 1);
     element.title = `${index + 1}. ${item.name} · ${item.model}`;
   });
@@ -191,10 +194,14 @@ function renderDebugChain(chain: SelectionItem[]) {
 
 function getChainInsertionIndex(clientX: number, clientY: number, source: HTMLElement) {
   const candidates = [...chainElement.querySelectorAll<HTMLElement>('.chain-item')].filter(element => element !== source);
+  if (!candidates.length) return 0;
+  const origin = candidates[0].offsetParent?.getBoundingClientRect() ?? chainElement.getBoundingClientRect();
   for (let index = 0; index < candidates.length; index += 1) {
-    const bounds = candidates[index].getBoundingClientRect();
-    if (clientY < bounds.top) return index;
-    if (clientY <= bounds.bottom && clientX < bounds.left + bounds.width / 2) return index;
+    const candidate = candidates[index];
+    const top = origin.top + candidate.offsetTop;
+    const left = origin.left + candidate.offsetLeft;
+    if (clientY < top) return index;
+    if (clientY <= top + candidate.offsetHeight && clientX < left + candidate.offsetWidth / 2) return index;
   }
   return candidates.length;
 }
@@ -202,7 +209,11 @@ function getChainInsertionIndex(clientX: number, clientY: number, source: HTMLEl
 function previewChainReorder(source: HTMLElement, insertIndex: number) {
   const positions = captureChainPositions();
   const candidates = [...chainElement.querySelectorAll<HTMLElement>('.chain-item')].filter(element => element !== source);
-  chainElement.insertBefore(source, candidates[insertIndex] ?? null);
+  const movedItem = editChain.find(item => item.provider_id === source.dataset.providerId)!;
+  editChain = editChain.filter(item => item.provider_id !== movedItem.provider_id);
+  editChain.splice(insertIndex, 0, movedItem);
+  candidates.forEach((element, index) => { element.style.order = String(index); });
+  source.style.order = String(insertIndex);
   animateChainReorder(positions, source.dataset.providerId);
   updateChainMetadata(editChain);
 }
@@ -277,11 +288,11 @@ function renderChain(_snapshot: GameSnapshot, chain: SelectionItem[]) {
         if (!moved || fromIndex < 0 || fromIndex === toIndex) return;
         const reordered = chain.filter(entry => entry.provider_id !== drag.providerId);
         reordered.splice(toIndex, 0, chain[fromIndex]);
-        onChainReorder?.(reordered, true);
+        onChainReorder?.(reordered);
       });
       element.addEventListener('pointercancel', () => {
         const originalOrder = [...chain];
-        clearChainDrag();
+        clearChainDrag(true);
         onChainReorder?.(originalOrder);
       });
       element.addEventListener('dragstart', event => event.preventDefault());
@@ -331,19 +342,8 @@ async function start() {
         byId('drop-nozzle').style.setProperty('--nozzle-x', `${x / 330 * 100}%`);
       },
     });
-    onChainReorder = (reordered, preserveDom = false) => {
+    onChainReorder = reordered => {
       if (!chainEditing || !lastSnapshot) return;
-      if (preserveDom) {
-        editChain = reordered;
-        chainKey = chainOrderKey(reordered);
-        chainElement.querySelectorAll<HTMLElement>('.chain-item').forEach(element => {
-          element.getAnimations().forEach(animation => animation.cancel());
-          chainAnimations.delete(element);
-        });
-        updateChainMetadata(reordered);
-        renderDebugChain(reordered);
-        return;
-      }
       const positions = captureChainPositions();
       editChain = reordered;
       renderChain(lastSnapshot, editChain);
@@ -374,7 +374,7 @@ async function start() {
     chainCancelButton.addEventListener('click', () => {
       if (!lastSnapshot) return;
       chainEditing = false;
-      clearChainDrag();
+      clearChainDrag(true);
       renderChain(lastSnapshot, lastChain);
       updateChainActions();
     });
