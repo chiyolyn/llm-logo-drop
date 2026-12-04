@@ -6,7 +6,7 @@ import { t } from './i18n';
 
 const WIDTH = 330;
 const HEIGHT = 480;
-const WALL_INSET = 5;
+const WALL_INSET = 9;
 const LIMIT_Y = 66;
 const STEP = 1000 / 60;
 const STORAGE_VARIANT = document.documentElement.dataset.gameVariant;
