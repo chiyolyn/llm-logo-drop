@@ -55,7 +55,6 @@ button:disabled { cursor: wait; opacity: .65; }
 .language-toggle { width: auto; max-width: none; padding: 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
 .background-option { opacity: .36; }
 .background-option.is-active { opacity: 1; }
-.background-option.is-active::after { content: ""; position: absolute; bottom: 0; width: 3px; height: 3px; border-radius: 50%; background: #282a2c; }
 .icon-button .sound-off { display: none; }
 .icon-button[data-muted="true"] .sound-on { display: none; }
 .icon-button[data-muted="true"] .sound-off { display: block; }
