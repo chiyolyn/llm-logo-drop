@@ -23,7 +23,7 @@ npm run dev
 - 默认使用线稿背景，不再提供原默认背景版本。背景图标或 `?bg=line` / `?bg=watercolor` 均可切换，主界面与夹爪版均支持。
 - 模块材质测试：`?surface=panel` 让左卡、烧杯、右两卡统一为 82% 乳白背景且无模糊；`?surface=beaker` 让四块统一为半透明渐变和 10px Liquid Glass 背景模糊。默认 `panel`，参数可与 `bg` 叠加。
 - 英文和数字使用本地打包的开源 Manrope 可变字体（SIL OFL，许可位于 `public/fonts/OFL-Manrope.txt`），中文使用系统黑体；品牌、分数和名称采用较细字重。
-- 右侧 11 级合成链支持 Pointer Events 拖动排序。放下后必须确认重开；取消不改变顺序或盘面，确认才清空盘面、保存顺序并按新等级应用对应半径。自定义顺序按正式版/夹爪版分别持久化，刷新后保留。合成链标题使用固定 Flex 布局，日语等长文本不会挤压图标网格。
+- 右侧 11 级合成链支持 Pointer Events 拖动排序。放下后必须确认重开；取消不改变顺序或盘面，确认才清空盘面、保存顺序并按新等级应用对应半径。自定义顺序按正式版/夹爪版分别持久化，刷新后保留。合成链标题使用固定 Flex 布局，日语等长文本不会挤压图标网格。重开按钮、键盘 R 和排序确认统一使用页面内 `<dialog>`，支持取消、Esc 和遮罩关闭，不再使用浏览器 `window.confirm`。
 - 右上角皮肤按钮旁为玻璃质感说明按钮，弹窗包含完整计分表、最高级规则和 [Salmon Learn NW《合成巨颚》](https://salmon-learn-nw.gungee.jp/zh-hans/drop/) 灵感来源链接；右下角 `chiyo` 署名链接至 [X @Chiyo_memo_](https://x.com/Chiyo_memo_)。
 - 本轮仅验收桌面端布局，手机端专项适配暂缓。
 - `npm run build`：TypeScript 检查与生产构建。

@@ -62,6 +62,23 @@ helpDialog.addEventListener('click', event => {
   if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) helpDialog.close();
 });
 
+const confirmDialog = byId<HTMLDialogElement>('confirm-dialog');
+function requestConfirm(title: string, message: string, acceptLabel: string): Promise<boolean> {
+  byId('confirm-title').textContent = title;
+  byId('confirm-message').textContent = message;
+  byId('confirm-accept').textContent = acceptLabel;
+  confirmDialog.returnValue = 'cancel';
+  confirmDialog.showModal();
+  return new Promise(resolve => {
+    confirmDialog.addEventListener('close', () => resolve(confirmDialog.returnValue === 'confirm'), { once: true });
+  });
+}
+confirmDialog.addEventListener('click', event => {
+  if (event.target !== confirmDialog) return;
+  const bounds = confirmDialog.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) confirmDialog.close('cancel');
+});
+
 let onChainReorder: ((chain: SelectionItem[]) => void) | undefined;
 let chainDrag: {
   pointerId: number;
@@ -176,7 +193,9 @@ async function start() {
         gameOver.hidden = false;
       },
       onRequestRestart: () => {
-        if (window.confirm(t('restartConfirm'))) game.reset();
+        void requestConfirm(t('restartTitle'), t('restartConfirm'), t('restart')).then(confirmed => {
+          if (confirmed) game.reset();
+        });
       },
       onAim: x => {
         byId('drop-nozzle').style.setProperty('--nozzle-x', `${x / 330 * 100}%`);
@@ -184,15 +203,19 @@ async function start() {
     });
     onChainReorder = reordered => {
       if (!lastSnapshot) return;
-      if (!window.confirm(t('chainReorderConfirm'))) {
-        renderChain(lastSnapshot, lastChain);
-        return;
-      }
-      game.setChainOrder(reordered.map(item => item.provider_id));
+      void requestConfirm(t('chainReorderTitle'), t('chainReorderConfirm'), t('chainReorderAccept')).then(confirmed => {
+        if (!confirmed) {
+          if (lastSnapshot) renderChain(lastSnapshot, lastChain);
+          return;
+        }
+        game.setChainOrder(reordered.map(item => item.provider_id));
+      });
     };
     if (debugEnabled) Object.assign(window, { __logoGame: game });
     const restart = () => {
-      if (window.confirm(t('restartConfirm'))) game.reset();
+      void requestConfirm(t('restartTitle'), t('restartConfirm'), t('restart')).then(confirmed => {
+        if (confirmed) game.reset();
+      });
     };
     byId('restart').addEventListener('click', restart);
     byId('game-over-restart').addEventListener('click', () => game.reset());
