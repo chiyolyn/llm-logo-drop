@@ -14,7 +14,7 @@ const SAVE_KEY = STORAGE_VARIANT ? `llm-logo-drop-save-${STORAGE_VARIANT}-v2` : 
 const BEST_KEY = STORAGE_VARIANT ? `llm-logo-drop-best-${STORAGE_VARIANT}` : 'llm-logo-drop-best';
 const SETTINGS_KEY = STORAGE_VARIANT ? `llm-logo-drop-settings-${STORAGE_VARIANT}` : 'llm-logo-drop-settings';
 const ORDER_KEY = STORAGE_VARIANT ? `llm-logo-drop-order-${STORAGE_VARIANT}` : 'llm-logo-drop-order';
-const RADII = [12.2, 16.1, 22.4, 26.3, 33.2, 41.9, 48.3, 59.1, 66.2, 81, 96];
+const RADII = [12.2, 16.1, 22.4, 26.3, 33.2, 41.9, 48.3, 59.1, 66.2, 81, 96, 112];
 
 interface PieceMeta {
   level: number;
@@ -336,7 +336,7 @@ export class LogoGame {
       this.removePiece(a);
       this.removePiece(b);
       if (level === this.chain.length - 1) {
-        this.addScore(66);
+        this.addScore(this.chain.length * (this.chain.length + 1) / 2);
         this.addParticle(x, y, 150);
         this.playSound('final', level);
       } else {
@@ -559,8 +559,8 @@ export class LogoGame {
   private restore() {
     const saved = this.readJson(SAVE_KEY) as SavedGame | null;
     const known = new Set(this.selection.map(item => item.provider_id));
-    if (!saved || saved.version !== 2 || saved.rotationMode !== this.rotationMode || saved.chain?.length !== 11 || !saved.chain.every(id => known.has(id))) return false;
-    if (!saved.pieces.every(piece => Number.isInteger(piece.level) && piece.level >= 0 && piece.level < 11)) return false;
+    if (!saved || saved.version !== 2 || saved.rotationMode !== this.rotationMode || saved.chain?.length !== this.chain.length || !saved.chain.every(id => known.has(id))) return false;
+    if (!saved.pieces.every(piece => Number.isInteger(piece.level) && piece.level >= 0 && piece.level < this.chain.length)) return false;
     this.chain = saved.chain.map(id => this.selection.find(item => item.provider_id === id)!);
     this.score = saved.score;
     this.currentLevel = saved.currentLevel;
@@ -624,6 +624,12 @@ export class LogoGame {
     this.reset();
   }
 
+  resetChainOrder() {
+    try { localStorage.removeItem(ORDER_KEY); } catch { /* Storage is optional. */ }
+    this.buildChain();
+    this.reset();
+  }
+
   setRotationMode(enabled: boolean) {
     this.rotationMode = enabled;
     const settings = (this.readJson(SETTINGS_KEY) as { muted?: boolean } | null) ?? {};
@@ -633,7 +639,7 @@ export class LogoGame {
   }
 
   setCurrentLevelForDebug(level: number) {
-    if (!this.debugEnabled || level < 0 || level >= 11) return;
+    if (!this.debugEnabled || level < 0 || level >= this.chain.length) return;
     this.currentLevel = level;
     this.callbacks.onUpdate(this.snapshot(), this.chain);
   }

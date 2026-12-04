@@ -9,7 +9,7 @@ import { applyLanguage, bindLanguage, t } from './i18n';
 const WIDTH = 330;
 const HEIGHT = 480;
 const STEP = 1000 / 60;
-const RADII = [12.2, 16.1, 22.4, 26.3, 33.2, 41.9, 48.3, 59.1, 66.2, 81, 96];
+const RADII = [12.2, 16.1, 22.4, 26.3, 33.2, 41.9, 48.3, 59.1, 66.2, 81, 96, 112];
 
 interface SandboxBody extends MatterBody {
   sandboxAssetId: string;

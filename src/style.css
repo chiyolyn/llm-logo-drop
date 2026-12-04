@@ -141,8 +141,14 @@ button:disabled { cursor: wait; opacity: .65; }
 .chain-title span { color: var(--muted); font-size: 10px; font-weight: 500; }
 .chain-title span:first-child { color: var(--ink); font-size: 13px; font-weight: 600; }
 .chain-title span:last-child { flex: none; }
+.chain-actions { display: flex; align-items: center; gap: 9px; flex: none; }
+.chain-action { padding: 2px 0; border: 0; color: var(--muted); background: transparent; font-size: 10px; font-weight: 500; }
+.chain-action:hover { color: var(--ink); }
+.chain-action[hidden] { display: none; }
 .chain { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
-.chain-item { min-width: 0; width: 100%; aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.7); position: relative; cursor: grab; touch-action: none; user-select: none; }
+.chain-item { min-width: 0; width: 100%; aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.7); position: relative; cursor: default; touch-action: pan-y; user-select: none; }
+.chain.is-editing .chain-item { cursor: grab; touch-action: none; }
+.chain.is-editing .chain-item:hover { border-color: #9bb5c2; }
 .chain-item::after { content: attr(data-level); position: absolute; right: 3px; bottom: 1px; color: #8b9aa3; font: 8px ui-monospace, monospace; }
 .chain-item img { display: block; width: 78%; height: 78%; object-fit: contain; pointer-events: none; }
 .chain-item.is-discovered { border-color: #7ab8f5; background: #eef6ff; }

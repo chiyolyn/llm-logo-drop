@@ -80,6 +80,25 @@ confirmDialog.addEventListener('click', event => {
 });
 
 let onChainReorder: ((chain: SelectionItem[]) => void) | undefined;
+let chainEditing = false;
+let editChain: SelectionItem[] = [];
+const chainEditButton = byId<HTMLButtonElement>('chain-edit');
+const chainResetButton = byId<HTMLButtonElement>('chain-reset');
+const chainCancelButton = byId<HTMLButtonElement>('chain-cancel');
+const chainNote = byId('chain-note');
+const defaultChain = (selection as AssetSelection).selection
+  .filter(item => item.role === 'main')
+  .sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
+const chainOrderKey = (chain: SelectionItem[]) => chain.map(item => item.provider_id).join(',');
+
+function updateChainActions() {
+  chainEditButton.textContent = t(chainEditing ? 'chainDone' : 'chainEdit');
+  chainResetButton.hidden = chainEditing;
+  chainCancelButton.hidden = !chainEditing;
+  chainNote.textContent = t(chainEditing ? 'chainEditHint' : 'chainViewHint');
+  chainElement.classList.toggle('is-editing', chainEditing);
+}
+
 let chainDrag: {
   pointerId: number;
   providerId: string;
@@ -120,7 +139,7 @@ function renderChain(snapshot: GameSnapshot, chain: SelectionItem[]) {
       image.draggable = false;
       element.append(image);
       element.addEventListener('pointerdown', event => {
-        if (event.button !== 0) return;
+        if (!chainEditing || event.button !== 0) return;
         event.preventDefault();
         chainDrag = { pointerId: event.pointerId, providerId: item.provider_id, startX: event.clientX, startY: event.clientY, moved: false, target: null };
         element.setPointerCapture(event.pointerId);
@@ -183,7 +202,8 @@ async function start() {
       gameOver.hidden = !snapshot.gameOver;
       byId('final-score').textContent = snapshot.score.toLocaleString();
       byId('final-level').textContent = String(snapshot.highestLevel + 1);
-      renderChain(snapshot, chain);
+      renderChain(snapshot, chainEditing ? editChain : chain);
+      updateChainActions();
     };
     game = new LogoGame(byId<HTMLCanvasElement>('game-canvas'), assets, selection as AssetSelection, {
       onUpdate: update,
@@ -202,15 +222,45 @@ async function start() {
       },
     });
     onChainReorder = reordered => {
-      if (!lastSnapshot) return;
-      void requestConfirm(t('chainReorderTitle'), t('chainReorderConfirm'), t('chainReorderAccept')).then(confirmed => {
-        if (!confirmed) {
-          if (lastSnapshot) renderChain(lastSnapshot, lastChain);
-          return;
-        }
-        game.setChainOrder(reordered.map(item => item.provider_id));
-      });
+      if (!chainEditing || !lastSnapshot) return;
+      editChain = reordered;
+      renderChain(lastSnapshot, editChain);
     };
+    chainEditButton.addEventListener('click', () => {
+      if (!lastSnapshot) return;
+      if (!chainEditing) {
+        editChain = [...lastChain];
+        chainEditing = true;
+        renderChain(lastSnapshot, editChain);
+        updateChainActions();
+        return;
+      }
+      if (chainOrderKey(editChain) === chainOrderKey(lastChain)) {
+        chainEditing = false;
+        renderChain(lastSnapshot, lastChain);
+        updateChainActions();
+        return;
+      }
+      void requestConfirm(t('chainReorderTitle'), t('chainReorderConfirm'), t('chainReorderAccept')).then(confirmed => {
+        if (!confirmed) return;
+        chainEditing = false;
+        game.setChainOrder(editChain.map(item => item.provider_id));
+        updateChainActions();
+      });
+    });
+    chainCancelButton.addEventListener('click', () => {
+      if (!lastSnapshot) return;
+      chainEditing = false;
+      clearChainDrag();
+      renderChain(lastSnapshot, lastChain);
+      updateChainActions();
+    });
+    chainResetButton.addEventListener('click', () => {
+      if (!lastSnapshot || chainOrderKey(lastChain) === chainOrderKey(defaultChain)) return;
+      void requestConfirm(t('chainResetTitle'), t('chainResetConfirm'), t('chainResetDefault')).then(confirmed => {
+        if (confirmed) game.resetChainOrder();
+      });
+    });
     if (debugEnabled) Object.assign(window, { __logoGame: game });
     const restart = () => {
       void requestConfirm(t('restartTitle'), t('restartConfirm'), t('restart')).then(confirmed => {

@@ -17,13 +17,13 @@ npm run dev
 - 打开终端显示的本地地址，默认 `http://127.0.0.1:5173/`。
 - `http://127.0.0.1:5173/?debug=1`：跳过入场，可指定等级；正式游戏默认不显示碰撞红线，按 `H` 可切换；结束时显示越线物体与坐标。
 - `http://127.0.0.1:5173/debug.html`：审核全部 15 个 Logo，粗红线为真实外框、细浅线为内部凸块分割；支持原图/红线/叠加、四向旋转和本地通过/需修改记录。
-- `http://127.0.0.1:5173/sandbox.html`：独立物理测试场，15 个 Logo 全部可选、11 级尺寸可调，支持自由投下、堆叠、暂停和清空；不读写主线存档。
+- `http://127.0.0.1:5173/sandbox.html`：独立物理测试场，15 个 Logo 全部可选、12 级尺寸可调，支持自由投下、堆叠、暂停和清空；不读写主线存档。
 - `http://127.0.0.1:5173/clamp.html`：机械夹爪视觉测试版，固定夹具主体、投下时夹爪短暂张开；使用独立存档，不影响正式版盘面。
 - 桌面端已移除顶部导航，左侧放置品牌、分数和最高分；声音与重新开始为两个 32px 玻璃质感图标按钮，不显示整行文字。右上角为极简工具组：语言按钮单击循环切换 EN、繁體中文、简体中文、日本語，单个水滴按钮切换线稿与水彩：高亮为水彩，灰色为极简线稿。首次打开根据系统语言自动选择中文、日语或英文，手动选择后保存在本机；模型名保持英文。左栏不显示投下统计或操作说明。打开后直接进入游戏，无入场页，正式版不开放随机轮换。左栏、右栏与烧杯顶部对齐，右侧合成链卡片底部与烧杯底部对齐。
 - 默认使用线稿背景，不再提供原默认背景版本。背景图标或 `?bg=line` / `?bg=watercolor` 均可切换，主界面与夹爪版均支持。
 - 模块材质测试：`?surface=panel` 让左卡、烧杯、右两卡统一为 82% 乳白背景且无模糊；`?surface=beaker` 让四块统一为半透明渐变和 10px Liquid Glass 背景模糊。默认 `panel`，参数可与 `bg` 叠加。
 - 英文和数字使用本地打包的开源 Manrope 可变字体（SIL OFL，许可位于 `public/fonts/OFL-Manrope.txt`），中文使用系统黑体；品牌、分数和名称采用较细字重。
-- 右侧 11 级合成链支持 Pointer Events 拖动排序。放下后必须确认重开；取消不改变顺序或盘面，确认才清空盘面、保存顺序并按新等级应用对应半径。自定义顺序按正式版/夹爪版分别持久化，刷新后保留。合成链标题使用固定 Flex 布局，日语等长文本不会挤压图标网格。重开按钮、键盘 R 和排序确认统一使用页面内 `<dialog>`，支持取消、Esc 和遮罩关闭，不再使用浏览器 `window.confirm`。
+- 右侧 12 级合成链采用查看态 / 编辑态：查看态显示“编辑 / 恢复默认”，编辑态显示“完成 / 取消”。编辑时可通过 Pointer Events 连续拖动多次且不弹提示，点击完成后只确认一次并重开；取消编辑丢弃草稿，取消确认保留草稿。恢复默认同样需要确认。自定义顺序按正式版/夹爪版分别持久化，刷新后保留。合成链标题使用固定 Flex 布局，日语等长文本不会挤压图标网格。重开按钮、键盘 R 和排序确认统一使用页面内 `<dialog>`，支持取消、Esc 和遮罩关闭，不再使用浏览器 `window.confirm`。
 - 右上角皮肤按钮旁为玻璃质感说明按钮，弹窗包含完整计分表、最高级规则和 [Salmon Learn NW《合成巨颚》](https://salmon-learn-nw.gungee.jp/zh-hans/drop/) 灵感来源链接；右下角 `chiyo` 署名链接至 [X @Chiyo_memo_](https://x.com/Chiyo_memo_)。
 - 本轮仅验收桌面端布局，手机端专项适配暂缓。
 - `npm run build`：TypeScript 检查与生产构建。
@@ -163,13 +163,13 @@ npm run dev
 
 ### 3.1 首版默认规则
 
-- 11 个等级。
+- 12 个等级。
 - 两个同级 Logo 合成一个下一级 Logo。
 - 不同等级只发生普通物理碰撞。
-- 最高级再次两两接触时，两者消失并获得 66 分。
+- 最高级再次两两接触时，两者消失并获得 78 分。
 - 只随机生成前 5 级，初始等概率。
 - 显示当前和下一个 Logo。
-- 普通合成得分沿用 `k(k+1)/2`，其中 `k` 为合成后的等级索引（初始最小角色为 0）；即合成到第 2、3、…、11 级分别得 1、3、…、55 分。
+- 普通合成得分沿用 `k(k+1)/2`，其中 `k` 为合成后的等级索引（初始最小角色为 0）；即合成到第 2、3、…、12 级分别得 1、3、6、10、15、21、28、36、45、55、66 分。
 - 不设连击倍率；自然连锁仍可能发生并分别计分。
 - 失败后显示本局得分、最高分、最大等级、掉落次数和重开按钮。
 
@@ -214,9 +214,9 @@ npm run dev
 
 ### 4.1 大概需要多少图标
 
-- **本项目确定规模：15 个，即 11 个固定主链图标 + 4 个随机备选。** 正常难度使用固定 11 级；4 个备选只用于后续随机替换或轮换，随机玩法仍保持 11 级，不增加盘面复杂度。
+- **本项目确定规模：15 个，即 12 个固定主链图标 + 3 个随机备选。** 正常难度使用固定 12 级；3 个备选只用于后续随机替换或轮换，随机玩法仍保持 12 级，不增加盘面复杂度。
 - **技术验证：4 个。** 分别验证简单凹形、复杂凹形、多组件和多孔洞。
-- **普通模式 / MVP：先完成固定 11 个。** 11 个图形标就足够完整游玩；4 个备选与主链享有相同的清洁和碰撞体验收标准。
+- **普通模式 / MVP：固定 12 个主链图标。** 12 个图形标构成完整合成链；3 个备选与主链享有相同的清洁和碰撞体验收标准。
 - **原作对照：原作候选池为 21 个。** 原作普通链使用 11 个；每日保留前 3 个，再从其余 18 个抽取并洗牌 8 个，组成当天的 11 级。本项目不追求候选池数量一致，以已确定的 15 个为准。
 
 每个入选厂商只需选择一个用于碰撞的**图形标**。透明 PNG、蒙版、碰撞 JSON 和调试图都是同一图标的派生文件，不额外占用厂商名额。资产库中的字标和其他版本继续完整保存，但游戏不会全部加载。
@@ -233,9 +233,9 @@ npm run dev
 - 用户核对并批准后，才把对应文件复制到游戏资源目录。
 - **Anthropic、Gemini、Grok 在游戏里分别只使用 `claude-color.svg`、`gemini-color.svg`、`grok.svg` 图形。** 它们的公司字标、文字版和其他版本只保留在独立资产库，不进入游戏物理资源。
 
-### 4.3 当前 11 级主链 + 4 个备选
+### 4.3 当前 12 级主链 + 3 个备选
 
-**这是游戏自己的合成等级，不是 AA 官方排名。** 当前顺序由用户自定义为 HY、Ant Ling、Qwen、Meta、Grok、DeepSeek，未点名的 Z.ai、Kimi 保持原相对顺序，最后 OpenAI、Gemini、Claude 三家不变。AA 2026-12-02 分数只保留为历史参考，不再决定主链顺序。Thinking Machines 与 Amazon 已从备选移除。
+**这是游戏自己的合成等级，不是 AA 官方排名。** 当前默认顺序由用户确认为 HY、Ant Ling、MiniMax、Qwen、Meta、Grok、DeepSeek、Z.ai、Kimi、OpenAI、Gemini、Claude。MiniMax 固定为第 3 级，Qwen 及后续 Logo 顺移一级。AA 2026-12-02 分数只保留为历史参考，不再决定主链顺序。Thinking Machines 与 Amazon 已从备选移除。
 
 机器可读的 15 项选择保存在 [asset-selection.json](asset-selection.json)。游戏只引用独立资产库，不移动原始文件。
 
@@ -243,24 +243,24 @@ npm run dev
 |---:|---|---|---:|---|---:|
 | 1 | Tencent HY | Tencent Hy4 | 35 | `tencent/hunyuan-color.svg` | 12.2 |
 | 2 | Ant Ling | Ling 3.1 Flash 1019 | 30 | `ant-ling/ling-color.svg` | 16.1 |
-| 3 | Qwen | Qwen4 Max | 43 | `alibaba-qwen/qwen-color.svg` | 22.4 |
-| 4 | Meta | Muse Wonder Full | 50 | `meta/meta-color.svg` | 26.3 |
-| 5 | Grok | Grok 4.7 | 35 | `xai/grok.svg` | 33.2 |
-| 6 | DeepSeek | DeepSeek V4.1 Flash 1017 | 32 | `deepseek/deepseek-color.svg` | 41.9 |
-| 7 | Z.ai | GLM-5.3 | 32 | `zai/zai.svg` | 48.3 |
-| 8 | Kimi | Kimi K3.1 Pro | 47 | `moonshot/kimi.svg` | 59.1 |
-| 9 | OpenAI | GPT-6.2 Astra | 62 | `openai/openai.svg` | 66.2 |
-| 10 | Gemini | Gemini 4 Neon | 62 | `google-deepmind/gemini-color.svg` | 81 |
-| 11 | Claude | Claude Fable 5.2 | 65 | `anthropic/claude-color.svg` | 96 |
+| 3 | MiniMax | MiniMax-M3.1-Flash | 29 | `minimax/minimax-color.svg` | 22.4 |
+| 4 | Qwen | Qwen4 Max | 43 | `alibaba-qwen/qwen-color.svg` | 26.3 |
+| 5 | Meta | Muse Wonder Full | 50 | `meta/meta-color.svg` | 33.2 |
+| 6 | Grok | Grok 4.7 | 35 | `xai/grok.svg` | 41.9 |
+| 7 | DeepSeek | DeepSeek V4.1 Flash 1017 | 32 | `deepseek/deepseek-color.svg` | 48.3 |
+| 8 | Z.ai | GLM-5.3 | 32 | `zai/zai.svg` | 59.1 |
+| 9 | Kimi | Kimi K3.1 Pro | 47 | `moonshot/kimi.svg` | 66.2 |
+| 10 | OpenAI | GPT-6.2 Astra | 62 | `openai/openai.svg` | 81 |
+| 11 | Gemini | Gemini 4 Neon | 62 | `google-deepmind/gemini-color.svg` | 96 |
+| 12 | Claude | Claude Fable 5.2 | 65 | `anthropic/claude-color.svg` | 112 |
 
 | 备选顺序 | Logo | AA 代表模型 | 历史参考分 | 素材路径 |
 |---:|---|---|---:|---|
 | 1 | StepFun | Step 5 | 40 | `stepfun/official-mark-current.svg` |
 | 2 | Baidu | ERNIE 5.5 Flash Preview | 31 | `baidu/baidu-color.svg` |
 | 3 | Mimo | MiMo-V2.6-Pro | 30 | `xiaomi/xiaomimimo.svg` |
-| 4 | MiniMax | MiniMax-M3.1-Flash | 29 | `minimax/minimax-color.svg` |
 
-正常难度固定使用主链 11 级；随机轮换从 4 个备选补入或替换，仍保持 11 级。Joy Future Academy 保留在资产库，但不占本次 15 个名额。
+正常难度固定使用主链 12 级；随机轮换从 3 个备选补入或替换，仍保持 12 级。Joy Future Academy 保留在资产库，但不占本次 15 个名额。
 
 **Ant Ling 在游戏中固定使用蓝色 `ant-ling/ling-color.svg` 图形标，不使用官网黑色版、横版字标或蚂蚁集团图标。** Anthropic、Gemini、Grok 同样只使用表中指定的图形标。
 
@@ -529,7 +529,7 @@ projects/llm-logo-drop/
 - 页面隐藏时暂停并保存。
 - 多标签页冲突提示可沿用原游戏的产品思路，但使用自己的实现。
 - 已实现英语、简体中文、繁体中文、日语界面，模型名称保持英文。
-- 已实现 11 级拖动自定义顺序；确认后重开并按新等级应用尺寸，顺序独立持久化，取消不影响当前盘面。
+- 已实现 12 级查看态 / 编辑态自定义顺序；编辑时可连续拖动，完成后一次确认重开并应用新尺寸，支持取消草稿和确认后恢复默认。
 
 ### 8.2 后续可选
 
@@ -545,7 +545,7 @@ projects/llm-logo-drop/
 
 ### 9.1 必做
 
-- 11 级固定进化链。
+- 12 级固定进化链。
 - 前 5 级随机生成、当前/下一个预览。
 - 不规则刚体、同级合成、最高级消除。
 - 计分、最高分、失败与重开。
@@ -572,7 +572,7 @@ projects/llm-logo-drop/
 - 不同等级不会合成。
 - 同一物体同一帧出现在多个接触对中，也不会重复生成。
 - 合成位置和速度符合规则。
-- 两个最高级消失并增加 66 分。
+- 两个最高级消失并增加 78 分。
 - 随机生成只包含前 5 级，下一个队列顺序正确。
 - 掉落节流不会因连续点击生成多个锁定物。
 - 新生保护期内不会误结束，稳定越线后会结束。
@@ -614,7 +614,7 @@ projects/llm-logo-drop/
 
 ### M2：完整素材与体验
 
-- 接入 11 级原型链。
+- 接入 12 级原型链。
 - 加入响应式 HUD、进化链、合成反馈和声音。
 - 完成所有 Logo 的人工验收。
 
@@ -636,7 +636,7 @@ projects/llm-logo-drop/
 为了不阻塞后续工作，先采用以下默认值：
 
 - 当前名称：Model Soup / 模型汤。
-- 11 级，原游戏半径和基础计分作为首轮调参起点。
+- 12 级，以原游戏半径序列为起点并为第 12 级扩展至 112。
 - 固定进化链，最高级两两消除。
 - 图形标而非横版字标。
 - 离线生成不规则碰撞体，内部小孔洞默认只对物理填充。
@@ -646,7 +646,7 @@ projects/llm-logo-drop/
 需要用户核对后再最终确定：
 
 1. 每个 Logo 的干净程度、官方版本和是否允许去掉底座/字标。
-2. 最终 11 个入选厂商及其顺序。
+2. 当前 12 个入选厂商及其顺序已确认：HY、Ant Ling、MiniMax、Qwen、Meta、Grok、DeepSeek、Z.ai、Kimi、OpenAI、Gemini、Claude。
 3. 单色 Logo 是否统一保留原始颜色，以及是否需要外描边。
 4. 游戏最终名称与视觉主题。
 5. 是否需要每日随机进化或在线排行榜。

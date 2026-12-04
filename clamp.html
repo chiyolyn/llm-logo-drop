@@ -115,7 +115,7 @@
               <div class="eyebrow">EXPERIMENT COMPLETE</div>
               <h2 id="game-over-title" data-i18n="gameComplete">本次实验完成</h2>
               <p><span data-i18n="finalScore">得分</span> <strong id="final-score">0</strong></p>
-              <p><span data-i18n="finalLevel">最高合成等级</span> <strong id="final-level">1</strong> / 11</p>
+              <p><span data-i18n="finalLevel">最高合成等级</span> <strong id="final-level">1</strong> / 12</p>
               <button id="game-over-restart" class="button" type="button" data-i18n="gameOverRestart">再做一次实验</button>
             </div>
           </section>
@@ -127,9 +127,16 @@
               <div id="next-model" class="next-model" data-i18n="nextLoading">装载中</div>
             </section>
             <section class="panel chain-panel">
-              <div class="chain-title"><span data-i18n="chainTitle">合成序列</span> <span data-i18n="levelCount">11 级</span></div>
+              <div class="chain-title">
+                <span data-i18n="chainTitle">合成序列</span>
+                <div class="chain-actions">
+                  <button id="chain-edit" class="chain-action" type="button" data-i18n="chainEdit">编辑</button>
+                  <button id="chain-reset" class="chain-action" type="button" data-i18n="chainResetDefault">恢复默认</button>
+                  <button id="chain-cancel" class="chain-action" type="button" data-i18n="cancel" hidden>取消</button>
+                </div>
+              </div>
               <div id="chain" class="chain"></div>
-              <p class="chain-note" data-i18n="chainNote">等级参考模型强度，不代表厂商整体实力。</p>
+              <p id="chain-note" class="chain-note" data-i18n="chainViewHint">点击编辑可调整顺序。</p>
             </section>
           </aside>
         </div>
@@ -149,9 +156,10 @@
             <tr><td>6</td><td>15</td></tr><tr><td>7</td><td>21</td></tr>
             <tr><td>8</td><td>28</td></tr><tr><td>9</td><td>36</td></tr>
             <tr><td>10</td><td>45</td></tr><tr><td>11</td><td>55</td></tr>
+            <tr><td>12</td><td>66</td></tr>
           </tbody>
         </table>
-        <p data-i18n="scoringFinal">两个第 11 级相遇时，两者消失并获得 66 分。自然连锁逐次计分，没有额外倍率。</p>
+        <p data-i18n="scoringFinal">两个第 12 级相遇时，两者消失并获得 78 分。自然连锁逐次计分，没有额外倍率。</p>
         <h3 data-i18n="inspirationTitle">灵感来源</h3>
         <a class="source-link" href="https://salmon-learn-nw.gungee.jp/zh-hans/drop/" target="_blank" rel="noopener noreferrer">Salmon Learn NW《合成巨颚》（合成鲑鱼）</a>
         <p data-i18n="inspirationDescription">参考其核心合成与计分规则；Logo、视觉与界面为本项目独立设计。</p>
