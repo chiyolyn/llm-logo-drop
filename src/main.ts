@@ -105,7 +105,7 @@ let chainDrag: {
   startX: number;
   startY: number;
   moved: boolean;
-  target: HTMLElement | null;
+  insertIndex: number;
   ghost: HTMLElement;
   offsetX: number;
   offsetY: number;
@@ -145,20 +145,45 @@ function captureChainPositions() {
   return positions;
 }
 
-function animateChainReorder(positions: Map<string, DOMRect>) {
+const chainAnimations = new WeakMap<HTMLElement, Animation>();
+
+function animateChainReorder(positions: Map<string, DOMRect>, exceptProviderId?: string) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   chainElement.querySelectorAll<HTMLElement>('.chain-item').forEach(element => {
+    if (element.dataset.providerId === exceptProviderId) return;
     const before = positions.get(element.dataset.providerId!);
     if (!before) return;
     const after = element.getBoundingClientRect();
     const x = before.left - after.left;
     const y = before.top - after.top;
     if (!x && !y) return;
-    element.animate([
+    chainAnimations.get(element)?.cancel();
+    const animation = element.animate([
       { transform: `translate(${x}px, ${y}px)` },
       { transform: 'translate(0, 0)' },
     ], { duration: 240, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    chainAnimations.set(element, animation);
+    animation.addEventListener('finish', () => {
+      if (chainAnimations.get(element) === animation) chainAnimations.delete(element);
+    }, { once: true });
   });
+}
+
+function getChainInsertionIndex(clientX: number, clientY: number, source: HTMLElement) {
+  const candidates = [...chainElement.querySelectorAll<HTMLElement>('.chain-item')].filter(element => element !== source);
+  for (let index = 0; index < candidates.length; index += 1) {
+    const bounds = candidates[index].getBoundingClientRect();
+    if (clientY < bounds.top) return index;
+    if (clientY <= bounds.bottom && clientX < bounds.left + bounds.width / 2) return index;
+  }
+  return candidates.length;
+}
+
+function previewChainReorder(source: HTMLElement, insertIndex: number) {
+  const positions = captureChainPositions();
+  const candidates = [...chainElement.querySelectorAll<HTMLElement>('.chain-item')].filter(element => element !== source);
+  chainElement.insertBefore(source, candidates[insertIndex] ?? null);
+  animateChainReorder(positions, source.dataset.providerId);
 }
 
 function renderChain(_snapshot: GameSnapshot, chain: SelectionItem[]) {
@@ -199,7 +224,7 @@ function renderChain(_snapshot: GameSnapshot, chain: SelectionItem[]) {
           startX: event.clientX,
           startY: event.clientY,
           moved: false,
-          target: null,
+          insertIndex: chain.findIndex(entry => entry.provider_id === item.provider_id),
           ghost,
           offsetX: event.clientX - bounds.left,
           offsetY: event.clientY - bounds.top,
@@ -221,26 +246,30 @@ function renderChain(_snapshot: GameSnapshot, chain: SelectionItem[]) {
         }
         event.preventDefault();
         moveChainGhost(event);
-        drag.target?.classList.remove('is-drag-target');
-        const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('.chain-item') ?? null;
-        drag.target = hit && chainElement.contains(hit) && hit !== element ? hit : null;
-        drag.target?.classList.add('is-drag-target');
+        const insertIndex = getChainInsertionIndex(event.clientX, event.clientY, element);
+        if (insertIndex !== drag.insertIndex) {
+          previewChainReorder(element, insertIndex);
+          drag.insertIndex = insertIndex;
+        }
       });
       element.addEventListener('pointerup', event => {
         const drag = chainDrag;
         if (!drag || drag.pointerId !== event.pointerId) return;
         const fromIndex = chain.findIndex(entry => entry.provider_id === drag.providerId);
-        const toIndex = chain.findIndex(entry => entry.provider_id === drag.target?.dataset.providerId);
+        const toIndex = drag.insertIndex;
         const moved = drag.moved;
         if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId);
         clearChainDrag();
-        if (!moved || fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
-        const reordered = [...chain];
-        const [movedItem] = reordered.splice(fromIndex, 1);
-        reordered.splice(toIndex, 0, movedItem);
+        if (!moved || fromIndex < 0 || fromIndex === toIndex) return;
+        const reordered = chain.filter(entry => entry.provider_id !== drag.providerId);
+        reordered.splice(toIndex, 0, chain[fromIndex]);
         onChainReorder?.(reordered);
       });
-      element.addEventListener('pointercancel', clearChainDrag);
+      element.addEventListener('pointercancel', () => {
+        const originalOrder = [...chain];
+        clearChainDrag();
+        onChainReorder?.(originalOrder);
+      });
       element.addEventListener('dragstart', event => event.preventDefault());
       return element;
     }));
@@ -269,7 +298,7 @@ async function start() {
       gameOver.hidden = !snapshot.gameOver;
       byId('final-score').textContent = snapshot.score.toLocaleString();
       byId('final-level').textContent = String(snapshot.highestLevel + 1);
-      renderChain(snapshot, chainEditing ? editChain : chain);
+      if (!chainDrag) renderChain(snapshot, chainEditing ? editChain : chain);
       updateChainActions();
     };
     game = new LogoGame(byId<HTMLCanvasElement>('game-canvas'), assets, selection as AssetSelection, {
