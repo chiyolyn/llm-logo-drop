@@ -106,16 +106,62 @@ let chainDrag: {
   startY: number;
   moved: boolean;
   target: HTMLElement | null;
+  ghost: HTMLElement;
+  offsetX: number;
+  offsetY: number;
+  currentX: number;
+  currentY: number;
+  frame: number | null;
 } | null = null;
 
+function moveChainGhost(event: PointerEvent) {
+  const drag = chainDrag;
+  if (!drag) return;
+  drag.currentX = event.clientX;
+  drag.currentY = event.clientY;
+  if (drag.frame !== null) return;
+  drag.frame = requestAnimationFrame(() => {
+    drag.frame = null;
+    const x = drag.currentX - drag.offsetX;
+    const y = drag.currentY - drag.offsetY;
+    drag.ghost.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.06)`;
+  });
+}
+
 function clearChainDrag() {
+  if (chainDrag?.frame !== null && chainDrag?.frame !== undefined) cancelAnimationFrame(chainDrag.frame);
+  chainDrag?.ghost.remove();
   chainDrag = null;
   chainElement.querySelectorAll('.is-dragging, .is-drag-target').forEach(element => {
     element.classList.remove('is-dragging', 'is-drag-target');
   });
 }
 
-function renderChain(snapshot: GameSnapshot, chain: SelectionItem[]) {
+function captureChainPositions() {
+  const positions = new Map<string, DOMRect>();
+  chainElement.querySelectorAll<HTMLElement>('.chain-item').forEach(element => {
+    positions.set(element.dataset.providerId!, element.getBoundingClientRect());
+  });
+  return positions;
+}
+
+function animateChainReorder(positions: Map<string, DOMRect>) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  chainElement.querySelectorAll<HTMLElement>('.chain-item').forEach(element => {
+    const before = positions.get(element.dataset.providerId!);
+    if (!before) return;
+    const after = element.getBoundingClientRect();
+    const x = before.left - after.left;
+    const y = before.top - after.top;
+    if (!x && !y) return;
+    element.animate([
+      { transform: `translate(${x}px, ${y}px)` },
+      { transform: 'translate(0, 0)' },
+    ], { duration: 240, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  });
+}
+
+function renderChain(_snapshot: GameSnapshot, chain: SelectionItem[]) {
   const key = chain.map(item => item.provider_id).join(',');
   if (key !== chainKey) {
     chainKey = key;
@@ -141,7 +187,27 @@ function renderChain(snapshot: GameSnapshot, chain: SelectionItem[]) {
       element.addEventListener('pointerdown', event => {
         if (!chainEditing || event.button !== 0) return;
         event.preventDefault();
-        chainDrag = { pointerId: event.pointerId, providerId: item.provider_id, startX: event.clientX, startY: event.clientY, moved: false, target: null };
+        const bounds = element.getBoundingClientRect();
+        const ghost = element.cloneNode(true) as HTMLElement;
+        ghost.classList.add('chain-drag-ghost');
+        ghost.style.width = `${bounds.width}px`;
+        ghost.style.height = `${bounds.height}px`;
+        document.body.append(ghost);
+        chainDrag = {
+          pointerId: event.pointerId,
+          providerId: item.provider_id,
+          startX: event.clientX,
+          startY: event.clientY,
+          moved: false,
+          target: null,
+          ghost,
+          offsetX: event.clientX - bounds.left,
+          offsetY: event.clientY - bounds.top,
+          currentX: event.clientX,
+          currentY: event.clientY,
+          frame: null,
+        };
+        moveChainGhost(event);
         element.setPointerCapture(event.pointerId);
       });
       element.addEventListener('pointermove', event => {
@@ -150,9 +216,11 @@ function renderChain(snapshot: GameSnapshot, chain: SelectionItem[]) {
         if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 5) return;
         if (!drag.moved) {
           drag.moved = true;
+          drag.ghost.classList.add('is-visible');
           element.classList.add('is-dragging');
         }
         event.preventDefault();
+        moveChainGhost(event);
         drag.target?.classList.remove('is-drag-target');
         const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('.chain-item') ?? null;
         drag.target = hit && chainElement.contains(hit) && hit !== element ? hit : null;
@@ -177,7 +245,6 @@ function renderChain(snapshot: GameSnapshot, chain: SelectionItem[]) {
       return element;
     }));
   }
-  [...chainElement.children].forEach((element, index) => element.classList.toggle('is-discovered', index <= snapshot.highestLevel));
 }
 
 async function start() {
@@ -223,8 +290,10 @@ async function start() {
     });
     onChainReorder = reordered => {
       if (!chainEditing || !lastSnapshot) return;
+      const positions = captureChainPositions();
       editChain = reordered;
       renderChain(lastSnapshot, editChain);
+      animateChainReorder(positions);
     };
     chainEditButton.addEventListener('click', () => {
       if (!lastSnapshot) return;
