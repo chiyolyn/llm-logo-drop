@@ -99,6 +99,8 @@ button:disabled { cursor: wait; opacity: .65; }
   z-index: 1;
 }
 @media (min-width: 901px) {
+  .game-layout { transform: scale(1.05); transform-origin: center center; }
+  .lab-apparatus { transform: scale(1.05); transform-origin: center center; }
   .right-panel { align-self: stretch; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 18px; }
   .right-panel .chain-panel { margin-top: 0; }
 }

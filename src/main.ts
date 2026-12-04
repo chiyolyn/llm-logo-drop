@@ -195,13 +195,10 @@ function renderDebugChain(chain: SelectionItem[]) {
 function getChainInsertionIndex(clientX: number, clientY: number, source: HTMLElement) {
   const candidates = [...chainElement.querySelectorAll<HTMLElement>('.chain-item')].filter(element => element !== source);
   if (!candidates.length) return 0;
-  const origin = candidates[0].offsetParent?.getBoundingClientRect() ?? chainElement.getBoundingClientRect();
   for (let index = 0; index < candidates.length; index += 1) {
-    const candidate = candidates[index];
-    const top = origin.top + candidate.offsetTop;
-    const left = origin.left + candidate.offsetLeft;
-    if (clientY < top) return index;
-    if (clientY <= top + candidate.offsetHeight && clientX < left + candidate.offsetWidth / 2) return index;
+    const bounds = candidates[index].getBoundingClientRect();
+    if (clientY < bounds.top) return index;
+    if (clientY <= bounds.bottom && clientX < bounds.left + bounds.width / 2) return index;
   }
   return candidates.length;
 }
