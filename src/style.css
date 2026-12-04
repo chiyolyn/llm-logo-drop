@@ -15,8 +15,8 @@
   --line: #d5e0e5;
   --accent: #2d8cff;
   --glass: rgba(199, 224, 234, .2);
-  --surface-background: linear-gradient(180deg, rgba(255,255,255,.18) 0%, rgba(248,251,252,.28) 58%, rgba(241,247,250,.42) 100%), linear-gradient(105deg, rgba(255,255,255,.42), rgba(255,255,255,.06) 12%, transparent 78%, rgba(199,224,234,.18));
-  --surface-filter: blur(10px) saturate(1.04);
+  --surface-background: rgba(250, 251, 249, .82);
+  --surface-filter: none;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -24,7 +24,7 @@ button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: wait; opacity: .65; }
 .app-shell { min-height: 100dvh; }
-.app-shell[data-surface="panel"] { --surface-background: rgba(250, 251, 249, .82); --surface-filter: none; }
+.app-shell[data-surface="beaker"] { --surface-background: linear-gradient(180deg, rgba(255,255,255,.18) 0%, rgba(248,251,252,.28) 58%, rgba(241,247,250,.42) 100%), linear-gradient(105deg, rgba(255,255,255,.42), rgba(255,255,255,.06) 12%, transparent 78%, rgba(199,224,234,.18)); --surface-filter: blur(10px) saturate(1.04); }
 .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .top-controls { position: fixed; z-index: 20; top: 10px; right: 12px; display: flex; align-items: center; gap: 6px; }
 .control-divider { width: 1px; height: 14px; margin: 0 3px; background: rgba(60, 64, 68, .18); }
