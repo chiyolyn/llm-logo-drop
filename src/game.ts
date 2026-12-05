@@ -365,7 +365,7 @@ export class LogoGame {
       const b = pair.bodyB.parent as GameBody;
       if (!a.game || !b.game) continue;
       const target = ['zai', 'xai'].includes(a.game.assetId) ? a : ['zai', 'xai'].includes(b.game.assetId) ? b : null;
-      if (!target || pair.collision.depth < (target.game.assetId === 'xai' ? 0.35 : 1.5)) continue;
+      if (!target || pair.collision.depth < 1.5) continue;
       const other = target === a ? b : a;
       if (other.game.level >= target.game.level || other.speed > 0.5 || target.speed > 0.5) continue;
       seen.add(pair.id);
