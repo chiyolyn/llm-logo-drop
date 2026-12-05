@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#f5f7f5" />
     <meta name="description" content="从实验装置中投下 LLM 图形标，碰撞并合成更强的模型。" />
     <title>Model Soup</title>
+    <link rel="preload" href="/background-line.webp" as="image" />
+    <link rel="preload" href="/background-watercolor.webp" as="image" />
   </head>
   <body>
     <div class="app-shell">
@@ -26,33 +28,6 @@
         </button>
       </div>
       <main class="lab">
-        <svg class="lab-apparatus" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <path class="spectrum-line" d="M-40 138 C260 32 440 88 670 120 S1120 182 1480 48" />
-          <path class="metal-line" d="M180 230 V700 M120 710 H240" />
-          <path class="metal-thin" d="M180 360 H270 M180 520 H150" />
-          <circle class="clamp" cx="270" cy="360" r="13" />
-          <circle class="clamp" cx="150" cy="520" r="13" />
-          <path class="glass" d="M125 430 H205 L220 470 V620 Q220 645 195 645 H135 Q110 645 110 620 V470 Z" />
-          <path class="liquid-green" d="M115 540 H215 V620 Q215 640 195 640 H135 Q115 640 115 620 Z" />
-          <path class="glass-highlight" d="M125 450 V610" />
-          <rect class="glass" x="150" y="360" width="60" height="65" rx="10" />
-          <path class="liquid-blue" d="M155 395 H205 V415 H155 Z" />
-          <path class="metal-thin" d="M180 395 H300" />
-          <circle class="clamp" cx="300" cy="395" r="12" />
-          <path class="glass" d="M300 395 C420 250 500 210 635 210" />
-          <path class="glass-highlight" d="M305 390 C425 255 500 220 630 220" />
-          <path class="metal-thin" d="M480 210 H810" />
-          <circle class="clamp" cx="635" cy="210" r="10" />
-          <path class="glass secondary-instrument" d="M1108 348 H1156 V576 Q1156 595 1137 595 H1127 Q1108 595 1108 576 Z" />
-          <path class="liquid-blue secondary-instrument" d="M1114 465 H1150 V574 Q1150 588 1137 588 H1127 Q1114 588 1114 574 Z" />
-          <path class="glass-highlight secondary-instrument" d="M1117 361 V449" />
-          <path class="metal-thin secondary-instrument" d="M1159 430 H1240 M1159 582 H1260" />
-          <g class="scan-labels">
-            <text x="86" y="320">REAGENT / 01</text>
-            <text x="1090" y="320">SAMPLE INPUT</text>
-            <text x="1110" y="760">STABLE · 60 HZ</text>
-          </g>
-        </svg>
         <div class="game-layout">
           <aside class="panel left-panel">
             <div class="brand">Model Soup <span data-i18n="entryTitle">模型汤</span></div>
