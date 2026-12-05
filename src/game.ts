@@ -354,17 +354,17 @@ export class LogoGame {
     this.pendingMerges = [];
   }
 
-  private releaseTrappedZaiContacts() {
+  private releaseTrappedContacts() {
     for (const pair of this.engine.pairs.list) {
-      if (!pair.isActive || pair.collision.depth < 1.5) continue;
+      if (!pair.isActive) continue;
       const a = pair.bodyA.parent as GameBody;
       const b = pair.bodyB.parent as GameBody;
       if (!a.game || !b.game) continue;
-      const zai = a.game.assetId === 'zai' ? a : b.game.assetId === 'zai' ? b : null;
-      if (!zai) continue;
-      const other = zai === a ? b : a;
-      if (other.game.level >= zai.game.level || other.speed > 0.5) continue;
-      const dx = other.position.x - zai.position.x;
+      const target = ['zai', 'xai'].includes(a.game.assetId) ? a : ['zai', 'xai'].includes(b.game.assetId) ? b : null;
+      if (!target || pair.collision.depth < (target.game.assetId === 'xai' ? 0.35 : 1.5)) continue;
+      const other = target === a ? b : a;
+      if (other.game.level >= target.game.level || other.speed > 0.5) continue;
+      const dx = other.position.x - target.position.x;
       Body.setVelocity(other, { x: Math.max(-1, Math.min(1, dx * 0.05)), y: -1.5 });
     }
   }
@@ -433,7 +433,7 @@ export class LogoGame {
       while (this.accumulator >= STEP) {
         this.gameTime += STEP;
         Engine.update(this.engine, STEP);
-        this.releaseTrappedZaiContacts();
+        this.releaseTrappedContacts();
         if (this.activeDrop && this.gameTime - this.activeDrop.game.bornAt >= 3000) this.activeDrop = null;
         this.processMerges();
         this.accumulator -= STEP;
