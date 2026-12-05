@@ -65,6 +65,7 @@ button:disabled { cursor: wait; opacity: .65; }
 .lab { min-height: 100dvh; position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, #fff, #f5f7f5 70%); }
 .lab.has-image { background-size: cover; background-position: center; }
 .lab.has-image::after { content: ""; position: absolute; inset: 0; background: rgba(245,247,245,.32); pointer-events: none; z-index: 0; }
+.lab.has-image .lab-apparatus { display: none; }
 .lab::before {
   content: "";
   position: absolute;
@@ -74,6 +75,17 @@ button:disabled { cursor: wait; opacity: .65; }
   mask-image: linear-gradient(to bottom, #000, transparent 80%);
   pointer-events: none;
 }
+.lab-apparatus { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.spectrum-line { fill: none; stroke: url(#unused); stroke: #8ac5ff; stroke-width: 3; opacity: .16; }
+.metal-line { fill: none; stroke: #93a1a8; stroke-width: 8; stroke-linecap: round; }
+.metal-thin { fill: none; stroke: #93a1a8; stroke-width: 4; stroke-linecap: round; }
+.clamp { fill: #f7f9fa; stroke: #93a1a8; stroke-width: 4; }
+.glass { fill: rgba(190, 220, 232, .16); stroke: #9bb5c2; stroke-width: 2; }
+.glass-highlight { fill: none; stroke: rgba(255, 255, 255, .9); stroke-width: 4; stroke-linecap: round; }
+.liquid-blue { fill: rgba(45, 140, 255, .32); }
+.liquid-green { fill: rgba(71, 184, 146, .3); }
+.liquid-pink { fill: rgba(232, 157, 183, .32); }
+.scan-labels { fill: #8a9ba5; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; }
 .game-layout {
   min-height: 100dvh;
   display: grid;
@@ -88,6 +100,7 @@ button:disabled { cursor: wait; opacity: .65; }
 }
 @media (min-width: 901px) {
   .game-layout { transform: scale(1.05); transform-origin: center center; }
+  .lab-apparatus { transform: scale(1.05); transform-origin: center center; }
   .right-panel { align-self: stretch; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 18px; }
   .right-panel .chain-panel { margin-top: 0; }
 }
@@ -192,7 +205,6 @@ button:disabled { cursor: wait; opacity: .65; }
   .top-controls { top: calc(12px + env(safe-area-inset-top)); right: 26px; gap: 8px; }
   .control-divider { margin: 0 2px; }
   .glass-control, .button.icon-button { width: 30px; min-height: 30px; max-width: 30px; }
-  .glass-control.language-toggle { width: auto; max-width: none; }
   .language-toggle { font-size: 10px; }
   .lab { min-height: 100dvh; }
   .game-layout { width: 100%; min-width: 0; min-height: 100dvh; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; align-content: stretch; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom)); }
@@ -224,6 +236,8 @@ button:disabled { cursor: wait; opacity: .65; }
   .chain-item { flex: 0 0 38px; width: 38px; }
   .chain:not(.is-editing) .chain-item { touch-action: pan-x pan-y; }
   .chain-note { display: none; }
+  .lab-apparatus { opacity: .35; }
+  .secondary-instrument, .scan-labels { display: none; }
   .status { bottom: max(8px, env(safe-area-inset-bottom)); }
   .entry-instrument { left: 50%; transform: translateX(-50%); opacity: .2; }
 }

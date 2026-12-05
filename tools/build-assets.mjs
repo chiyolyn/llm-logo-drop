@@ -12,7 +12,7 @@ const selection = JSON.parse(await readFile(selectionPath, 'utf8'));
 const sourceRoot = path.resolve(ROOT, selection.asset_library);
 const publicRoot = path.join(ROOT, 'public');
 const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
-const COLLISION_PADDING = 8;
+const COLLISION_PADDING = 2;
 const BACKUP_REFERENCE_RADIUS = 41.9;
 
 await Promise.all([

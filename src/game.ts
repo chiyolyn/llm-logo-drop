@@ -1,4 +1,4 @@
-import { Bodies, Body, Common, Composite, Engine, Events } from 'matter-js';
+import { Bodies, Body, Common, Composite, Engine, Events, Vertices } from 'matter-js';
 import type { Body as MatterBody } from 'matter-js';
 import decomp from 'poly-decomp';
 import type { AssetSelection, ColliderAsset, GameSnapshot, LoadedAssets, SelectionItem } from './types';
@@ -279,8 +279,17 @@ export class LogoGame {
       frictionStatic: 0.6 / 6,
       frictionAir: 0.004 / 6,
     };
-    const vertices = asset.outlines.map(part => part.map(([px, py]) => ({ x: px * radius, y: py * radius })));
-    const body = Bodies.fromVertices(x, y, vertices, options, true) as GameBody;
+    const vertices = asset.parts.map(part => part.map(([px, py]) => ({ x: px * radius, y: py * radius })));
+    let body: GameBody;
+    if (vertices.length === 1) {
+      body = Bodies.fromVertices(x, y, vertices, options, true) as GameBody;
+    } else {
+      const parts = vertices.map(part => {
+        const centre = Vertices.centre(part);
+        return Bodies.fromVertices(x + centre.x, y + centre.y, [part], options, true);
+      }).filter(part => part && Number.isFinite(part.position.x) && Number.isFinite(part.position.y));
+      body = parts.length ? Body.create({ parts, ...options }) as GameBody : Bodies.fromVertices(x, y, vertices, options, true) as GameBody;
+    }
     this.setBodyMass(body, 2);
     body.game = {
       level,
