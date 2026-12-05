@@ -21,6 +21,13 @@
       <div class="top-controls">
         <button id="language" class="glass-control language-toggle" type="button" aria-label="界面语言" title="界面语言">简</button>
         <span class="control-divider" aria-hidden="true"></span>
+        <button id="mute" class="button secondary icon-button" type="button" data-i18n-aria="muteOn" data-muted="false" aria-label="声音：开" title="声音：开">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="url(#icon-dark)" d="M11 4 5.5 8.5H2v7h3.5L11 20Z" />
+            <path class="sound-on" fill="none" stroke="url(#icon-dark)" stroke-width="2.6" stroke-linecap="round" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14" />
+            <path class="sound-off" fill="none" stroke="url(#icon-dark)" stroke-width="2.8" stroke-linecap="round" d="m16 9 5 6m0-6-5 6" />
+          </svg>
+        </button>
         <button class="glass-control background-option" type="button" data-background="watercolor" data-i18n-aria="backgroundWatercolor" data-i18n-title="backgroundWatercolor" aria-label="水彩背景" title="水彩背景">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#icon-dark)" d="M12 2S5 10.2 5 14.5a7 7 0 0 0 14 0C19 10.2 12 2 12 2Z" /><path fill="url(#icon-glass)" d="M11.7 6.2c-1 2.1-3.8 5.7-3.8 8.3a4.3 4.3 0 0 0 4.3 4.3c-1.8-3.2 1.5-6.8-.5-12.6Z" /></svg>
         </button>
@@ -34,13 +41,6 @@
             <div class="brand">Model Soup <span data-i18n="entryTitle">模型汤</span></div>
             <div class="side-controls">
               <div class="icon-controls">
-                <button id="mute" class="button secondary icon-button" type="button" data-i18n-aria="muteOn" data-muted="false" aria-label="声音：开" title="声音：开">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path fill="url(#icon-dark)" d="M11 4 5.5 8.5H2v7h3.5L11 20Z" />
-                    <path class="sound-on" fill="none" stroke="url(#icon-dark)" stroke-width="2.6" stroke-linecap="round" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14" />
-                    <path class="sound-off" fill="none" stroke="url(#icon-dark)" stroke-width="2.8" stroke-linecap="round" d="m16 9 5 6m0-6-5 6" />
-                  </svg>
-                </button>
                 <button id="restart" class="button secondary icon-button" type="button" data-i18n-aria="restart" data-i18n-title="restart" aria-label="重新开始" title="重新开始">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="url(#icon-dark)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2 6M20 4v7h-7" /><path fill="url(#icon-glass)" d="m9 5 4 3-4 3Z" /></svg>
                 </button>
