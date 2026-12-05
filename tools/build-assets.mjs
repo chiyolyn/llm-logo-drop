@@ -357,7 +357,7 @@ function fitContours(contours, assetId, mode = 'decompose') {
         : decompose(simplified, mode === 'optimal');
       if (!shape) return null;
       if (epsilon === 8 && shape.parts.length > 1) return { outer: shape.outer, parts: [smoothConvex(convexHull(shape.outer))] };
-      return { outer: smoothLoop(shape.outer), parts: shape.parts.map(part => smoothConvex(part)) };
+      return { outer: shape.outer, parts: shape.parts };
     }).filter(Boolean);
     const partCount = candidate.reduce((sum, shape) => sum + shape.parts.length, 0);
     const vertexCount = candidate.reduce((sum, shape) => sum + shape.parts.reduce((count, part) => count + part.length, 0), 0);

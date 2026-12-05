@@ -354,6 +354,21 @@ export class LogoGame {
     this.pendingMerges = [];
   }
 
+  private releaseTrappedZaiContacts() {
+    for (const pair of this.engine.pairs.list) {
+      if (!pair.isActive || pair.collision.depth < 1.5) continue;
+      const a = pair.bodyA.parent as GameBody;
+      const b = pair.bodyB.parent as GameBody;
+      if (!a.game || !b.game) continue;
+      const zai = a.game.assetId === 'zai' ? a : b.game.assetId === 'zai' ? b : null;
+      if (!zai) continue;
+      const other = zai === a ? b : a;
+      if (other.game.level >= zai.game.level || other.speed > 0.5) continue;
+      const dx = other.position.x - zai.position.x;
+      Body.setVelocity(other, { x: Math.max(-1, Math.min(1, dx * 0.05)), y: -1.5 });
+    }
+  }
+
   private addScore(points: number) {
     this.score += points;
     if (this.score > this.best) {
@@ -418,6 +433,7 @@ export class LogoGame {
       while (this.accumulator >= STEP) {
         this.gameTime += STEP;
         Engine.update(this.engine, STEP);
+        this.releaseTrappedZaiContacts();
         if (this.activeDrop && this.gameTime - this.activeDrop.game.bornAt >= 3000) this.activeDrop = null;
         this.processMerges();
         this.accumulator -= STEP;
