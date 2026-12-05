@@ -62,6 +62,12 @@ helpDialog.addEventListener('click', event => {
 });
 
 const confirmDialog = byId<HTMLDialogElement>('confirm-dialog');
+const chainEditDialog = byId<HTMLDialogElement>('chain-edit-dialog');
+chainEditDialog.addEventListener('click', event => {
+  if (event.target !== chainEditDialog) return;
+  const bounds = chainEditDialog.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) chainEditDialog.close('continue');
+});
 function requestConfirm(title: string, message: string, acceptLabel: string): Promise<boolean> {
   byId('confirm-title').textContent = title;
   byId('confirm-message').textContent = message;
@@ -337,6 +343,14 @@ async function start() {
       onAim: x => {
         byId('drop-nozzle').style.setProperty('--nozzle-x', `${x / 330 * 100}%`);
       },
+      onDropBlocked: () => {
+        if (!chainEditing) return false;
+        if (!chainEditDialog.open) {
+          chainEditDialog.returnValue = 'continue';
+          chainEditDialog.showModal();
+        }
+        return true;
+      },
     });
     onChainReorder = reordered => {
       if (!chainEditing || !lastSnapshot) return;
@@ -367,12 +381,24 @@ async function start() {
         updateChainActions();
       });
     });
-    chainCancelButton.addEventListener('click', () => {
+    const cancelChainEdit = () => {
       if (!lastSnapshot) return;
       chainEditing = false;
       clearChainDrag(true);
       renderChain(lastSnapshot, lastChain);
       updateChainActions();
+    };
+    const saveChainEdit = () => {
+      if (!lastSnapshot) return;
+      chainEditing = false;
+      if (chainOrderKey(editChain) === chainOrderKey(lastChain)) renderChain(lastSnapshot, lastChain);
+      else game.setChainOrder(editChain.map(item => item.provider_id));
+      updateChainActions();
+    };
+    chainCancelButton.addEventListener('click', cancelChainEdit);
+    chainEditDialog.addEventListener('close', () => {
+      if (chainEditDialog.returnValue === 'save') saveChainEdit();
+      else if (chainEditDialog.returnValue === 'discard') cancelChainEdit();
     });
     chainResetButton.addEventListener('click', () => {
       if (!lastSnapshot || chainOrderKey(lastChain) === chainOrderKey(defaultChain)) return;

@@ -42,6 +42,7 @@ interface Callbacks {
   onGameOver: (snapshot: GameSnapshot) => void;
   onRequestRestart: () => void;
   onAim?: (x: number) => void;
+  onDropBlocked?: () => boolean;
 }
 
 interface SavedBody {
@@ -309,6 +310,7 @@ export class LogoGame {
 
   private drop() {
     if (this.gameOver || this.paused || this.activeDrop) return;
+    if (this.callbacks.onDropBlocked?.()) return;
     const piece = this.createPiece(this.currentLevel, this.clampX(this.currentX) + (Math.random() - 0.5) * 0.01, 56);
     Body.setAngularVelocity(piece, (Math.random() - 0.5) * 0.08);
     piece.game.settled = false;

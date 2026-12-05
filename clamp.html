@@ -152,6 +152,16 @@
           <button id="confirm-accept" class="button" value="confirm" data-i18n="restart">重新开始</button>
         </form>
       </dialog>
+      <dialog id="chain-edit-dialog" class="confirm-dialog" aria-labelledby="chain-edit-title">
+        <div class="eyebrow">MODEL SOUP</div>
+        <h2 id="chain-edit-title" data-i18n="chainEditingTitle">合成顺序还在编辑中</h2>
+        <p id="chain-edit-message" data-i18n="chainEditingMessage">投下仍按当前顺序进行，新顺序保存后才会生效。继续投下前，请先保存或放弃这次编辑。</p>
+        <form class="confirm-actions confirm-actions-vertical" method="dialog">
+          <button id="chain-edit-save" class="button" value="save" data-i18n="chainReorderAccept">保存顺序并重开</button>
+          <button id="chain-edit-discard" class="button secondary" value="discard" data-i18n="chainEditingDiscard">放弃修改</button>
+          <button id="chain-edit-continue" class="button secondary" value="continue" data-i18n="chainEditingContinue" autofocus>继续编辑</button>
+        </form>
+      </dialog>
     </div>
     <script type="module" src="/src/clamp.ts"></script>
   </body>
