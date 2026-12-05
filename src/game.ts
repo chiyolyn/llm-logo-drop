@@ -15,15 +15,16 @@ const BEST_KEY = STORAGE_VARIANT ? `llm-logo-drop-best-${STORAGE_VARIANT}` : 'll
 const SETTINGS_KEY = STORAGE_VARIANT ? `llm-logo-drop-settings-${STORAGE_VARIANT}` : 'llm-logo-drop-settings';
 const ORDER_KEY = STORAGE_VARIANT ? `llm-logo-drop-order-${STORAGE_VARIANT}` : 'llm-logo-drop-order';
 const RADII = [12.2, 16.1, 22.4, 26.3, 33.2, 41.9, 48.3, 59.1, 66.2, 81, 96, 112];
+const SUBSTEPS = 2;
 
 interface PieceMeta {
   level: number;
   assetId: string;
   bornAt: number;
   merged: boolean;
-  dropped: boolean;
   settled: boolean;
   stillSince: number | null;
+  crossingSince: number | null;
 }
 
 type GameBody = MatterBody & { game: PieceMeta };
@@ -83,6 +84,7 @@ export class LogoGame {
   private currentX = WIDTH / 2;
   private activeDrop: GameBody | null = null;
   private pendingMerges: [GameBody, GameBody][] = [];
+  private readonly trappedContacts = new Map<string, { since: number; releasedAt: number | null }>();
   private score = 0;
   private best = 0;
   private drops = 0;
@@ -296,9 +298,9 @@ export class LogoGame {
       assetId: item.provider_id,
       bornAt: this.gameTime,
       merged: false,
-      dropped: false,
       settled: true,
       stillSince: null,
+      crossingSince: null,
     };
     this.pieces.add(body);
     Composite.add(this.engine.world, body);
@@ -309,7 +311,6 @@ export class LogoGame {
     if (this.gameOver || this.paused || this.activeDrop) return;
     const piece = this.createPiece(this.currentLevel, this.clampX(this.currentX) + (Math.random() - 0.5) * 0.01, 56);
     Body.setAngularVelocity(piece, (Math.random() - 0.5) * 0.08);
-    piece.game.dropped = true;
     piece.game.settled = false;
     this.activeDrop = piece;
     this.drops += 1;
@@ -355,6 +356,7 @@ export class LogoGame {
   }
 
   private releaseTrappedContacts() {
+    const seen = new Set<string>();
     for (const pair of this.engine.pairs.list) {
       if (!pair.isActive) continue;
       const a = pair.bodyA.parent as GameBody;
@@ -363,9 +365,18 @@ export class LogoGame {
       const target = ['zai', 'xai'].includes(a.game.assetId) ? a : ['zai', 'xai'].includes(b.game.assetId) ? b : null;
       if (!target || pair.collision.depth < (target.game.assetId === 'xai' ? 0.35 : 1.5)) continue;
       const other = target === a ? b : a;
-      if (other.game.level >= target.game.level || other.speed > 0.5) continue;
-      const dx = other.position.x - target.position.x;
-      Body.setVelocity(other, { x: Math.max(-1, Math.min(1, dx * 0.05)), y: -1.5 });
+      if (other.game.level >= target.game.level || other.speed > 0.5 || target.speed > 0.5) continue;
+      seen.add(pair.id);
+      const entry = this.trappedContacts.get(pair.id) ?? { since: this.gameTime, releasedAt: null };
+      if (this.gameTime - entry.since >= 600 && (entry.releasedAt === null || this.gameTime - entry.releasedAt >= 1200)) {
+        const dx = other.position.x - target.position.x;
+        Body.setVelocity(other, { x: Math.max(-1, Math.min(1, dx * 0.05)), y: -1.5 });
+        entry.releasedAt = this.gameTime;
+      }
+      this.trappedContacts.set(pair.id, entry);
+    }
+    for (const id of [...this.trappedContacts.keys()]) {
+      if (!seen.has(id)) this.trappedContacts.delete(id);
     }
   }
 
@@ -383,16 +394,20 @@ export class LogoGame {
   }
 
   private checkGameOver() {
+    let allSettled = true;
+    for (const piece of this.pieces) {
+      const still = piece.speed < 0.25 && Math.abs(piece.angularVelocity) < 0.02;
+      if (still) piece.game.stillSince ??= this.gameTime;
+      else piece.game.stillSince = null;
+      piece.game.settled = piece.game.stillSince !== null && this.gameTime - piece.game.stillSince >= 300;
+      if (!piece.game.settled) allSettled = false;
+      if (piece.bounds.min.y < LIMIT_Y) piece.game.crossingSince ??= this.gameTime;
+      else piece.game.crossingSince = null;
+    }
     for (const piece of this.pieces) {
       if (this.gameTime - piece.game.bornAt < 1200) continue;
-      if (piece.game.dropped && !piece.game.settled) {
-        if (piece.speed < 0.25 && Math.abs(piece.angularVelocity) < 0.02) {
-          piece.game.stillSince ??= this.gameTime;
-          if (this.gameTime - piece.game.stillSince >= 300) piece.game.settled = true;
-        } else piece.game.stillSince = null;
-        if (!piece.game.settled && this.gameTime - piece.game.bornAt < 3000) continue;
-      }
-      if (piece.bounds.min.y < LIMIT_Y) {
+      if (piece.game.crossingSince === null) continue;
+      if (allSettled || this.gameTime - piece.game.crossingSince >= 6000) {
         this.endGame(piece);
         return;
       }
@@ -432,7 +447,7 @@ export class LogoGame {
       this.accumulator += elapsed;
       while (this.accumulator >= STEP) {
         this.gameTime += STEP;
-        Engine.update(this.engine, STEP);
+        for (let substep = 0; substep < SUBSTEPS; substep += 1) Engine.update(this.engine, STEP / SUBSTEPS);
         this.releaseTrappedContacts();
         if (this.activeDrop && this.gameTime - this.activeDrop.game.bornAt >= 3000) this.activeDrop = null;
         this.processMerges();
@@ -589,7 +604,6 @@ export class LogoGame {
       Body.setVelocity(body, { x: piece.vx, y: piece.vy });
       Body.setAngularVelocity(body, piece.va);
       body.game.bornAt = this.gameTime - piece.age;
-      body.game.dropped = true;
       body.game.settled = true;
     }
     return true;
@@ -614,6 +628,7 @@ export class LogoGame {
     this.runId += 1;
     for (const piece of [...this.pieces]) this.removePiece(piece);
     this.pendingMerges = [];
+    this.trappedContacts.clear();
     this.particles.length = 0;
     this.activeDrop = null;
     this.score = 0;
