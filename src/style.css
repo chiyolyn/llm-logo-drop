@@ -48,6 +48,7 @@ button:disabled { cursor: wait; opacity: .65; }
 .button:hover { background: #48696b; }
 .button.secondary { color: var(--ink); background: transparent; border-color: var(--line); }
 .button.secondary:hover { background: var(--glass); }
+.button:focus-visible, .help-close:focus-visible { outline: 1px solid rgba(50, 53, 56, .42); outline-offset: 2px; }
 .glass-control, .button.icon-button { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: 32px; min-height: 32px; max-width: 32px; padding: 0; border: 0; border-radius: 8px; color: var(--ink); background: transparent; }
 .glass-control:hover, .button.icon-button:hover { background: rgba(255, 255, 255, .46); }
 .glass-control:focus-visible, .button.icon-button:focus-visible { outline: 1px solid rgba(50, 53, 56, .42); outline-offset: 2px; }
