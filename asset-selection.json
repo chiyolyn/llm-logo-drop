@@ -29,7 +29,8 @@
       "aa_row": 26,
       "asset": "ant-ling/ling-color.svg",
       "level": 2,
-      "radius": 16.1
+      "radius": 16.1,
+      "collision_asset": "sources/collision-ling.svg"
     },
     {
       "role": "main",
@@ -89,7 +90,8 @@
       "aa_score": 32,
       "aa_row": 21,
       "radius": 48.3,
-      "asset": "deepseek/deepseek-color.svg"
+      "asset": "deepseek/deepseek-color.svg",
+      "collision_asset": "sources/collision-deepseek.svg"
     },
     {
       "role": "main",
