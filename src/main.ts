@@ -1,4 +1,3 @@
-import './style.css';
 import selection from '../asset-selection.json';
 import { loadAssets } from './assets';
 import { LogoGame } from './game';
