@@ -128,7 +128,8 @@
       "aa_score": 62,
       "aa_row": 2,
       "radius": 81,
-      "asset": "openai/openai.svg"
+      "asset": "openai/openai.svg",
+      "collision_asset": "sources/collision-openai.svg"
     },
     {
       "role": "main",
