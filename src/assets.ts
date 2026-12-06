@@ -2,7 +2,7 @@ import type { ColliderAsset, LoadedAssets } from './types';
 import { t } from './i18n';
 
 export async function loadAssets(): Promise<LoadedAssets> {
-  const response = await fetch('/colliders.json');
+  const response = await fetch('colliders.json');
   if (!response.ok) throw new Error(t('colliderLoadError', { status: response.status }));
   const payload = await response.json() as { assets: ColliderAsset[] };
   const colliders = new Map(payload.assets.map(asset => [asset.id, asset]));

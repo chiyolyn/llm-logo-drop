@@ -504,7 +504,7 @@ async function buildAsset(item) {
     source: item.clean_asset ?? item.asset,
     sha256: createHash('sha256').update(sourceBytes).digest('hex'),
     reviewKey: createHash('sha256').update(JSON.stringify({ image, parts })).digest('hex'),
-    visual: `/logos/${item.provider_id}.png`,
+    visual: `logos/${item.provider_id}.png`,
     debug: `/debug/${item.provider_id}.svg`,
     image,
     parts,

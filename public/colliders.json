@@ -7,7 +7,7 @@
       "source": "tencent/hunyuan-color.svg",
       "sha256": "510e7bb438506b5aadfaf8b9551d1606efd5b4171161a64a64204c72a453658a",
       "reviewKey": "937b37ece6035e0f907a0f3cf8cd726ac7ec9088c5ce9ccf826323fc7ee3401c",
-      "visual": "/logos/tencent.png",
+      "visual": "logos/tencent.png",
       "debug": "/debug/tencent.svg",
       "image": {
         "x": -1.2291,
@@ -325,7 +325,7 @@
       "source": "ant-ling/ling-color.svg",
       "sha256": "312e3603256b1fe1199aff23c34cd3f57eca0305e8df60150cfda22db5059390",
       "reviewKey": "0d6544a3ce89a5ca0d96ae2b17b64a03110f7ec663639790e54d589fb01a4d62",
-      "visual": "/logos/ant-ling.png",
+      "visual": "logos/ant-ling.png",
       "debug": "/debug/ant-ling.svg",
       "image": {
         "x": -1.37268,
@@ -813,7 +813,7 @@
       "source": "minimax/minimax-color.svg",
       "sha256": "7f7187fa6d9b341ac5f22f6c5a970523afb439dc45566d64eb4f4b9b604d6b01",
       "reviewKey": "e3ec6a6c750d33678ba853314bf538dd83881eb9eb5874d9648bd4f85831efcc",
-      "visual": "/logos/minimax.png",
+      "visual": "logos/minimax.png",
       "debug": "/debug/minimax.svg",
       "image": {
         "x": -1.4869,
@@ -1861,7 +1861,7 @@
       "source": "alibaba-qwen/qwen-color.svg",
       "sha256": "a158a0e3ed5b541e4f91384ece02c3acf0a0d81b7b11a46d77bafb248b09e32c",
       "reviewKey": "41ed368da0da750e4001ecbeac4a6aee253392aab01c6a261d3d03d736798b81",
-      "visual": "/logos/alibaba-qwen.png",
+      "visual": "logos/alibaba-qwen.png",
       "debug": "/debug/alibaba-qwen.svg",
       "image": {
         "x": -1.28653,
@@ -2305,7 +2305,7 @@
       "source": "meta/meta-color.svg",
       "sha256": "adf9f2c1a646ccd3a37ca8c2e7e5985d64630cd633f4b95fba393d1d44e0578c",
       "reviewKey": "d8c541c68063596d5acd3d0b1d2555406bdef44220c963e96c1e81147c6acd1f",
-      "visual": "/logos/meta.png",
+      "visual": "logos/meta.png",
       "debug": "/debug/meta.svg",
       "image": {
         "x": -1.4174,
@@ -2657,7 +2657,7 @@
       "source": "xai/grok.svg",
       "sha256": "9175fc90c22655160231976c849f25a03b888d7cc0e04c5f1b987b659bb07c95",
       "reviewKey": "038c362ef10e8d22eae7987aa1719e55c87a1900abf08cdd8e068ac5ae22ddd1",
-      "visual": "/logos/xai.png",
+      "visual": "logos/xai.png",
       "debug": "/debug/xai.svg",
       "image": {
         "x": -1.44152,
@@ -3233,7 +3233,7 @@
       "source": "deepseek/deepseek-color.svg",
       "sha256": "deba5f98a5c1796e20fcac3149bcd7eb8a32f0bdd04d048819400b1f28bd1439",
       "reviewKey": "9315332d7b39a9ba0e10b08dd8a0ff00ad0f4b6c95a6286fe8c66e0d2374b7c1",
-      "visual": "/logos/deepseek.png",
+      "visual": "logos/deepseek.png",
       "debug": "/debug/deepseek.svg",
       "image": {
         "x": -1.32276,
@@ -3841,7 +3841,7 @@
       "source": "zai/zai.svg",
       "sha256": "e748cb5108ce37b116d7a5ba97d37e0ae97eadf6849b0de11afb248e244a01e1",
       "reviewKey": "c85c0af44496222ff2a0158026c52c554c7c2d2459fc6b556ce43977ea08b136",
-      "visual": "/logos/zai.png",
+      "visual": "logos/zai.png",
       "debug": "/debug/zai.svg",
       "image": {
         "x": -1.22634,
@@ -4075,7 +4075,7 @@
       "source": "moonshot/kimi.svg",
       "sha256": "ed08131b46acf70e6e2144eceb775e74098b58ea65fa21eaee04be7b05cfe63b",
       "reviewKey": "7a7ead954dd13a2211411451edaac3c367461eee568fa6b7260f0a2dc3de6b9a",
-      "visual": "/logos/moonshot.png",
+      "visual": "logos/moonshot.png",
       "debug": "/debug/moonshot.svg",
       "image": {
         "x": -0.99037,
@@ -4561,7 +4561,7 @@
       "source": "openai/openai.svg",
       "sha256": "a595df6b423920c67a7f8f73c063e4bfb72d415948097b6cac063a2366bb5186",
       "reviewKey": "49013241b2eed6d8bac8aae736567d8f7284cb5a9bf557480e004dfe34b61c3d",
-      "visual": "/logos/openai.png",
+      "visual": "logos/openai.png",
       "debug": "/debug/openai.svg",
       "image": {
         "x": -1.25836,
@@ -5189,7 +5189,7 @@
       "source": "google-deepmind/gemini-color.svg",
       "sha256": "8ab0a9bafec11f7e69bcb9fc4ffd8f1bc927d1ddcbbb6ff36dee5ae8b5a9d602",
       "reviewKey": "5d2199f160f0506a2095e2036eeb3c82bb8096c7021dbbdd165d2602d593c6c4",
-      "visual": "/logos/google-deepmind.png",
+      "visual": "logos/google-deepmind.png",
       "debug": "/debug/google-deepmind.svg",
       "image": {
         "x": -1.5377,
@@ -5587,7 +5587,7 @@
       "source": "anthropic/claude-color.svg",
       "sha256": "a3101f3047a119aa11825ad9369510f0c472428c8c52d420e31bc62db44a8364",
       "reviewKey": "88bf82a019c6f361c60ab2281fec54636f44895b8652cd5ff9a6ee7c2b34f977",
-      "visual": "/logos/anthropic.png",
+      "visual": "logos/anthropic.png",
       "debug": "/debug/anthropic.svg",
       "image": {
         "x": -1.28592,
@@ -6319,7 +6319,7 @@
       "source": "stepfun/official-mark-current.svg",
       "sha256": "dcee1ffa4eaecbd6fd9ba4c503c1c0d78fa9012781e3bafe7dbabf811adadcd5",
       "reviewKey": "38604cf508898712ce8fa284120d50ba606f2a66ced7e1d6f875058b335db973",
-      "visual": "/logos/stepfun.png",
+      "visual": "logos/stepfun.png",
       "debug": "/debug/stepfun.svg",
       "image": {
         "x": -1.23003,
@@ -6645,7 +6645,7 @@
       "source": "baidu/baidu-color.svg",
       "sha256": "1059750a2069aec6080ff48732931e87a99bd3d22db3e8471cebe255b6014b75",
       "reviewKey": "3ed611b744588bcb636ffb7a409058aa06700e941acb96ee65a003a2b6d432f1",
-      "visual": "/logos/baidu.png",
+      "visual": "logos/baidu.png",
       "debug": "/debug/baidu.svg",
       "image": {
         "x": -1.27006,
@@ -7611,7 +7611,7 @@
       "source": "sources/xiaomi-mimo.svg",
       "sha256": "fc54ae058042f22f08ad23430ef17d50decce50f9495f448be534f38aae495ad",
       "reviewKey": "656be199b4fb7b69e551df4402a4c76264af4daf8864c9f000229b22f77a6526",
-      "visual": "/logos/xiaomi.png",
+      "visual": "logos/xiaomi.png",
       "debug": "/debug/xiaomi.svg",
       "image": {
         "x": -2.27203,

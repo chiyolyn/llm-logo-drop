@@ -37,7 +37,7 @@ function setBackground(mode: string) {
   currentBackground = background;
   const lab = document.querySelector<HTMLElement>('.lab');
   lab?.classList.add('has-image');
-  lab?.style.setProperty('background-image', `url('/background-${background}.webp')`);
+  lab?.style.setProperty('background-image', `url('background-${background}.webp')`);
   for (const button of backgroundButtons) {
     const active = button.dataset.background === background;
     button.classList.toggle('is-active', active);
@@ -232,7 +232,7 @@ function renderChain(_snapshot: GameSnapshot, chain: SelectionItem[]) {
       element.dataset.providerId = item.provider_id;
       element.title = `${index + 1}. ${item.name} · ${item.model}`;
       const image = document.createElement('img');
-      image.src = `/logos/${item.provider_id}.png`;
+      image.src = `logos/${item.provider_id}.png`;
       image.alt = item.name;
       image.draggable = false;
       element.append(image);
@@ -315,7 +315,7 @@ async function start() {
       byId('score').textContent = snapshot.score.toLocaleString();
       byId('best').textContent = snapshot.best.toLocaleString();
       const next = chain[snapshot.nextLevel];
-      nextIcon.src = `/logos/${next.provider_id}.png`;
+      nextIcon.src = `logos/${next.provider_id}.png`;
       nextIcon.alt = next.name;
       nextName.textContent = next.name;
       nextModel.textContent = next.model;
