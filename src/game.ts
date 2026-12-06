@@ -16,6 +16,10 @@ const SETTINGS_KEY = STORAGE_VARIANT ? `llm-logo-drop-settings-${STORAGE_VARIANT
 const ORDER_KEY = STORAGE_VARIANT ? `llm-logo-drop-order-${STORAGE_VARIANT}` : 'llm-logo-drop-order';
 const RADII = [12.2, 16.1, 22.4, 26.3, 33.2, 41.9, 48.3, 59.1, 66.2, 81, 96, 112];
 const SUBSTEPS = 2;
+const GAME_OVER_STILL_MS = 1500;
+const GAME_OVER_STILL_DISPLACEMENT = 3;
+const GAME_OVER_SETTLED_ALL_MS = 2000;
+const GAME_OVER_CROSSING_LIMIT_MS = 5000;
 
 interface PieceMeta {
   level: number;
@@ -24,6 +28,8 @@ interface PieceMeta {
   merged: boolean;
   settled: boolean;
   stillSince: number | null;
+  stillX: number;
+  stillY: number;
   crossingSince: number | null;
 }
 
@@ -107,6 +113,7 @@ export class LogoGame {
   private previousSave = 0;
   private scale = 1;
   private pointerId: number | null = null;
+  private allSettledSince: number | null = null;
 
   constructor(canvas: HTMLCanvasElement, assets: LoadedAssets, selection: AssetSelection, callbacks: Callbacks) {
     this.canvas = canvas;
@@ -301,6 +308,8 @@ export class LogoGame {
       merged: false,
       settled: true,
       stillSince: null,
+      stillX: 0,
+      stillY: 0,
       crossingSince: null,
     };
     this.pieces.add(body);
@@ -399,17 +408,28 @@ export class LogoGame {
     let allSettled = true;
     for (const piece of this.pieces) {
       const still = piece.speed < 0.25 && Math.abs(piece.angularVelocity) < 0.02;
-      if (still) piece.game.stillSince ??= this.gameTime;
-      else piece.game.stillSince = null;
+      if (still) {
+        if (piece.game.stillSince === null
+          || Math.hypot(piece.position.x - piece.game.stillX, piece.position.y - piece.game.stillY) > GAME_OVER_STILL_DISPLACEMENT) {
+          piece.game.stillSince = this.gameTime;
+          piece.game.stillX = piece.position.x;
+          piece.game.stillY = piece.position.y;
+        }
+      } else piece.game.stillSince = null;
       piece.game.settled = piece.game.stillSince !== null && this.gameTime - piece.game.stillSince >= 300;
       if (!piece.game.settled) allSettled = false;
       if (piece.bounds.min.y < LIMIT_Y) piece.game.crossingSince ??= this.gameTime;
       else piece.game.crossingSince = null;
     }
+    this.allSettledSince = allSettled ? this.allSettledSince ?? this.gameTime : null;
     for (const piece of this.pieces) {
       if (this.gameTime - piece.game.bornAt < 1200) continue;
       if (piece.game.crossingSince === null) continue;
-      if (allSettled || this.gameTime - piece.game.crossingSince >= 6000) {
+      const crossingFor = this.gameTime - piece.game.crossingSince;
+      const stillFor = piece.game.stillSince === null ? 0 : this.gameTime - piece.game.stillSince;
+      const confirmedStuck = crossingFor >= GAME_OVER_STILL_MS && stillFor >= GAME_OVER_STILL_MS;
+      const settledHold = this.allSettledSince !== null && this.gameTime - this.allSettledSince >= GAME_OVER_SETTLED_ALL_MS && crossingFor >= GAME_OVER_STILL_MS;
+      if (confirmedStuck || settledHold || crossingFor >= GAME_OVER_CROSSING_LIMIT_MS) {
         this.endGame(piece);
         return;
       }
@@ -642,6 +662,7 @@ export class LogoGame {
     this.gameOverReason = null;
     this.failedPiece = null;
     this.accumulator = 0;
+    this.allSettledSince = null;
     this.currentLevel = this.randomLevel();
     this.nextLevel = this.randomLevel();
     try { localStorage.removeItem(SAVE_KEY); } catch { /* Storage is optional. */ }

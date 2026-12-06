@@ -18,7 +18,7 @@ const assets = new Map(colliders.assets.map(a => [a.id, a]));
 const engine = Engine.create({ positionIterations: 10, velocityIterations: 8 });
 engine.gravity.y = 1;
 engine.enableSleeping = false;
-const wallOptions = { isStatic: true, friction: 0.2 / 6, frictionStatic: 0, restitution: 0 };
+const wallOptions = { isStatic: true, friction: 0.2 * FRIC, frictionStatic: 0, restitution: 0 };
 Composite.add(engine.world, [
   Bodies.rectangle(WIDTH / 2, HEIGHT - WALL_INSET + 100, WIDTH + 400, 200, wallOptions),
   Bodies.rectangle(WALL_INSET - 100, HEIGHT / 2 - HEIGHT, 200, HEIGHT * 4, wallOptions),
@@ -42,7 +42,8 @@ function setBodyMass(body, mass) {
 function createPiece(level, x, y) {
   const asset = assets.get(CHAIN[level]);
   const radius = RADII[level];
-  const options = { restitution: 0, friction: 0.12 / 6, frictionStatic: 0.6 / 6, frictionAir: 0.004 / 6 };
+  const FRIC = Number(process.env.FRIC ?? 1) / 6;
+  const options = { restitution: 0, friction: 0.12 * FRIC, frictionStatic: 0.6 * FRIC, frictionAir: 0.004 * FRIC };
   const vertices = asset.parts.map(part => part.map(([px, py]) => ({ x: px * radius, y: py * radius })));
   let body;
   if (vertices.length === 1) body = Bodies.fromVertices(x, y, vertices, options, true);
