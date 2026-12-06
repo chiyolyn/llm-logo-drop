@@ -139,7 +139,8 @@
       "aa_score": 62,
       "aa_row": 3,
       "radius": 96,
-      "asset": "google-deepmind/gemini-color.svg"
+      "asset": "google-deepmind/gemini-color.svg",
+      "collision_asset": "sources/collision-gemini.svg"
     },
     {
       "role": "main",
