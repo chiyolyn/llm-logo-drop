@@ -1,6 +1,6 @@
 {
   "updated_at": "2026-12-04",
-  "asset_library": "../../assets/llm-logos/",
+  "asset_library": "assets/llm-logos/",
   "strength_basis": {
     "source": "Artificial Analysis Intelligence Index",
     "url": "https://artificialanalysis.ai/leaderboards/models",

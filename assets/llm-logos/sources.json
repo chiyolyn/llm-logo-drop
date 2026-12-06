@@ -1,0 +1,3070 @@
+{
+  "checked_at": "2026-12-02",
+  "scope": "43 家主流、活跃的自研 LLM 厂商或研究机构；不是全球所有厂商的穷尽名单。",
+  "package": {
+    "name": "@lobehub/icons-static-svg",
+    "version": "1.107.0",
+    "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0"
+  },
+  "providers": [
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "region": "美国",
+      "models": "GPT / o 系列",
+      "homepage": "https://openai.com",
+      "package": [
+        "openai.svg",
+        "openai-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "openai/openai.svg",
+          "label": "openai",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1687,
+          "sha256": "a595df6b423920c67a7f8f73c063e4bfb72d415948097b6cac063a2366bb5186",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "openai/openai-text.svg",
+          "label": "openai-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1389,
+          "sha256": "fd61627c78d160b6391aaf72f29cf51547327d05ed19366c511d07578fc0099e",
+          "format": "SVG",
+          "width": 86.0,
+          "height": 24.0
+        },
+        {
+          "file": "openai/official-blossom-light.svg",
+          "label": "官网品牌页：浅色底用 Blossom",
+          "source": "官网",
+          "url": "https://images.ctfassets.net/kftzwdyauwt9/3hUGLn3ypllZ0oa01qOYVq/28e8188e6f11b84c3e876569d492734f/Blossom_Light.svg",
+          "bytes": 6789,
+          "content_type": "image/svg+xml",
+          "sha256": "01485e70cea6df8422f5abc643fbbd3c153442cc41da0e7d8e7451801ebf26e2",
+          "format": "SVG",
+          "width": 1183.0,
+          "height": 719.0
+        },
+        {
+          "file": "openai/official-blossom-dark.svg",
+          "label": "官网品牌页：深色底用 Blossom",
+          "source": "官网",
+          "url": "https://images.ctfassets.net/kftzwdyauwt9/3M8rPrJsENQL5tjaDzo6SL/f0f85c8e27090123c767ac3c8237b401/Blossom_Dark.svg",
+          "bytes": 6781,
+          "content_type": "image/svg+xml",
+          "sha256": "cb4e7bbfc040397d393993798ff8a24b83e11f2f277556be96a7bdcb1cc41db5",
+          "format": "SVG",
+          "width": 1183.0,
+          "height": 719.0
+        },
+        {
+          "file": "openai/official-wordmark-animated.gif",
+          "label": "官网品牌页：动态字标",
+          "source": "官网",
+          "url": "https://images.ctfassets.net/kftzwdyauwt9/2fkAIT3PbTRytKTBx9cx8o/229bc28cb338565fe735d8935abc801f/OpenAI_Wordmark_Gif.gif",
+          "bytes": 87918,
+          "content_type": "image/gif",
+          "sha256": "0031331f1c07e8f2de98d409a3e95cdbe8b1c671ebc1a77db42ff607f9bf5b92",
+          "format": "GIF",
+          "width": 1042,
+          "height": 521
+        },
+        {
+          "file": "openai/official-icon.svg",
+          "label": "官网：图形标",
+          "source": "官网",
+          "url": "https://openai.com/favicon.svg",
+          "bytes": 2466,
+          "content_type": "image/svg+xml",
+          "sha256": "ed615b8fd9703863918daae6106396a42926fd167abc1bcad4aca860ff0f7ba6",
+          "format": "SVG",
+          "width": 180.0,
+          "height": 180.0
+        }
+      ]
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "region": "美国",
+      "models": "Claude",
+      "homepage": "https://www.anthropic.com",
+      "package": [
+        "anthropic.svg",
+        "anthropic-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "anthropic/anthropic.svg",
+          "label": "anthropic",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 368,
+          "sha256": "e833fdfa7e7187a86a05b870925067556a506dcd4239089aed73e1e58c9366a3",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "anthropic/anthropic-text.svg",
+          "label": "anthropic-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1584,
+          "sha256": "394ed2afc93646deed39badb2cb532985bcc442ffb545df0356c971681459b5b",
+          "format": "SVG",
+          "width": 182.0,
+          "height": 24.0
+        },
+        {
+          "file": "anthropic/official-wordmark.svg",
+          "label": "Anthropic 官网当前横版字标",
+          "source": "官网",
+          "url": "https://www.anthropic.com",
+          "bytes": 2391,
+          "sha256": "6a1860174ba08b35a29ae8020c8c33e4af38b00a09a50f5fa31d3b8b05073d22",
+          "format": "SVG",
+          "width": 570.0,
+          "height": 64.0
+        },
+        {
+          "file": "anthropic/official-mark.svg",
+          "label": "Anthropic 官网当前图形标",
+          "source": "官网",
+          "url": "https://www.anthropic.com",
+          "bytes": 392,
+          "sha256": "7ce5829389dbd5158f7df7cb55829a59cf9ebb5b1f8e4abd53eae008c1ed8fab",
+          "format": "SVG",
+          "width": 35.0,
+          "height": 24.0
+        },
+        {
+          "file": "anthropic/claude-color.svg",
+          "label": "Claude 橘色图形标",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/claude-color.svg",
+          "bytes": 1696,
+          "sha256": "a3101f3047a119aa11825ad9369510f0c472428c8c52d420e31bc62db44a8364",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "google-deepmind",
+      "name": "Google DeepMind",
+      "region": "美国 / 英国",
+      "models": "Gemini / Gemma",
+      "homepage": "https://deepmind.google",
+      "package": [
+        "deepmind.svg",
+        "deepmind-color.svg",
+        "deepmind-text.svg",
+        "gemini.svg",
+        "gemini-color.svg",
+        "gemini-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "google-deepmind/deepmind.svg",
+          "label": "deepmind",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 825,
+          "sha256": "ce8ce6adeecdb972aaa2a10d73153312c6573def02a9da2375a49d3380c0dd62",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "google-deepmind/deepmind-color.svg",
+          "label": "deepmind-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 820,
+          "sha256": "f19b4db1fcf8660ab53743416262ee29e84856f5904c640aab1ded9c27e070bc",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "google-deepmind/deepmind-text.svg",
+          "label": "deepmind-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 4958,
+          "sha256": "3c733345e503a13331be5be0b55ca491d2de4fa5fc884d989712c6366c432d7b",
+          "format": "SVG",
+          "width": 181.0,
+          "height": 24.0
+        },
+        {
+          "file": "google-deepmind/gemini.svg",
+          "label": "gemini",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 651,
+          "sha256": "87d5b3c4be75a66f54c1936482a263df68185545b741129badd1b7c2449c18d3",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "google-deepmind/gemini-color.svg",
+          "label": "gemini-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2836,
+          "sha256": "8ab0a9bafec11f7e69bcb9fc4ffd8f1bc927d1ddcbbb6ff36dee5ae8b5a9d602",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "google-deepmind/gemini-text.svg",
+          "label": "gemini-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2569,
+          "sha256": "d0d96b1c6def6990cab126243b11429b93598de1bd50576bba1b53f2ff496247",
+          "format": "SVG",
+          "width": 98.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "meta",
+      "name": "Meta AI",
+      "region": "美国",
+      "models": "Llama / Muse",
+      "homepage": "https://ai.meta.com",
+      "package": [
+        "meta.svg",
+        "meta-color.svg",
+        "meta-text.svg",
+        "metaai.svg",
+        "metaai-color.svg",
+        "metaai-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "meta/meta.svg",
+          "label": "meta",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1735,
+          "sha256": "805ef9a35305393eb5a89be46b0708c9b119b3308ca44aaedd1457ff04857060",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "meta/meta-color.svg",
+          "label": "meta-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 6022,
+          "sha256": "adf9f2c1a646ccd3a37ca8c2e7e5985d64630cd633f4b95fba393d1d44e0578c",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "meta/meta-text.svg",
+          "label": "meta-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2012,
+          "sha256": "34386a8cd39aa1fa00f0a0f2b87ac1a902ee63c84ae52e8adbf7e519398791e3",
+          "format": "SVG",
+          "width": 75.0,
+          "height": 24.0
+        },
+        {
+          "file": "meta/metaai.svg",
+          "label": "metaai",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2349,
+          "sha256": "656b4db71eb226ad2f6734c115f93b0bec917a911b5157e8e332829876b9d7d0",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "meta/metaai-color.svg",
+          "label": "metaai-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 4546,
+          "sha256": "5a2c8b2c71ddb4d6a44daee712cb6be02a09a29d649d21e0af1454bc331055b5",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "meta/metaai-text.svg",
+          "label": "metaai-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3687,
+          "sha256": "691e91c333c0614c1aa8acfba5e40b4f350794ae3c1556fd93164f0762f04612",
+          "format": "SVG",
+          "width": 101.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "xai",
+      "name": "xAI",
+      "region": "美国",
+      "models": "Grok",
+      "homepage": "https://x.ai",
+      "package": [
+        "xai.svg",
+        "xai-text.svg",
+        "grok.svg",
+        "grok-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "xai/xai.svg",
+          "label": "xai",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 372,
+          "sha256": "89eb7de9f0d02a41cfecd9109e253d7fd3529e27467dee4254faa67f3ac21451",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "xai/xai-text.svg",
+          "label": "xai-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 461,
+          "sha256": "5edf2b41b13c7747f44fc2ed3ade966cd11b67bc8328616eeef18fa31f7e9917",
+          "format": "SVG",
+          "width": 41.0,
+          "height": 24.0
+        },
+        {
+          "file": "xai/grok.svg",
+          "label": "grok",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 756,
+          "sha256": "9175fc90c22655160231976c849f25a03b888d7cc0e04c5f1b987b659bb07c95",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "xai/grok-text.svg",
+          "label": "grok-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 942,
+          "sha256": "6530f5befe0736296aab212875550b3bebab51756cf4d037126c2c7fa91c5fee",
+          "format": "SVG",
+          "width": 63.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "microsoft",
+      "name": "Microsoft AI",
+      "region": "美国",
+      "models": "Phi",
+      "homepage": "https://www.microsoft.com/ai/",
+      "package": [
+        "microsoft.svg",
+        "microsoft-color.svg",
+        "microsoft-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "microsoft/microsoft.svg",
+          "label": "microsoft",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 379,
+          "sha256": "0617d6111e99845e7ab06dd4ff1e16c2c1ad381575b3204ef02dd71b716ffa4b",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "microsoft/microsoft-color.svg",
+          "label": "microsoft-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 399,
+          "sha256": "5cfb0ffa3231313c2968b5e3fedfcce8e2e96c61bde4572384c3889a77a80350",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "microsoft/microsoft-text.svg",
+          "label": "microsoft-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3681,
+          "sha256": "b748f7d258a441a4cd133bfd3d6b84c61e6d8a824b55e1dbfbd613c110c9895e",
+          "format": "SVG",
+          "width": 108.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "amazon",
+      "name": "Amazon",
+      "region": "美国",
+      "models": "Nova / Ergo",
+      "homepage": "https://www.amazon.science",
+      "package": [
+        "nova.svg",
+        "nova-color.svg",
+        "nova-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "amazon/nova.svg",
+          "label": "nova",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1494,
+          "sha256": "e40ce8c78056db1b0fe3ed2849a895b5bb8b9bba2fbc83fb8a5fcf915c24a37d",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "amazon/nova-color.svg",
+          "label": "nova-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2284,
+          "sha256": "be29ee23bbfb36cba87d8dee84d563f81f15290bfef8cef8c96a5996d2e7526c",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "amazon/nova-text.svg",
+          "label": "nova-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 5409,
+          "sha256": "43984b1bfd9718fde3d646d31f8ed21dee52b9f6ba8ab4035852ee498229aaa4",
+          "format": "SVG",
+          "width": 194.0,
+          "height": 24.0
+        },
+        {
+          "file": "amazon/official-icon.png",
+          "label": "Amazon Science 官网图标",
+          "source": "官网",
+          "url": "https://www.amazon.science/apple-touch-icon.png",
+          "bytes": 8456,
+          "content_type": "image/png;charset=UTF-8",
+          "sha256": "07e3dd33cd7164d2ee316f90c893350a767583a330606edcd997ee2a8baeffad",
+          "format": "PNG",
+          "width": 180,
+          "height": 180
+        }
+      ]
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral AI",
+      "region": "法国",
+      "models": "Mistral / Mixtral / Codestral",
+      "homepage": "https://mistral.ai",
+      "package": [
+        "mistral.svg",
+        "mistral-color.svg",
+        "mistral-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "mistral/mistral.svg",
+          "label": "mistral",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 418,
+          "sha256": "a06cfa54e7deff7f7544175b006b7f8a03fbc5624c44f7d553a44d07ea96e629",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "mistral/mistral-color.svg",
+          "label": "mistral-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 655,
+          "sha256": "722f74b289d95486b43662fe24fa883b333701296f618406cd0ed502299170b6",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "mistral/mistral-text.svg",
+          "label": "mistral-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2093,
+          "sha256": "062ae336243badd51ca21763b30b722092cd265b7eefcb39df6b8641d883d60c",
+          "format": "SVG",
+          "width": 134.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "cohere",
+      "name": "Cohere",
+      "region": "加拿大",
+      "models": "Command / Embed / Rerank",
+      "homepage": "https://cohere.com",
+      "package": [
+        "cohere.svg",
+        "cohere-color.svg",
+        "cohere-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "cohere/cohere.svg",
+          "label": "cohere",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 724,
+          "sha256": "72851dd36d6ab017f535202744765eead8f99cfb5ced77e1840bfdb70db7a85c",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "cohere/cohere-color.svg",
+          "label": "cohere-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 769,
+          "sha256": "84d0ee3cbe66f030e5a18cb2c86da9166ab2137c7a98781693bb1fbf31e392b9",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "cohere/cohere-text.svg",
+          "label": "cohere-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2557,
+          "sha256": "1c5db28647036db9f81ee22abeda66740f2d1db8c7c0e061ac020a8e46f3d66e",
+          "format": "SVG",
+          "width": 102.0,
+          "height": 24.0
+        },
+        {
+          "file": "cohere/official-wordmark-dark.svg",
+          "label": "官网深色背景字标",
+          "source": "官网",
+          "url": "https://cohere.com/logo_mobile_dark.svg",
+          "bytes": 1143,
+          "content_type": "image/svg+xml",
+          "sha256": "4c83325e9da1a4da98d4533b1d5fcff632d48f0fa6471e44f0b67a8e9e9d6b24",
+          "format": "SVG",
+          "width": 20.0,
+          "height": 20.0
+        }
+      ]
+    },
+    {
+      "id": "ai21",
+      "name": "AI21 Labs",
+      "region": "以色列",
+      "models": "Jamba / Jurassic",
+      "homepage": "https://www.ai21.com",
+      "package": [
+        "ai21.svg",
+        "ai21-brand.svg",
+        "ai21-brand-color.svg",
+        "ai21-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "ai21/ai21.svg",
+          "label": "ai21",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1235,
+          "sha256": "6c80f2c0d8b11d1bee179666049b00e0ab7f58f5ee8c307ca0dd3327bb49f282",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "ai21/ai21-brand.svg",
+          "label": "ai21-brand",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3832,
+          "sha256": "05e25222bc4285105f7450619e8285c50602e72311189371849e3e0ac707bb5f",
+          "format": "SVG",
+          "width": 103.0,
+          "height": 24.0
+        },
+        {
+          "file": "ai21/ai21-brand-color.svg",
+          "label": "ai21-brand-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3847,
+          "sha256": "216cba0127d9a1cf4ec6da5a95ec1a2744f04c30caa59489b5b8a8cae2930701",
+          "format": "SVG",
+          "width": 103.0,
+          "height": 24.0
+        },
+        {
+          "file": "ai21/ai21-text.svg",
+          "label": "ai21-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3832,
+          "sha256": "05e25222bc4285105f7450619e8285c50602e72311189371849e3e0ac707bb5f",
+          "format": "SVG",
+          "width": 103.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "ibm",
+      "name": "IBM",
+      "region": "美国",
+      "models": "Granite",
+      "homepage": "https://www.ibm.com/granite",
+      "package": [
+        "ibm.svg",
+        "ibm-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "ibm/ibm.svg",
+          "label": "ibm",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1651,
+          "sha256": "62c37af8c3f191572921197a29c90687079e62d3033f503faae59cdc96af0fb2",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "ibm/ibm-text.svg",
+          "label": "ibm-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1724,
+          "sha256": "57ffb4b192b22240f4196eccb4bcd781f04e50d164eecb71e27460012ba8d5f2",
+          "format": "SVG",
+          "width": 54.0,
+          "height": 24.0
+        },
+        {
+          "file": "ibm/official-icon.ico",
+          "label": "官网 IBM 图标",
+          "source": "官网",
+          "url": "https://www.ibm.com/favicon.ico",
+          "bytes": 5558,
+          "content_type": "image/x-icon",
+          "sha256": "3a2e015580f7185539eb91f5ae7952ffee9d02c5e4914d3370ff1a755b0048af",
+          "format": "ICO",
+          "width": 32,
+          "height": 32
+        }
+      ]
+    },
+    {
+      "id": "nvidia",
+      "name": "NVIDIA",
+      "region": "美国",
+      "models": "Nemotron",
+      "homepage": "https://www.nvidia.com/en-us/ai-data-science/foundation-models/nemotron/",
+      "package": [
+        "nvidia.svg",
+        "nvidia-color.svg",
+        "nvidia-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "nvidia/nvidia.svg",
+          "label": "nvidia",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1030,
+          "sha256": "5a419b99e0ffdbfbe8caa7ec25581054eae03024da59cb860c54ea55ac8e7e73",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "nvidia/nvidia-color.svg",
+          "label": "nvidia-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1025,
+          "sha256": "8c941e4eb8b782eccaaea1240c059d20be33ab8eda28d7c9ed9b53ac802fe683",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "nvidia/nvidia-text.svg",
+          "label": "nvidia-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 891,
+          "sha256": "230f62b87dc75185c5e6461b6d4b2335701fac90b2681f15fbcf8d0cc252c17e",
+          "format": "SVG",
+          "width": 111.0,
+          "height": 24.0
+        },
+        {
+          "file": "nvidia/official-icon.ico",
+          "label": "官网 NVIDIA 图标",
+          "source": "官网",
+          "url": "https://www.nvidia.com/favicon.ico",
+          "bytes": 25214,
+          "content_type": "image/vnd.microsoft.icon",
+          "sha256": "bedcb14e0470ff8abe26405a630e9604ac4fa581b385a7cfb00420c22f541b6e",
+          "format": "ICO",
+          "width": 48,
+          "height": 48
+        }
+      ]
+    },
+    {
+      "id": "ai2",
+      "name": "Allen Institute for AI (Ai2)",
+      "region": "美国",
+      "models": "OLMo / Tülu",
+      "homepage": "https://allenai.org",
+      "package": [
+        "ai2.svg",
+        "ai2-color.svg",
+        "ai2-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "ai2/ai2.svg",
+          "label": "ai2",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 600,
+          "sha256": "1f9b7f91cb1f89401b07f5aa0adb20217bf6b1b8e47db6120654fda7ae20b319",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "ai2/ai2-color.svg",
+          "label": "ai2-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 575,
+          "sha256": "78a7258e6b0b182f312d84c3b48a60539857fc001302ab4583ba9690624aa258",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "ai2/ai2-text.svg",
+          "label": "ai2-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 723,
+          "sha256": "11918d24bd4bb3878d884df04f9948621a575d600949d4894a93cc39f2f89239",
+          "format": "SVG",
+          "width": 49.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "databricks",
+      "name": "Databricks",
+      "region": "美国",
+      "models": "DBRX",
+      "homepage": "https://www.databricks.com",
+      "package": [],
+      "assets": [
+        {
+          "file": "databricks/official-icon.png",
+          "label": "官网图标",
+          "source": "官网",
+          "url": "https://www.databricks.com/en-website-assets/favicon-32x32.png",
+          "bytes": 914,
+          "content_type": "image/png",
+          "sha256": "3c01c2e8237a9d5fbbb1e77df230223d9c2b3b4148ad4eff2b9e7dc5ce9bb60f",
+          "format": "PNG",
+          "width": 32,
+          "height": 32
+        },
+        {
+          "file": "databricks/simple-icons-databricks.svg",
+          "label": "Simple Icons 当前 Databricks 矢量标识",
+          "source": "第三方补充",
+          "url": "https://cdn.simpleicons.org/databricks",
+          "bytes": 437,
+          "content_type": "image/svg+xml",
+          "sha256": "cdb01580e2098562d976473baead2a72c56e1b052dd86070e091e6a7e2b10a49",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "writer",
+      "name": "Writer",
+      "region": "美国",
+      "models": "Palmyra",
+      "homepage": "https://writer.com",
+      "package": [],
+      "assets": [
+        {
+          "file": "writer/ai-logo-collection-logomark.svg",
+          "label": "AI Logo Collection：Writer 图形标",
+          "source": "第三方补充",
+          "url": "https://ngccgynpmxypswzjxnpx.supabase.co/storage/v1/object/public/logo-submissions/logos/1745619814945-light-d1y2vxsbton.svg",
+          "bytes": 499,
+          "content_type": "image/svg+xml",
+          "sha256": "5de900b3bb3cf779d83adfde615c659f9e9f246c8e8c68f4709f851b5909dbdc",
+          "format": "SVG",
+          "width": 32.0,
+          "height": 32.0
+        }
+      ]
+    },
+    {
+      "id": "snowflake",
+      "name": "Snowflake",
+      "region": "美国",
+      "models": "Arctic",
+      "homepage": "https://www.snowflake.com/en/product/features/arctic/",
+      "package": [
+        "snowflake.svg",
+        "snowflake-color.svg",
+        "snowflake-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "snowflake/snowflake.svg",
+          "label": "snowflake",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2297,
+          "sha256": "4e814ab515ea483f674946d39279da9b6400abf650c68dccbfe06c837e0e3ab6",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "snowflake/snowflake-color.svg",
+          "label": "snowflake-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2292,
+          "sha256": "f9e4d625d1563a0228fc738e3903c72a200da1aa75d156dac46c31067be0b314",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "snowflake/snowflake-text.svg",
+          "label": "snowflake-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 6019,
+          "sha256": "77a04be56140dd3bea9452b4dc46a809c65d3b28528148b3acc3eb021776ee50",
+          "format": "SVG",
+          "width": 131.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "alibaba-qwen",
+      "name": "阿里巴巴（通义千问）",
+      "region": "中国",
+      "models": "Qwen / 通义千问",
+      "homepage": "https://chat.qwen.ai",
+      "package": [
+        "qwen.svg",
+        "qwen-color.svg",
+        "qwen-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "alibaba-qwen/qwen.svg",
+          "label": "qwen",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1041,
+          "sha256": "b2c16efc3bd32b88a941842d41222e1e1e0e40441222218b725afc0aef6d9a36",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "alibaba-qwen/qwen-color.svg",
+          "label": "qwen-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1016,
+          "sha256": "a158a0e3ed5b541e4f91384ece02c3acf0a0d81b7b11a46d77bafb248b09e32c",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "alibaba-qwen/qwen-text.svg",
+          "label": "qwen-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1670,
+          "sha256": "d2f72b4e26eb7c6fb8beb915f1e8ed15a637ebae592bf3f32c86bf82bfd72cf2",
+          "format": "SVG",
+          "width": 85.0,
+          "height": 24.0
+        },
+        {
+          "file": "alibaba-qwen/official-qwen.svg",
+          "label": "Qwen 官网图形标",
+          "source": "官网",
+          "url": "https://assets.alicdn.com/g/qwenweb/qwen-chat-fe/0.3.55/static/images/qwen-logo.svg",
+          "bytes": 4658,
+          "content_type": "image/svg+xml",
+          "sha256": "501a95022bac0d03914ec7605730817386c3e392a6667f75d8582f22917fa914",
+          "format": "SVG",
+          "width": 75.0,
+          "height": 20.0
+        },
+        {
+          "file": "alibaba-qwen/official-qwen-dark.svg",
+          "label": "Qwen 官网深色版图形标",
+          "source": "官网",
+          "url": "https://assets.alicdn.com/g/qwenweb/qwen-chat-fe/0.3.55/static/images/qwen-logo-dark.svg",
+          "bytes": 3780,
+          "content_type": "image/svg+xml",
+          "sha256": "0c23790eb8efc0e92657c2e9515af910c35a07448b0498110e62cac0bbe7c4a0",
+          "format": "SVG",
+          "width": 229.0,
+          "height": 61.0
+        }
+      ]
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek（深度求索）",
+      "region": "中国",
+      "models": "DeepSeek V / R 系列",
+      "homepage": "https://www.deepseek.com",
+      "package": [
+        "deepseek.svg",
+        "deepseek-color.svg",
+        "deepseek-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "deepseek/deepseek.svg",
+          "label": "deepseek",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2189,
+          "sha256": "8f9443e351b6dacce71871790201b799d92e8bf96a45ef79aeb5e9bf4db423e2",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "deepseek/deepseek-color.svg",
+          "label": "deepseek-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2164,
+          "sha256": "deba5f98a5c1796e20fcac3149bcd7eb8a32f0bdd04d048819400b1f28bd1439",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "deepseek/deepseek-text.svg",
+          "label": "deepseek-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3993,
+          "sha256": "75756b7b6c6bc4f18ecfe82be78db6ead93b15474a89dabf1cfdbaef5bc6523b",
+          "format": "SVG",
+          "width": 131.0,
+          "height": 24.0
+        },
+        {
+          "file": "deepseek/official-icon.ico",
+          "label": "官网图标",
+          "source": "官网",
+          "url": "https://www.deepseek.com/favicon.ico",
+          "bytes": 209762,
+          "content_type": "image/vnd.microsoft.icon",
+          "sha256": "30a4420e6e4dcb17fd7de560c5004346c2bc8cd971d2d5f5ee15326603e51321",
+          "format": "ICO",
+          "width": 225,
+          "height": 225
+        }
+      ]
+    },
+    {
+      "id": "moonshot",
+      "name": "Moonshot AI（月之暗面）",
+      "region": "中国",
+      "models": "Kimi",
+      "homepage": "https://www.moonshot.ai",
+      "package": [
+        "moonshot.svg",
+        "moonshot-text.svg",
+        "kimi.svg",
+        "kimi-color.svg",
+        "kimi-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "moonshot/moonshot.svg",
+          "label": "moonshot",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 4028,
+          "sha256": "435f41b74e6a87639b6bf860e9628f20cbe7d6229bece412d548f4cea3081852",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "moonshot/moonshot-text.svg",
+          "label": "moonshot-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2111,
+          "sha256": "ef3e8f0bd73d5fadbba2668faed47458b1a52f2ddd286929f88171457b010717",
+          "format": "SVG",
+          "width": 171.0,
+          "height": 24.0
+        },
+        {
+          "file": "moonshot/kimi.svg",
+          "label": "kimi",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 786,
+          "sha256": "ed08131b46acf70e6e2144eceb775e74098b58ea65fa21eaee04be7b05cfe63b",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "moonshot/kimi-color.svg",
+          "label": "kimi-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 781,
+          "sha256": "0bdb95375d7c6e90a1850e91cd36770da2bc98fa33ec2d783f4a8fed027da85f",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "moonshot/kimi-text.svg",
+          "label": "kimi-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1270,
+          "sha256": "d5233dbde7cd3c9ae92ced85d6bf028b3c8f555609b47521b8bd7a075900348d",
+          "format": "SVG",
+          "width": 64.0,
+          "height": 24.0
+        },
+        {
+          "file": "moonshot/official-moonshot-wordmark.svg",
+          "label": "Moonshot AI 官网字标",
+          "source": "官网",
+          "url": "https://statics.kimi.ai/moonshot-ai/assets/static/moonshot-ai-wordmark.DeMGOuiG.svg",
+          "bytes": 5304,
+          "content_type": "image/svg+xml",
+          "sha256": "441f80552221dbb5bac7af7b84265f0fee03655426359cd48d10952c65058c11",
+          "format": "SVG",
+          "width": 197.0,
+          "height": 33.0
+        },
+        {
+          "file": "moonshot/official-kimi-icon.webp",
+          "label": "Moonshot AI 官网 Kimi 图标",
+          "source": "官网",
+          "url": "https://statics.kimi.ai/moonshot-ai/assets/static/kimi-icon.ByIGCGon.webp",
+          "bytes": 6822,
+          "content_type": "image/webp",
+          "sha256": "ec4e731c4232d36b72a7ab12253f34e8d95f83486c0e60ddcab50acd9e144418",
+          "format": "WEBP",
+          "width": 216,
+          "height": 216
+        }
+      ]
+    },
+    {
+      "id": "zai",
+      "name": "Z.ai / 智谱 AI",
+      "region": "中国",
+      "models": "GLM",
+      "homepage": "https://z.ai",
+      "package": [
+        "zai.svg",
+        "zai-text.svg",
+        "zhipu.svg",
+        "zhipu-color.svg",
+        "zhipu-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "zai/zai.svg",
+          "label": "zai",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 319,
+          "sha256": "e748cb5108ce37b116d7a5ba97d37e0ae97eadf6849b0de11afb248e244a01e1",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "zai/zai-text.svg",
+          "label": "zai-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1834,
+          "sha256": "96e592d11d047218caec7834749f29991afd7aab403bb2c3ed7c122a73b7d8a5",
+          "format": "SVG",
+          "width": 50.0,
+          "height": 24.0
+        },
+        {
+          "file": "zai/zhipu.svg",
+          "label": "zhipu",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3602,
+          "sha256": "d4c3fe5ff92820b2ae5e3ddaaa30e6fc622cb746b75baad97f4bb2428fa25c5d",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "zai/zhipu-color.svg",
+          "label": "zhipu-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3597,
+          "sha256": "8174e65ff71647d5c705c920c953a82bd723d9e3e42887bdd4ffc9dfe51207a0",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "zai/zhipu-text.svg",
+          "label": "zhipu-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2568,
+          "sha256": "59aacfc8f51f4afecd33e0b1d354afaf66b36bfebdfdb550cbb55f3cff6e8944",
+          "format": "SVG",
+          "width": 64.0,
+          "height": 24.0
+        },
+        {
+          "file": "zai/official-zai.svg",
+          "label": "Z.ai Chat 当前头像标识（非 Z 形品牌主标）",
+          "source": "官网",
+          "url": "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
+          "bytes": 11037,
+          "content_type": "image/svg+xml",
+          "sha256": "07a45e8e35b0b631ed2c68cd1cb041f9721b1ceeb0bd0e34f1459b0304a741c7",
+          "format": "SVG",
+          "width": 30.0,
+          "height": 30.0
+        }
+      ],
+      "notes": "Z 形品牌图形标为 zai.svg；official-zai.svg 是 Z.ai Chat 当前使用的头像标识，二者用途不同，均保留。"
+    },
+    {
+      "id": "bytedance",
+      "name": "ByteDance（字节跳动）",
+      "region": "中国",
+      "models": "豆包 / Doubao",
+      "homepage": "https://www.doubao.com",
+      "package": [
+        "bytedance.svg",
+        "bytedance-color.svg",
+        "bytedance-brand.svg",
+        "bytedance-brand-color.svg",
+        "bytedance-text.svg",
+        "bytedance-text-cn.svg",
+        "doubao.svg",
+        "doubao-color.svg",
+        "doubao-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "bytedance/bytedance.svg",
+          "label": "bytedance",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 873,
+          "sha256": "f7ae0a574bd2e28b17258e6e65061c564f764d807cba65d6d1013f50cbfdd7f5",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "bytedance/bytedance-color.svg",
+          "label": "bytedance-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 953,
+          "sha256": "3d37647be262c79b044e293bb1a4993202537e9f9ffdbd2bbe7e9fc5378d1005",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "bytedance/bytedance-brand.svg",
+          "label": "bytedance-brand",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 7054,
+          "sha256": "6b7890571ffdc6d7e3d09a8f9ba9dd3e5191a66a317a9317911ab18561b4a6de",
+          "format": "SVG",
+          "width": 90.0,
+          "height": 24.0
+        },
+        {
+          "file": "bytedance/bytedance-brand-color.svg",
+          "label": "bytedance-brand-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 7169,
+          "sha256": "515a8818986a1207eaa314d01230a58cf882a4dbf66de020e6c6c3fca6ed6494",
+          "format": "SVG",
+          "width": 90.0,
+          "height": 24.0
+        },
+        {
+          "file": "bytedance/bytedance-text.svg",
+          "label": "bytedance-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3378,
+          "sha256": "9d6e28e2ea0ef24dcccef3d1711d95ae66bcff228724615851441158d69aa998",
+          "format": "SVG",
+          "width": 116.0,
+          "height": 24.0
+        },
+        {
+          "file": "bytedance/bytedance-text-cn.svg",
+          "label": "bytedance-text-cn",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3560,
+          "sha256": "62cf5cceb9040a3b4429e676beff96da52772981323a66a9c99cfb09469f62f7",
+          "format": "SVG",
+          "width": 88.0,
+          "height": 24.0
+        },
+        {
+          "file": "bytedance/doubao.svg",
+          "label": "doubao",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1151,
+          "sha256": "cbda61929dbe7263a969d34ca8a022226d45d20fddfe333c1608abcb52de7b52",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "bytedance/doubao-color.svg",
+          "label": "doubao-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1153,
+          "sha256": "3cd31ba03ae44b8c29561597a3b863809efecb13fcdfd08407a086df86a69b55",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "bytedance/doubao-text.svg",
+          "label": "doubao-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2766,
+          "sha256": "7d6894436d903ac572aa725798c49d42eff650aa32f1439532e5f5e6a9139d8f",
+          "format": "SVG",
+          "width": 105.0,
+          "height": 24.0
+        },
+        {
+          "file": "bytedance/official-doubao-icon.png",
+          "label": "豆包官网红色图标",
+          "source": "官网",
+          "url": "https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/doubao_avatar_red_favicon.png",
+          "bytes": 8740,
+          "content_type": "image/png",
+          "sha256": "a8dfeb4bda3ac5fd75e91af410996dbfb46a395a79a830079d2f42dcb45baecb",
+          "format": "PNG",
+          "width": 76,
+          "height": 76
+        }
+      ]
+    },
+    {
+      "id": "baidu",
+      "name": "Baidu（百度）",
+      "region": "中国",
+      "models": "文心 / ERNIE",
+      "homepage": "https://cloud.baidu.com/product/qianfan.html",
+      "package": [
+        "baidu.svg",
+        "baidu-color.svg",
+        "baidu-brand.svg",
+        "baidu-brand-color.svg",
+        "baidu-text.svg",
+        "baidu-text-cn.svg"
+      ],
+      "assets": [
+        {
+          "file": "baidu/baidu.svg",
+          "label": "baidu",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1389,
+          "sha256": "6eb0cf7d291162b803e0440e61b5a165fc9c36af61b83c8c90d69f5811177f65",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "baidu/baidu-color.svg",
+          "label": "baidu-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1384,
+          "sha256": "1059750a2069aec6080ff48732931e87a99bd3d22db3e8471cebe255b6014b75",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "baidu/baidu-brand.svg",
+          "label": "baidu-brand",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2883,
+          "sha256": "1478497c3b5fbe0e65fe3fc99b4e2b60cd1185e931674a302828a735ac7fca24",
+          "format": "SVG",
+          "width": 72.0,
+          "height": 24.0
+        },
+        {
+          "file": "baidu/baidu-brand-color.svg",
+          "label": "baidu-brand-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2873,
+          "sha256": "b12bf6d7396391952356dc5cf064cd0a3a7440dfc3f5a4d2f751bbaaba3ec945",
+          "format": "SVG",
+          "width": 72.0,
+          "height": 24.0
+        },
+        {
+          "file": "baidu/baidu-text.svg",
+          "label": "baidu-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1316,
+          "sha256": "62918d57b5870f64a2eca2dfa6d6a3885ef2535a1e03cd9190d0d109a8b1ff88",
+          "format": "SVG",
+          "width": 74.0,
+          "height": 24.0
+        },
+        {
+          "file": "baidu/baidu-text-cn.svg",
+          "label": "baidu-text-cn",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 941,
+          "sha256": "22408676822a1637b6f1b3630acb4430aa09b72eadf3883bf8cf087401565817",
+          "format": "SVG",
+          "width": 44.0,
+          "height": 24.0
+        },
+        {
+          "file": "baidu/official-icon.ico",
+          "label": "百度官网图标",
+          "source": "官网",
+          "url": "https://bce.bdstatic.com/img/newfavicon.ico",
+          "bytes": 38078,
+          "content_type": "image/x-icon",
+          "sha256": "fe0756fc591ed4985144cd9f61784036b1ca2bc1ed3665ad08cd2f5d626d0e77",
+          "format": "ICO",
+          "width": 96,
+          "height": 96
+        }
+      ]
+    },
+    {
+      "id": "tencent",
+      "name": "Tencent HY（腾讯混元）",
+      "region": "中国",
+      "models": "HY / 混元 / Hunyuan",
+      "homepage": "https://hy.tencent.ai/",
+      "package": [
+        "tencent.svg",
+        "tencent-color.svg",
+        "tencent-brand.svg",
+        "tencent-brand-color.svg",
+        "tencent-text.svg",
+        "tencent-text-cn.svg",
+        "hunyuan.svg",
+        "hunyuan-color.svg",
+        "hunyuan-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "tencent/tencent.svg",
+          "label": "tencent",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 282,
+          "sha256": "24f53f9f8195a04d0183e5ffa6b3e05e783e043d56b11ed65d066eb9211e5dc8",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "tencent/tencent-color.svg",
+          "label": "tencent-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 277,
+          "sha256": "7c370ad4b75e3f30d0fa7da71f90466a0ee95a887189479aa9df414079b50eb6",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "tencent/tencent-brand.svg",
+          "label": "tencent-brand",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3753,
+          "sha256": "d5aece26e30228e6551065224f59679c8e9bdf08cfd82689a887f178dc5e560f",
+          "format": "SVG",
+          "width": 153.0,
+          "height": 24.0
+        },
+        {
+          "file": "tencent/tencent-brand-color.svg",
+          "label": "tencent-brand-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3748,
+          "sha256": "ea21e022f7f17d160595f55499854ee527c803edc69a9542973fef95477c7796",
+          "format": "SVG",
+          "width": 153.0,
+          "height": 24.0
+        },
+        {
+          "file": "tencent/tencent-text.svg",
+          "label": "tencent-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1912,
+          "sha256": "499184e5394e13c093d7a06a2887694cf0d70952fc6f67a9a9482c2330f112af",
+          "format": "SVG",
+          "width": 109.0,
+          "height": 24.0
+        },
+        {
+          "file": "tencent/tencent-text-cn.svg",
+          "label": "tencent-text-cn",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2090,
+          "sha256": "ee6cb19b678cafa32441ac172ca07ce7cbc31049c8a7bbfad24eb906b62a49ed",
+          "format": "SVG",
+          "width": 46.0,
+          "height": 24.0
+        },
+        {
+          "file": "tencent/hunyuan.svg",
+          "label": "hunyuan",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 954,
+          "sha256": "7306a65eb71c4de61e21a637e5c4fef94afde823678e225c46f891cc783f6531",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "tencent/hunyuan-color.svg",
+          "label": "hunyuan-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1115,
+          "sha256": "510e7bb438506b5aadfaf8b9551d1606efd5b4171161a64a64204c72a453658a",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "tencent/hunyuan-text.svg",
+          "label": "hunyuan-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3201,
+          "sha256": "f7051552e3ede91f70b1c8aea53e58dfb1daf7924cdb08512911bc40d02f9f45",
+          "format": "SVG",
+          "width": 92.0,
+          "height": 24.0
+        },
+        {
+          "file": "tencent/official-hunyuan.svg",
+          "label": "Tencent HY 官网图形标；与旧域名文件哈希一致",
+          "source": "官网",
+          "url": "https://cdn-front.hy.tencent.ai/logo.svg",
+          "bytes": 2853,
+          "content_type": "image/svg+xml",
+          "sha256": "564d1900032b018e8ffb4760608aa913a30d5a1717a6c1e72472395dfdd47e71",
+          "format": "SVG",
+          "width": 31.0,
+          "height": 30.0,
+          "previous_url": "https://cdn-front.hy.tencent.com/logo.svg"
+        },
+        {
+          "file": "tencent/official-hunyuan-icon.png",
+          "label": "Tencent HY 官网图标；与旧域名文件哈希一致",
+          "source": "官网",
+          "url": "https://cdn-front.hy.tencent.ai/favicon.png",
+          "bytes": 3180,
+          "content_type": "image/png",
+          "sha256": "d42c09bc6f08bb8435f3549c88467590aa73b0ce8cf38a1513398bc8dcb7b971",
+          "format": "PNG",
+          "width": 60,
+          "height": 60,
+          "previous_url": "https://cdn-front.hy.tencent.com/favicon.png"
+        }
+      ]
+    },
+    {
+      "id": "minimax",
+      "name": "MiniMax",
+      "region": "中国",
+      "models": "MiniMax / 海螺",
+      "homepage": "https://www.minimax.io",
+      "package": [
+        "minimax.svg",
+        "minimax-color.svg",
+        "minimax-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "minimax/minimax.svg",
+          "label": "minimax",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1334,
+          "sha256": "bb96e2005081494716de6af5fd030701ae551ee68393ad61b325c07325607848",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "minimax/minimax-color.svg",
+          "label": "minimax-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1570,
+          "sha256": "7f7187fa6d9b341ac5f22f6c5a970523afb439dc45566d64eb4f4b9b604d6b01",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "minimax/minimax-text.svg",
+          "label": "minimax-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 762,
+          "sha256": "652cbe919ca98a4a0d6d90a7934f6c08e6ed1cbf1bd84b2a25ebdae49e26f6bc",
+          "format": "SVG",
+          "width": 114.0,
+          "height": 24.0
+        },
+        {
+          "file": "minimax/official-wordmark-white.webp",
+          "label": "官网白色横版字标",
+          "source": "官网",
+          "url": "https://www.minimax.io/assets/logo/minimax-horizontal-white.webp",
+          "bytes": 4188,
+          "content_type": "image/webp",
+          "sha256": "75822b99328197efb3b9bd319f954b55cd42b174117a09dc50eb2175cd990617",
+          "format": "WEBP",
+          "width": 349,
+          "height": 128
+        },
+        {
+          "file": "minimax/official-wordmark-black.webp",
+          "label": "官网黑色横版字标",
+          "source": "官网",
+          "url": "https://www.minimax.io/assets/logo/minimax-horizontal-brand-black.webp",
+          "bytes": 7122,
+          "content_type": "image/webp",
+          "sha256": "7459aaaecb55eeb47c9a754ecc4c982a469d73f783084adc044d538cb4e593c5",
+          "format": "WEBP",
+          "width": 349,
+          "height": 128
+        }
+      ]
+    },
+    {
+      "id": "stepfun",
+      "name": "StepFun（阶跃星辰）",
+      "region": "中国",
+      "models": "Step",
+      "homepage": "https://www.stepfun.com",
+      "package": [
+        "stepfun.svg",
+        "stepfun-color.svg",
+        "stepfun-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "stepfun/stepfun.svg",
+          "label": "stepfun",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 447,
+          "sha256": "90138fab370e3c0ce3105d38a496d6796ce73d44f9829d8e1045013dc064bcd2",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "stepfun/stepfun-color.svg",
+          "label": "stepfun-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 676,
+          "sha256": "f55afc0e6004c8854f76bd5bbcc0fce9fc0ed9316691d54fb02d088c24fab40d",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "stepfun/stepfun-text.svg",
+          "label": "stepfun-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 4976,
+          "sha256": "a7d606c1ecb92945040416be8e525aec9c6ab742fd0ea82f8bc56e17928f9fcf",
+          "format": "SVG",
+          "width": 88.0,
+          "height": 24.0
+        },
+        {
+          "file": "stepfun/official-icon.svg",
+          "label": "官网 favicon：白色圆形像素图形标",
+          "source": "官网",
+          "url": "https://www.stepfun.com/step_favicon.svg",
+          "bytes": 773,
+          "content_type": "image/svg+xml",
+          "sha256": "155d5901d2974785f178e186f3a461e80d4406b1907c6ae4d27936f6e301cfa1",
+          "format": "SVG",
+          "width": 20.0,
+          "height": 20.0
+        },
+        {
+          "file": "stepfun/official-wordmark-current.svg",
+          "label": "官网当前黑色 StepFun 组合标",
+          "source": "官网",
+          "url": "https://static.stepfun.com/static/step-website/assets/logo-B0FsyLQP.svg",
+          "bytes": 7937,
+          "sha256": "9e74bcc70b672a5050a5553d918878bf0dd80f30dab59b0e0175c9b5d548e35c",
+          "format": "SVG",
+          "width": 135.0,
+          "height": 36.0
+        },
+        {
+          "file": "stepfun/official-mark-current.svg",
+          "label": "从官网当前组合标无损提取的圆形像素图形标",
+          "source": "官网提取",
+          "url": "https://static.stepfun.com/static/step-website/assets/logo-B0FsyLQP.svg",
+          "bytes": 529,
+          "sha256": "dcee1ffa4eaecbd6fd9ba4c503c1c0d78fa9012781e3bafe7dbabf811adadcd5",
+          "format": "SVG",
+          "width": 36.0,
+          "height": 36.0
+        }
+      ],
+      "notes": "官网当前主标为黑色圆形像素图形 + StepFun 字标。蓝色几何版保留为变体；official-mark-current.svg 从同一官方组合标无损提取，未改形或改色。"
+    },
+    {
+      "id": "01ai",
+      "name": "01.AI（零一万物）",
+      "region": "中国",
+      "models": "Yi / 万知",
+      "homepage": "https://www.lingyiwanwu.com",
+      "package": [
+        "yi.svg",
+        "yi-color.svg",
+        "yi-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "01ai/yi.svg",
+          "label": "yi",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 771,
+          "sha256": "c1975458cc94ee44306336215fdf64b1a25f60d7b3f4c01aee5a720eddea0e0a",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "01ai/yi-color.svg",
+          "label": "yi-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 786,
+          "sha256": "d78b1ce0eeb7a7d1a6132785dfa0218be48d6d1ccd3751ca3f9240a2e3b38756",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "01ai/yi-text.svg",
+          "label": "yi-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2400,
+          "sha256": "57617d13c86760fdd64e48457f5832cd1d80329cf1cd9c14d00026e485be44d5",
+          "format": "SVG",
+          "width": 88.0,
+          "height": 24.0
+        },
+        {
+          "file": "01ai/official-wordmark.png",
+          "label": "官网 01.AI 横版字标",
+          "source": "官网",
+          "url": "https://www.lingyiwanwu.com/branding/logo.fb7ccad7.png",
+          "bytes": 5089,
+          "content_type": "image/png",
+          "sha256": "fb7ccad7d4f25215602cb12c54429e1092287ba8f1280e9201d12746704bb389",
+          "format": "PNG",
+          "width": 494,
+          "height": 120
+        },
+        {
+          "file": "01ai/official-icon.svg",
+          "label": "官网图形标",
+          "source": "官网",
+          "url": "https://www.lingyiwanwu.com/branding/favicon.0fef830a.svg",
+          "bytes": 374,
+          "content_type": "image/svg+xml",
+          "sha256": "0fef830a02e6f471a076a8f765d26964f6de639fb5dd05c81db32211d5fd7c9c",
+          "format": "SVG",
+          "width": 512.0,
+          "height": 512.0
+        }
+      ]
+    },
+    {
+      "id": "iflytek",
+      "name": "iFLYTEK（科大讯飞）",
+      "region": "中国",
+      "models": "星火 / Spark",
+      "homepage": "https://www.iflytek.com",
+      "package": [
+        "iflytekcloud.svg",
+        "iflytekcloud-color.svg",
+        "iflytekcloud-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "iflytek/iflytekcloud.svg",
+          "label": "iflytekcloud",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1174,
+          "sha256": "2d2f601e8892d8cea8ff1e210d720039ec45dbce5703930aa27c0cd2c59aa739",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "iflytek/iflytekcloud-color.svg",
+          "label": "iflytekcloud-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1149,
+          "sha256": "0012c7c24cf8d987a9e2fd17e9b555ff8082e4a7369b3e57dc0a827146bb0868",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "iflytek/iflytekcloud-text.svg",
+          "label": "iflytekcloud-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1930,
+          "sha256": "e4141b45acf9d5170976dc546c5c8867a12fa8c1b038777b670859bdf8dab6d7",
+          "format": "SVG",
+          "width": 133.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "huawei",
+      "name": "Huawei（华为）",
+      "region": "中国",
+      "models": "盘古 / Pangu",
+      "homepage": "https://www.huawei.com",
+      "package": [
+        "huawei.svg",
+        "huawei-color.svg",
+        "huawei-text.svg",
+        "huawei-text-cn.svg"
+      ],
+      "assets": [
+        {
+          "file": "huawei/huawei.svg",
+          "label": "huawei",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1506,
+          "sha256": "edc88427effc3f4459f15f2f134a95d90609d630fef68b67639288bfc3dbc34d",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "huawei/huawei-color.svg",
+          "label": "huawei-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1481,
+          "sha256": "ca9af4229ba3d538811cad7939b5f3f9edc87ec9448eae579506c659cd133d4a",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "huawei/huawei-text.svg",
+          "label": "huawei-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 863,
+          "sha256": "27085f7e2706ce50b360549c65810e0b970bfde4f2056c539545d53c34c787af",
+          "format": "SVG",
+          "width": 120.0,
+          "height": 24.0
+        },
+        {
+          "file": "huawei/huawei-text-cn.svg",
+          "label": "huawei-text-cn",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2066,
+          "sha256": "343b17ecbe2dc19f7ec633cd45fc1e172f921d94eed5a24e2634c31e6f4b4dd1",
+          "format": "SVG",
+          "width": 44.0,
+          "height": 24.0
+        },
+        {
+          "file": "huawei/official-wordmark.png",
+          "label": "官网横版标识",
+          "source": "官网",
+          "url": "https://www.huawei.com/-/media/hcomponent-header/1.0.1.20261113101747/component/img/huawei_logo.png",
+          "bytes": 12719,
+          "content_type": "image/png",
+          "sha256": "492e58a2680a4f4607185e21d55183f0d2ac976b8f4737512a495672d31e4070",
+          "format": "PNG",
+          "width": 266,
+          "height": 60
+        },
+        {
+          "file": "huawei/official-icon.svg",
+          "label": "官网图形标",
+          "source": "官网",
+          "url": "https://www.huawei.com/-/media/htemplate-home/1.0.1.20251205144752/components/assets/img/favicon-logo.svg",
+          "bytes": 3315,
+          "content_type": "image/svg+xml",
+          "sha256": "18c6f80d423c1b1e01e4a6e02f66e1375567fd909de1af55c8013430a504126d",
+          "format": "SVG",
+          "width": 66.77,
+          "height": 66.77
+        }
+      ]
+    },
+    {
+      "id": "sensetime",
+      "name": "SenseTime（商汤科技）",
+      "region": "中国",
+      "models": "日日新 / SenseNova",
+      "homepage": "https://www.sensetime.com/cn/",
+      "package": [],
+      "assets": [
+        {
+          "file": "sensetime/official-wordmark.png",
+          "label": "商汤官网横版标识",
+          "source": "官网",
+          "url": "https://www.sensetime.com/assets/logo-frame10.png",
+          "bytes": 229437,
+          "content_type": "image/png",
+          "sha256": "7708d37d4b2367d866aee732020be22d2f5086f5c85869a01221ef722f068001",
+          "format": "PNG",
+          "width": 2105,
+          "height": 592
+        },
+        {
+          "file": "sensetime/official-icon.ico",
+          "label": "商汤官网图标",
+          "source": "官网",
+          "url": "https://www.sensetime.com/assets/favicon.ico",
+          "bytes": 1150,
+          "content_type": "image/x-icon",
+          "sha256": "2462d101ad257d534f19fb1d72f6312a5791f0e55e013d2dd35d28941e59c7b7",
+          "format": "ICO",
+          "width": 16,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "id": "naver",
+      "name": "NAVER",
+      "region": "韩国",
+      "models": "HyperCLOVA X",
+      "homepage": "https://www.navercorp.com/company/brandGuide",
+      "package": [],
+      "assets": [
+        {
+          "file": "naver/official-wordmark-green.png",
+          "label": "NAVER 品牌页绿色主标识",
+          "source": "官网",
+          "url": "https://www.navercorp.com/img/pc/logo-type-green.png",
+          "bytes": 7788,
+          "content_type": "image/png",
+          "sha256": "23712df0d23f17c3471c7854f910542b44c8479b78737c774983d270b2b38794",
+          "format": "PNG",
+          "width": 716,
+          "height": 138
+        },
+        {
+          "file": "naver/official-wordmark-white.png",
+          "label": "NAVER 品牌页白色标识",
+          "source": "官网",
+          "url": "https://www.navercorp.com/img/pc/logo-type-white.png",
+          "bytes": 6142,
+          "content_type": "image/png",
+          "sha256": "e14227ca6acf918f04bcc4bd235055ddc03e1323783cef5be8c38fcba24656b0",
+          "format": "PNG",
+          "width": 716,
+          "height": 138
+        },
+        {
+          "file": "naver/official-wordmark-black.png",
+          "label": "NAVER 品牌页黑色标识",
+          "source": "官网",
+          "url": "https://www.navercorp.com/img/pc/logo-type-black.png",
+          "bytes": 3926,
+          "content_type": "image/png",
+          "sha256": "571942ba31b7b27272aa4b7feefb742ca4f8cad4384187566ab821605fbdb81d",
+          "format": "PNG",
+          "width": 400,
+          "height": 76
+        },
+        {
+          "file": "naver/simple-icons-naver.svg",
+          "label": "Simple Icons 当前 NAVER 矢量标识",
+          "source": "第三方补充",
+          "url": "https://cdn.simpleicons.org/naver",
+          "bytes": 194,
+          "content_type": "image/svg+xml",
+          "sha256": "4a10bf40e7c04b65451ae60d618a9a3792049acedde0d842fb2a2572100108d7",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "lg-ai",
+      "name": "LG AI Research",
+      "region": "韩国",
+      "models": "EXAONE",
+      "homepage": "https://www.lgresearch.ai",
+      "package": [
+        "lg.svg",
+        "lg-color.svg",
+        "lg-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "lg-ai/lg.svg",
+          "label": "lg",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 712,
+          "sha256": "170748b661b83c24cec2ccaf0bffacd37f16f1ee840c832518e5fc369308e379",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "lg-ai/lg-color.svg",
+          "label": "lg-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 687,
+          "sha256": "379fdab6494a237f6ab61053d3a9b28bab724164f33de08018bbb945ed46415e",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "lg-ai/lg-text.svg",
+          "label": "lg-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 792,
+          "sha256": "aa66df7a934b4b92ac9373bc95e04aca7251c7f732c52d4db01621a8f6af5609",
+          "format": "SVG",
+          "width": 65.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "upstage",
+      "name": "Upstage",
+      "region": "韩国",
+      "models": "Solar",
+      "homepage": "https://www.upstage.ai/resources/brand-resource-center",
+      "package": [
+        "upstage.svg",
+        "upstage-color.svg",
+        "upstage-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "upstage/upstage.svg",
+          "label": "upstage",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 898,
+          "sha256": "2b740c9457fdbe4b0e7e3ff2e10f99882314a813e1e81f8d291b7b61d56a2416",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "upstage/upstage-color.svg",
+          "label": "upstage-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 946,
+          "sha256": "206e23f9143cd308998cddae36b674651d7435eebc357c596dacb2b39228a485",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "upstage/upstage-text.svg",
+          "label": "upstage-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3145,
+          "sha256": "5ef706c606214f6f1e0bf254f6c62702f4cd4d35d8504c39fbbea40812af309b",
+          "format": "SVG",
+          "width": 87.0,
+          "height": 24.0
+        },
+        {
+          "file": "upstage/official-wordmark-black.avif",
+          "label": "Upstage 品牌资源中心黑色字标",
+          "source": "官网",
+          "url": "https://cdn.prod.website-files.com/6743d5190bb2b52f38e99e37/6743f495cc3c0ed693e0b5f3_Logo_Black.avif",
+          "bytes": 8718,
+          "content_type": "image/avif",
+          "sha256": "7d863acf9c4512ee82bb34dd7caccd9de4cec56171827e75a496d7202b40546d",
+          "format": "AVIF",
+          "width": 1000,
+          "height": 324
+        },
+        {
+          "file": "upstage/official-icon.svg",
+          "label": "Upstage 官网图形标",
+          "source": "官网",
+          "url": "https://cdn.prod.website-files.com/6743d5190bb2b52f38e99e37/6748713db65988aab4e2dbf7_G.WEB.svg",
+          "bytes": 921,
+          "content_type": "image/svg+xml",
+          "sha256": "b1e56323951892332bdc7bce41968301ee0887c08f67c33f738c0db224ca8958",
+          "format": "SVG",
+          "width": 32.0,
+          "height": 32.0
+        }
+      ]
+    },
+    {
+      "id": "sakana",
+      "name": "Sakana AI",
+      "region": "日本",
+      "models": "EvoLLM-JP / AI Scientist",
+      "homepage": "https://sakana.ai",
+      "package": [
+        "sakana.svg",
+        "sakana-color.svg",
+        "sakana-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "sakana/sakana.svg",
+          "label": "sakana",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1214,
+          "sha256": "329e703ef2014dce216172ff4aef9c226cb6c79dbd71fc5d76cc923b63b9e732",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "sakana/sakana-color.svg",
+          "label": "sakana-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1189,
+          "sha256": "a635d8f584502c97d16b7682664c2420331c770445ae181f1c2673d6d97d0f38",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "sakana/sakana-text.svg",
+          "label": "sakana-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3961,
+          "sha256": "3c1bce5a2425a5e86f6829e817df7e722c3f982161026ac9f5f849c7f40f8f90",
+          "format": "SVG",
+          "width": 125.0,
+          "height": 24.0
+        },
+        {
+          "file": "sakana/official-wordmark.webp",
+          "label": "Sakana AI 官网横版标识",
+          "source": "官网",
+          "url": "https://sakana.ai/sakana-logo-hero-1280.webp",
+          "bytes": 13602,
+          "content_type": "image/webp",
+          "sha256": "922f299f2ee00ffe3995d47276b74506eba58b5540181c14627e240a42783a7a",
+          "format": "WEBP",
+          "width": 1280,
+          "height": 351
+        }
+      ]
+    },
+    {
+      "id": "tii",
+      "name": "Technology Innovation Institute (TII)",
+      "region": "阿联酋",
+      "models": "Falcon",
+      "homepage": "https://www.tii.ae",
+      "package": [
+        "tii.svg",
+        "tii-color.svg",
+        "tii-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "tii/tii.svg",
+          "label": "tii",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 650,
+          "sha256": "93030a4904ca3aa3535c08d115d579e9ada7f1bc02e3d57b6660558b87f975a3",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "tii/tii-color.svg",
+          "label": "tii-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 640,
+          "sha256": "9d44157df5d74cbccd44c183ab979d860e1b44c1b2ba90705622da44ca1500dd",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "tii/tii-text.svg",
+          "label": "tii-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 6299,
+          "sha256": "444f99976567f81bafec13703b4720296237957d540b14ded66877f75ccd3dde",
+          "format": "SVG",
+          "width": 56.0,
+          "height": 24.0
+        },
+        {
+          "file": "tii/official-wordmark-white.svg",
+          "label": "TII 官网白色字标",
+          "source": "官网",
+          "url": "https://webfiles.tii.ae/static/tii-logo-white.svg",
+          "bytes": 6929,
+          "content_type": "image/svg+xml",
+          "sha256": "839ccb243b1bc6744cd48d290865199ebcdbbdb41ef1b86fad2e5d9fb26342ce",
+          "format": "SVG",
+          "width": 583.22,
+          "height": 338.81
+        }
+      ]
+    },
+    {
+      "id": "yandex",
+      "name": "Yandex",
+      "region": "俄罗斯",
+      "models": "YandexGPT / YandexLM",
+      "homepage": "https://yandex.com",
+      "package": [
+        "yandex.svg",
+        "yandex-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "yandex/yandex.svg",
+          "label": "yandex",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 328,
+          "sha256": "390d3758093817548b39bc60f9400369708c290093059796b25d4604813d3450",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "yandex/yandex-text.svg",
+          "label": "yandex-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1689,
+          "sha256": "78b2f6f6051cc1df8e5e5145e87cbbb2c554a65dc65fa78e93e55ce77c1a7823",
+          "format": "SVG",
+          "width": 95.0,
+          "height": 24.0
+        },
+        {
+          "file": "yandex/official-wordmark.svg",
+          "label": "Yandex 官方静态资源字标",
+          "source": "官网",
+          "url": "https://yastatic.net/q/logoaas/v2/Yandex.svg",
+          "bytes": 1970,
+          "content_type": "image/svg+xml",
+          "sha256": "e0a96b5283fcb9aac29e5a47fa44572a6b79765c5af36bb9038e1b4d28b3d29e",
+          "format": "SVG",
+          "width": 95.1951,
+          "height": 37.1524
+        }
+      ]
+    },
+    {
+      "id": "sber",
+      "name": "Sber",
+      "region": "俄罗斯",
+      "models": "GigaChat",
+      "homepage": "https://sber.ru",
+      "package": [],
+      "assets": [
+        {
+          "file": "sber/svgrepo-sberbank.svg",
+          "label": "SVG Repo：Sberbank / Sber 标识",
+          "source": "第三方补充",
+          "url": "https://www.svgrepo.com/svg/367195/sberbank/",
+          "bytes": 919,
+          "sha256": "797a4a854c934ce01e659a6df47ce6cd594db868cff26ef845f685a51c8106d8",
+          "format": "SVG",
+          "width": 32.0,
+          "height": 32.0
+        }
+      ]
+    },
+    {
+      "id": "aleph-alpha",
+      "name": "Aleph Alpha",
+      "region": "德国",
+      "models": "Luminous / PhariaAI",
+      "homepage": "https://aleph-alpha.com",
+      "package": [
+        "alephalpha.svg",
+        "alephalpha-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "aleph-alpha/alephalpha.svg",
+          "label": "alephalpha",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 883,
+          "sha256": "466340f37bb1958d24a10e5ced4d980a7a246d4f4efdc3e6bc2a206bb3dc571b",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "aleph-alpha/alephalpha-text.svg",
+          "label": "alephalpha-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1700,
+          "sha256": "b7b3f2eaad045c727b0ddc9afb116d814bdf90bbae43cf97d514267d9455dc0c",
+          "format": "SVG",
+          "width": 224.0,
+          "height": 24.0
+        },
+        {
+          "file": "aleph-alpha/official-wordmark.svg",
+          "label": "Aleph Alpha 官网横版字标",
+          "source": "官网",
+          "url": "https://aleph-alpha.com/_astro/logo-wbm.BbZZsjJT_2eFLy7.svg",
+          "bytes": 3030,
+          "content_type": "image/svg+xml",
+          "sha256": "8b7e64fbc3e94899852c6478a83924cc7e5d73d002d5fe0f0bfc70270568bb0c",
+          "format": "SVG",
+          "width": 1383.0,
+          "height": 264.0
+        },
+        {
+          "file": "aleph-alpha/official-mark.svg",
+          "label": "Aleph Alpha 官网图形标",
+          "source": "官网",
+          "url": "https://aleph-alpha.com/_astro/logo-bm.C1UmWdTa_ZKMPHl.svg",
+          "bytes": 1629,
+          "content_type": "image/svg+xml",
+          "sha256": "9b68a0995a8c718cb677395fdd078e72ffd345c5ba1f7e12cc714558f480743e",
+          "format": "SVG",
+          "width": 761.0,
+          "height": 805.0
+        },
+        {
+          "file": "aleph-alpha/official-kolibri-wordmark.svg",
+          "label": "Aleph Alpha 官网 Kolibri 字标",
+          "source": "官网",
+          "url": "https://aleph-alpha.com/_astro/kolibri-wordmark.DbgoRlGl_Z1vxpGV.svg",
+          "bytes": 1785,
+          "content_type": "image/svg+xml",
+          "sha256": "6addf92371faa0eaa9ca6bc5f4e49b9835b26f654925706dca4303c0276db13e",
+          "format": "SVG",
+          "width": 109.0,
+          "height": 30.0
+        },
+        {
+          "file": "aleph-alpha/official-icon.svg",
+          "label": "Aleph Alpha 官网图标",
+          "source": "官网",
+          "url": "https://aleph-alpha.com/favicon.svg",
+          "bytes": 2059,
+          "content_type": "image/svg+xml",
+          "sha256": "2e9eeaf78b4aa6135e5a8f5a451bc21ac1a4e83d35a6568ca341a9b2ae685a4f",
+          "format": "SVG",
+          "width": 754.0,
+          "height": 794.0
+        }
+      ]
+    },
+    {
+      "id": "lighton",
+      "name": "LightOn",
+      "region": "法国",
+      "models": "Paradigm / Alfred",
+      "homepage": "https://www.lighton.ai",
+      "package": [],
+      "assets": [
+        {
+          "file": "lighton/official-wordmark.svg",
+          "label": "LightOn 官网字标",
+          "source": "官网",
+          "url": "https://www.lighton.ai/lighton-logo.svg",
+          "bytes": 5209,
+          "content_type": "image/svg+xml",
+          "sha256": "bf746d37d5235bd2099801dcaf32f0fb02104c739c730478052677ab12e54a89",
+          "format": "SVG",
+          "width": 89.0,
+          "height": 25.0
+        },
+        {
+          "file": "lighton/official-icon.svg",
+          "label": "LightOn 官网图形标",
+          "source": "官网",
+          "url": "https://www.lighton.ai/icon.svg",
+          "bytes": 4206,
+          "content_type": "image/svg+xml",
+          "sha256": "ab0d189315a06e9fd3cd891e9ec478064383ac6c05ed35705c2c85350e4b10e5",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "xiaomi",
+      "name": "Xiaomi（小米）",
+      "region": "中国",
+      "models": "MiMo",
+      "homepage": "https://www.mi.com",
+      "package": [
+        "xiaomimimo.svg",
+        "xiaomimimo-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "xiaomi/xiaomimimo.svg",
+          "label": "xiaomimimo",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2544,
+          "sha256": "b04ad7dad52af2212c4567daf0ee6856f2c4625c92c680a27f9880295d558b71",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "xiaomi/xiaomimimo-text.svg",
+          "label": "xiaomimimo-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 3516,
+          "sha256": "04077b8d023293e4a4f0dd9a3b44bec0a8f7d0d457db6123c846cc962c4b0ea6",
+          "format": "SVG",
+          "width": 167.0,
+          "height": 24.0
+        },
+        {
+          "file": "xiaomi/simple-icons-xiaomi.svg",
+          "label": "Simple Icons 当前 Xiaomi 矢量标识",
+          "source": "第三方补充",
+          "url": "https://cdn.simpleicons.org/xiaomi",
+          "bytes": 918,
+          "content_type": "image/svg+xml",
+          "sha256": "20fb26a3565ed90895c0f29ad006301a5dd9cede687b3ff4a27a0758ad0f9ede",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "meituan",
+      "name": "Meituan（美团）",
+      "region": "中国",
+      "models": "LongCat / 龙猫",
+      "homepage": "https://www.meituan.com",
+      "package": [
+        "longcat.svg",
+        "longcat-color.svg",
+        "longcat-text.svg"
+      ],
+      "assets": [
+        {
+          "file": "meituan/longcat.svg",
+          "label": "longcat",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 804,
+          "sha256": "4f1ff7194ad6752ea48773b73c48b5de4de9d8d6ee265b7d31df8053e519182d",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "meituan/longcat-color.svg",
+          "label": "longcat-color",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 819,
+          "sha256": "227f808520d700bc4dc762d8978a737ab149fb53cecb581d71548bacfd26722a",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "meituan/longcat-text.svg",
+          "label": "longcat-text",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2018,
+          "sha256": "ebc44305ce029c54d59bb3175e8828a06134584e3b6b16afac615ea4176f1271",
+          "format": "SVG",
+          "width": 108.0,
+          "height": 24.0
+        },
+        {
+          "file": "meituan/simple-icons-meituan.svg",
+          "label": "Simple Icons 当前 Meituan 矢量标识",
+          "source": "第三方补充",
+          "url": "https://cdn.simpleicons.org/meituan",
+          "bytes": 1215,
+          "content_type": "image/svg+xml",
+          "sha256": "c030f195b10a59303cce3e32c0e11c4e16b7bf6806a280cf88ede1702103303b",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        }
+      ]
+    },
+    {
+      "id": "ant-ling",
+      "name": "Ant Ling（蚂蚁百灵）",
+      "region": "中国",
+      "models": "Ling / Ring / Ming",
+      "homepage": "https://www.ant-ling.com/",
+      "package": [
+        "ling.svg",
+        "ling-color.svg",
+        "ling-text.svg",
+        "antgroup.svg",
+        "antgroup-color.svg",
+        "antgroup-brand.svg",
+        "antgroup-brand-color.svg",
+        "antgroup-text.svg",
+        "antgroup-text-cn.svg"
+      ],
+      "assets": [
+        {
+          "file": "ant-ling/ling.svg",
+          "label": "Ling 单色图形标",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1145,
+          "sha256": "7fea1375aea75a52afef914dde585f35d0055916f83ae74f35ed42da2e59b9f9",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "ant-ling/ling-color.svg",
+          "label": "Ling 蓝色图形标",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1140,
+          "sha256": "312e3603256b1fe1199aff23c34cd3f57eca0305e8df60150cfda22db5059390",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "ant-ling/ling-text.svg",
+          "label": "Ant Ling 横版字标",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1701,
+          "sha256": "f8e36c81fa61c48cb95a242e375141dac4ddb11996fe42372004a07b30131d92",
+          "format": "SVG",
+          "width": 99.0,
+          "height": 24.0
+        },
+        {
+          "file": "ant-ling/antgroup.svg",
+          "label": "蚂蚁集团单色图形标",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 1337,
+          "sha256": "0da4c28aae987c169ccd73d572659e3eca89df8e64efd0c3bcdde73f6c79fab9",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "ant-ling/antgroup-color.svg",
+          "label": "蚂蚁集团彩色图形标",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2460,
+          "sha256": "d8ee74ad28e56310258002abf3c4194f4a962ffa51bc5e4d615818750eab04c0",
+          "format": "SVG",
+          "width": 24.0,
+          "height": 24.0
+        },
+        {
+          "file": "ant-ling/antgroup-brand.svg",
+          "label": "蚂蚁集团品牌组合标",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 6737,
+          "sha256": "bde86d771956fe18e9337638987fd45ae3fa8e37c8b384431c1acbe428a89134",
+          "format": "SVG",
+          "width": 73.0,
+          "height": 24.0
+        },
+        {
+          "file": "ant-ling/antgroup-brand-color.svg",
+          "label": "蚂蚁集团彩色品牌组合标",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 7938,
+          "sha256": "dfc2d5f0be3af23b4e3023533edab712b4b535c471dc4391566af4c6bcc2d4aa",
+          "format": "SVG",
+          "width": 73.0,
+          "height": 24.0
+        },
+        {
+          "file": "ant-ling/antgroup-text.svg",
+          "label": "蚂蚁集团英文字标",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2877,
+          "sha256": "1f69a567db7c74f1f01b98204e45f357aea2129352f47b0e648b1c45ab291a8d",
+          "format": "SVG",
+          "width": 168.0,
+          "height": 24.0
+        },
+        {
+          "file": "ant-ling/antgroup-text-cn.svg",
+          "label": "蚂蚁集团中文字标",
+          "source": "Lobe Icons 1.107.0",
+          "url": "https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0",
+          "bytes": 2790,
+          "sha256": "6c05460aff20069e38a2a17089cbfec060419c315f6b71be60159265cf49679d",
+          "format": "SVG",
+          "width": 91.0,
+          "height": 24.0
+        },
+        {
+          "file": "ant-ling/official-ling.svg",
+          "label": "蚂蚁百灵官网当前 Ling 图形标",
+          "source": "官网",
+          "url": "https://mdn.alipayobjects.com/huamei_yj1ans/afts/img/g8JZRrqn3R8AAAAAQCAAAAgADqLdAQFr/original",
+          "bytes": 1550,
+          "sha256": "541b87c5be103c79109c6f4437f61e892667218a53ccfbd4536c8fa3c76d5d7a",
+          "format": "SVG",
+          "width": 56.0,
+          "height": 56.0
+        },
+        {
+          "file": "ant-ling/official-ant-ling-wordmark.svg",
+          "label": "蚂蚁百灵官网 Ant Ling 横版组合标",
+          "source": "官网",
+          "url": "https://mdn.alipayobjects.com/huamei_yj1ans/afts/img/24PjQojFhBEAAAAAQKAAAAgADqLdAQFr/original",
+          "bytes": 9968,
+          "sha256": "b57ee9d79ab5c30122174aa8bca95398454511fdfeeebb1f565a20127d9a3964",
+          "format": "SVG",
+          "width": 153.0,
+          "height": 64.0
+        },
+        {
+          "file": "ant-ling/official-icon.ico",
+          "label": "蚂蚁百灵官网 favicon",
+          "source": "官网",
+          "url": "https://gw.alipayobjects.com/render/p/yuyan/180020010001289651/favicon.ico",
+          "bytes": 41985,
+          "sha256": "6d7f5fa4aa79c1a4a1be1a1b40ba78fc63679424623551bee0def1e3b2bfaee5",
+          "format": "ICO",
+          "width": 64,
+          "height": 64
+        }
+      ]
+    },
+    {
+      "id": "thinking-machines",
+      "name": "Thinking Machines Lab",
+      "region": "美国",
+      "models": "Inkling / Tinker",
+      "homepage": "https://thinkingmachines.ai/",
+      "package": [],
+      "assets": [
+        {
+          "file": "thinking-machines/official-icon-180.png",
+          "label": "Thinking Machines 官网 180px 图标",
+          "source": "官网",
+          "url": "https://thinkingmachines.ai/images/apple-touch-icon.png",
+          "bytes": 3098,
+          "sha256": "ef907e01669290064ce1db3d7902203fb2786dc110d2c496a8a02ad912d32e7e",
+          "format": "PNG",
+          "width": 180,
+          "height": 180
+        },
+        {
+          "file": "thinking-machines/official-icon-32.png",
+          "label": "Thinking Machines 官网 32px favicon",
+          "source": "官网",
+          "url": "https://thinkingmachines.ai/images/favicon-32x32.png",
+          "bytes": 330,
+          "sha256": "0949c0531ea4d820d209dbe669ac2e0277efb6b3c7bef7c3f3e9e81158d237ac",
+          "format": "PNG",
+          "width": 32,
+          "height": 32
+        },
+        {
+          "file": "thinking-machines/aa-wordmark.svg",
+          "label": "Artificial Analysis 当前使用的 Thinking Machines 轮廓字标（白底）",
+          "source": "AA 榜单",
+          "url": "https://artificialanalysis.ai/models/creators/thinking-machines",
+          "bytes": 2311,
+          "sha256": "0274c21863e51416f64da7373e2570f000c6575d3973f5b12373fa5bc4aeb71d",
+          "format": "SVG",
+          "width": 48.0,
+          "height": 48.0
+        },
+        {
+          "file": "thinking-machines/aa-wordmark-transparent.svg",
+          "label": "Thinking Machines 轮廓字标透明版（仅移除 AA 白色底矩形）",
+          "source": "AA 标识去白底",
+          "url": "https://artificialanalysis.ai/models/creators/thinking-machines",
+          "bytes": 2283,
+          "sha256": "e94b7e210c5f97a5312f3a223825a0d2576d8f8ba4b882e1c44bacf2351da040",
+          "format": "SVG",
+          "width": 48.0,
+          "height": 48.0
+        }
+      ]
+    },
+    {
+      "id": "joy-future-academy",
+      "name": "Joy Future Academy（京东探索研究院 / JoyAI）",
+      "region": "中国",
+      "models": "JoyAI / JoyAI-VL / JoyAI-Echo",
+      "homepage": "https://joyai-labs.jd.com/",
+      "package": [],
+      "assets": [
+        {
+          "file": "joy-future-academy/official-joyai-with-cn.png",
+          "label": "JoyAI 官网“京东旗下大模型”组合标",
+          "source": "官网",
+          "url": "https://joyai-labs.jd.com/assets/JoyAI.png",
+          "bytes": 29530,
+          "sha256": "fd452cd21c2d2b0786f42248ae526ec71593c3c9b9042b214e12e1f1e3498ebb",
+          "format": "PNG",
+          "width": 940,
+          "height": 524
+        },
+        {
+          "file": "joy-future-academy/official-joyai.png",
+          "label": "JoyAI 官网纯字标",
+          "source": "官网",
+          "url": "https://joyai-labs.jd.com/favicon.png",
+          "bytes": 114625,
+          "sha256": "707c1d93008e7ffb4794848ddd5adbc542a59f4dc5c4745d5902c198500c4748",
+          "format": "PNG",
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    }
+  ],
+  "archive": {
+    "id": "llm-logo-collection",
+    "schema_version": 1,
+    "independent_asset_collection": true,
+    "originals_preserved": true,
+    "previews_are_derivatives": true,
+    "consumers_may_reference_or_copy_but_do_not_own_assets": true
+  },
+  "audits": [
+    {
+      "source": "Artificial Analysis Intelligence Index",
+      "url": "https://artificialanalysis.ai/leaderboards/models",
+      "checked_at": "2026-12-02",
+      "scope": "主榜、Status: Current；按页面每个模型一行读取 TOP 30，不把同一模型的其他推理档位另算一行。",
+      "unique_developers": 18,
+      "covered_developers": 18,
+      "missing_developers": [],
+      "notes": [
+        "Muse Wonder / Muse Ember 属于 Meta，不是遗漏的新厂商。",
+        "2026-12-02 已补齐 Thinking Machines Lab 与 Joy Future Academy，TOP 30 涉及开发方全部覆盖。"
+      ],
+      "top30": [
+        {
+          "rank": 1,
+          "model": "Claude Fable 5.2",
+          "intelligence_index": 65,
+          "developer": "Anthropic",
+          "provider_id": "anthropic",
+          "covered": true
+        },
+        {
+          "rank": 2,
+          "model": "GPT-6.2 Astra",
+          "intelligence_index": 62,
+          "developer": "OpenAI",
+          "provider_id": "openai",
+          "covered": true
+        },
+        {
+          "rank": 3,
+          "model": "Gemini 4 Neon",
+          "intelligence_index": 62,
+          "developer": "Google",
+          "provider_id": "google-deepmind",
+          "covered": true
+        },
+        {
+          "rank": 4,
+          "model": "Gemini 4 Carbon",
+          "intelligence_index": 60,
+          "developer": "Google",
+          "provider_id": "google-deepmind",
+          "covered": true
+        },
+        {
+          "rank": 5,
+          "model": "Claude Opus 5.5",
+          "intelligence_index": 59,
+          "developer": "Anthropic",
+          "provider_id": "anthropic",
+          "covered": true
+        },
+        {
+          "rank": 6,
+          "model": "GPT-6.2 Sol",
+          "intelligence_index": 57,
+          "developer": "OpenAI",
+          "provider_id": "openai",
+          "covered": true
+        },
+        {
+          "rank": 7,
+          "model": "Claude Sonnet 5.5",
+          "intelligence_index": 55,
+          "developer": "Anthropic",
+          "provider_id": "anthropic",
+          "covered": true
+        },
+        {
+          "rank": 8,
+          "model": "Gemini 4 Hydrogen",
+          "intelligence_index": 54,
+          "developer": "Google",
+          "provider_id": "google-deepmind",
+          "covered": true
+        },
+        {
+          "rank": 9,
+          "model": "GPT-6.1 Terra",
+          "intelligence_index": 51,
+          "developer": "OpenAI",
+          "provider_id": "openai",
+          "covered": true
+        },
+        {
+          "rank": 10,
+          "model": "Gemini 4 Argon",
+          "intelligence_index": 51,
+          "developer": "Google",
+          "provider_id": "google-deepmind",
+          "covered": true
+        },
+        {
+          "rank": 11,
+          "model": "Muse Wonder Full",
+          "intelligence_index": 50,
+          "developer": "Meta",
+          "provider_id": "meta",
+          "covered": true
+        },
+        {
+          "rank": 12,
+          "model": "Kimi K3.1 Pro",
+          "intelligence_index": 47,
+          "developer": "Moonshot AI",
+          "provider_id": "moonshot",
+          "covered": true
+        },
+        {
+          "rank": 13,
+          "model": "Muse Wonder",
+          "intelligence_index": 44,
+          "developer": "Meta",
+          "provider_id": "meta",
+          "covered": true
+        },
+        {
+          "rank": 14,
+          "model": "Qwen4 Max",
+          "intelligence_index": 43,
+          "developer": "Alibaba",
+          "provider_id": "alibaba-qwen",
+          "covered": true
+        },
+        {
+          "rank": 15,
+          "model": "Step 5",
+          "intelligence_index": 40,
+          "developer": "StepFun",
+          "provider_id": "stepfun",
+          "covered": true
+        },
+        {
+          "rank": 16,
+          "model": "Amazon Ergo",
+          "intelligence_index": 38,
+          "developer": "Amazon",
+          "provider_id": "amazon",
+          "covered": true
+        },
+        {
+          "rank": 17,
+          "model": "Claude Haiku 5.5",
+          "intelligence_index": 37,
+          "developer": "Anthropic",
+          "provider_id": "anthropic",
+          "covered": true
+        },
+        {
+          "rank": 18,
+          "model": "Muse Ember",
+          "intelligence_index": 36,
+          "developer": "Meta",
+          "provider_id": "meta",
+          "covered": true
+        },
+        {
+          "rank": 19,
+          "model": "Grok 4.7",
+          "intelligence_index": 35,
+          "developer": "xAI",
+          "provider_id": "xai",
+          "covered": true
+        },
+        {
+          "rank": 20,
+          "model": "Tencent Hy4",
+          "intelligence_index": 35,
+          "developer": "Tencent HY",
+          "provider_id": "tencent",
+          "covered": true
+        },
+        {
+          "rank": 21,
+          "model": "DeepSeek V4.1 Flash 1017",
+          "intelligence_index": 32,
+          "developer": "DeepSeek",
+          "provider_id": "deepseek",
+          "covered": true
+        },
+        {
+          "rank": 22,
+          "model": "GLM-5.3",
+          "intelligence_index": 32,
+          "developer": "Z.ai",
+          "provider_id": "zai",
+          "covered": true
+        },
+        {
+          "rank": 23,
+          "model": "ERNIE 5.5 Flash Preview",
+          "intelligence_index": 31,
+          "developer": "Baidu",
+          "provider_id": "baidu",
+          "covered": true
+        },
+        {
+          "rank": 24,
+          "model": "Inkling 2 Small",
+          "intelligence_index": 31,
+          "developer": "Thinking Machines Lab",
+          "provider_id": "thinking-machines",
+          "covered": true
+        },
+        {
+          "rank": 25,
+          "model": "MiMo-V2.6-Pro",
+          "intelligence_index": 30,
+          "developer": "Xiaomi",
+          "provider_id": "xiaomi",
+          "covered": true
+        },
+        {
+          "rank": 26,
+          "model": "Ling 3.1 Flash 1019",
+          "intelligence_index": 30,
+          "developer": "Ant Ling",
+          "provider_id": "ant-ling",
+          "covered": true
+        },
+        {
+          "rank": 27,
+          "model": "MiniMax-M3.1-Flash",
+          "intelligence_index": 29,
+          "developer": "MiniMax",
+          "provider_id": "minimax",
+          "covered": true
+        },
+        {
+          "rank": 28,
+          "model": "Qwen3.8-Flash-Next",
+          "intelligence_index": 28,
+          "developer": "Alibaba",
+          "provider_id": "alibaba-qwen",
+          "covered": true
+        },
+        {
+          "rank": 29,
+          "model": "JoyAI-VL-Preview",
+          "intelligence_index": 28,
+          "developer": "Joy Future Academy（京东 JoyAI）",
+          "provider_id": "joy-future-academy",
+          "covered": true
+        },
+        {
+          "rank": 30,
+          "model": "GPT-6 Luna",
+          "intelligence_index": 28,
+          "developer": "OpenAI",
+          "provider_id": "openai",
+          "covered": true
+        }
+      ]
+    }
+  ]
+}
