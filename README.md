@@ -29,7 +29,7 @@ npm run dev
 - 右上角皮肤按钮旁为玻璃质感说明按钮，弹窗包含完整计分表、最高级规则和 [Salmon Learn NW《合成巨颚》（作者：ガンジー）](https://salmon-learn-nw.gungee.jp/zh-hans/drop/) 灵感来源链接；底部 Contact 为 `chiyo` 署名及 [X @Chiyo_memo_](https://x.com/Chiyo_memo_) 链接，并注明 Logo 及商标归各厂商所有、游戏设计/界面/代码由 chiyo 创作。
 - 移动端已完成专项适配：竖屏使用两行 HUD，隐藏声音按钮、保留重开，顶部卡片适度加高并采用 36px 分数；右上与右下控制按钮右边缘对齐。合成链为两行、每行 6 个，12 个 Logo 无需横向滑动即可看全；容器与拖动镜像禁用 Safari 文本选择及长按呼出，避免拖动出现系统选区。烧杯按可用宽度等比放大，小屏高度自动收缩，横屏使用左信息 / 中烧杯 / 右序列三栏。已实测 iPhone 14 Pro、iPhone SE、iPhone 17/18 Pro 视口的投下和跨行拖动编辑。
 - `npm run build`：TypeScript 检查与生产构建。
-- 修改 `asset-selection.json` 后需重新执行 `npm run assets`。原始 Logo 仍由独立资产库保存，不在游戏内修改。
+- 修改 `asset-selection.json` 后需重新执行 `npm run assets`。原始 Logo 资产库存放在 `assets/llm-logos/`（含各厂商原始文件与 `sources.json` 出处），不在游戏内修改源文件，碰撞体调整一律通过 `sources/collision-*.svg` 碰撞专用层进行。
 
 ## 0. 推荐方案与主要取舍
 
@@ -656,3 +656,31 @@ projects/llm-logo-drop/
 5. 是否需要每日随机进化或在线排行榜。
 
 在核对完成前，原型链只用于技术验证，不批量处理全部 40 家 Logo。
+
+## 贡献指南
+
+欢迎贡献（含 Issue 与 PR），贡献者将列入游戏页面致谢名单。代码与原创内容以 CC BY-NC 4.0 授权（禁止商用，署名即可，详见 `LICENSE`）。
+
+### 上手
+
+```bash
+npm install
+npm run assets   # 从 assets/llm-logos/ 重建 logo 与碰撞体
+npm run dev      # 本地开发，夹爪版入口 /clamp.html
+npm run build    # TypeScript 检查 + 生产构建
+```
+
+### 验证工具（改碰撞体/物理前必跑）
+
+- `node tools/check-coverage.mjs`：碰撞体 vs 视觉图覆盖量化（欠覆盖必须保持 0%）。
+- `node tools/check-pockets.mjs`：碰撞体封闭孔洞缺口检测（应为 none）。
+- `node tools/sim-game.mjs`：无头随机投下模拟（matter-js 直跑 200 次投下），输出脱出踢次数、深穿透事件统计，用于物理回归。
+
+### 已知物理限制（排查结论，勿重复踩坑）
+
+挤压型瞬态嵌入（拥挤堆叠下碰撞体互相穿透几秒到几十秒后自行弹出）是 matter-js 对 compound body 多向接触约束冲突的固有弱点，**不是描边问题**（所有 logo 碰撞体欠覆盖均为 0%）。已验证的事实：
+
+- 孤立场景（三体挤压、口袋投放）求解完全正常；问题只在拥挤堆叠下出现。
+- 已尝试且无效/不采纳：脱出阈值调参（已采用 1.5px）、位置微挪 nudge（随机模拟中指标更差）、摩擦系数对齐参考游戏值（5 种子均值无显著方向）、提高迭代数（更差）、开启 sleeping（冻结嵌入）。
+- 遗留方向：通用化脱出机制（白名单→任意持久深度接触对）、位置微挪替代速度踢的更温和实现（需防二次穿透守卫）、求解器级方案（自定义 position correction 或换求解器）。
+
