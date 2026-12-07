@@ -758,7 +758,8 @@ export class LogoGame {
 
   private restore() {
     const saved = this.readJson(SAVE_KEY) as SavedGame | null;
-    const known = new Set(this.selection.map(item => item.provider_id));
+    // A save may reorder the current chain, but not bring in logos that are no longer part of it.
+    const known = new Set(this.chain.map(item => item.provider_id));
     const levels = this.chain.length;
     if (!saved || saved.version !== 2 || saved.rotationMode !== this.rotationMode) return false;
     if (!Array.isArray(saved.chain) || saved.chain.length !== levels || new Set(saved.chain).size !== levels || !saved.chain.every(id => known.has(id))) return false;
