@@ -1,4 +1,4 @@
-import { Bodies, Body, Collision, Common, Composite, Engine, Events, Vertices } from 'matter-js';
+import { Bodies, Body, Bounds, Collision, Common, Composite, Engine, Events, Vertices } from 'matter-js';
 import type { Body as MatterBody } from 'matter-js';
 import decomp from 'poly-decomp';
 import type { AssetSelection, ColliderAsset, GameSnapshot, LoadedAssets, SelectionItem } from './types';
@@ -17,7 +17,9 @@ const MAX_QUEUED_DROPS = 3;
 const EMBED_DEPTH_RATIO = 0.35;
 const EMBED_HOLD_MS = 250;
 const EJECT_STEP = 2;
-const EJECT_MAX_STEPS = 120;
+const EJECT_DIRECTIONS = 8;
+/** Each px travelled counts as much as this many px of overlap with other pieces when choosing where to go. */
+const EJECT_DISTANCE_COST = 0.25;
 const NO_DROP_TARGETS = 'button, a, input, select, textarea, label, dialog, .chain-panel, .game-over, .top-controls';
 const STORAGE_VARIANT = document.documentElement.dataset.gameVariant;
 const SAVE_KEY = STORAGE_VARIANT ? `llm-logo-drop-save-${STORAGE_VARIANT}-v2` : 'llm-logo-drop-save-v2';
@@ -446,8 +448,7 @@ export class LogoGame {
   /**
    * Matter.js can let a small piece sink deep into (or fully inside) a larger compound body, e.g. when a merge
    * spawns a big piece on top of a small one or in crowded stacks; the solver then never pushes it back out.
-   * When that persists, move the small piece out along the line away from the larger piece's centre (or straight
-   * up if that would leave the beaker) until the two no longer overlap.
+   * When that persists, move the small piece out to the least crowded spot nearby.
    */
   private ejectEmbeddedPieces() {
     const contacts = new Map<string, { small: GameBody; big: GameBody; depth: number }>();
@@ -483,27 +484,60 @@ export class LogoGame {
     return body.parts.length > 1 ? body.parts.slice(1) : body.parts;
   }
 
-  private overlaps(a: MatterBody, b: MatterBody) {
-    return this.solidParts(a).some(partA => this.solidParts(b).some(partB => Collision.collides(partA, partB)));
+  /** Total overlap depth between the parts of two bodies; with `any`, stops at the first overlap. */
+  private overlapDepth(a: MatterBody, b: MatterBody, any = false) {
+    if (!Bounds.overlaps(a.bounds, b.bounds)) return 0;
+    const partsB = this.solidParts(b).filter(part => Bounds.overlaps(a.bounds, part.bounds));
+    let depth = 0;
+    for (const partA of this.solidParts(a)) {
+      for (const partB of partsB) {
+        if (!Bounds.overlaps(partA.bounds, partB.bounds)) continue;
+        const collision = Collision.collides(partA, partB);
+        if (!collision) continue;
+        if (any) return collision.depth;
+        depth += collision.depth;
+      }
+    }
+    return depth;
   }
 
+  private overlaps(a: MatterBody, b: MatterBody) {
+    return this.overlapDepth(a, b, true) > 0;
+  }
+
+  /**
+   * Try directions all around (sliding along walls and floor instead of entering them) and keep the spot that
+   * overlaps the other pieces least without travelling far.
+   */
   private ejectPiece(small: GameBody, big: GameBody) {
-    // Bias the escape direction upwards so the piece pops out on top rather than into the pile below.
-    let dx = small.position.x - big.position.x;
-    let dy = small.position.y - big.position.y - 0.5 * RADII[big.game.level];
-    const length = Math.hypot(dx, dy) || 1;
-    dx /= length;
-    dy /= length;
     const start = { x: small.position.x, y: small.position.y };
-    const halfWidth = 0.5 * RADII[small.game.level];
-    for (const direction of [{ x: dx, y: dy }, { x: 0, y: -1 }]) {
-      Body.setPosition(small, start);
-      for (let i = 0; i < EJECT_MAX_STEPS && this.overlaps(small, big); i += 1) {
-        Body.translate(small, { x: direction.x * EJECT_STEP, y: direction.y * EJECT_STEP });
+    const vertices = this.solidParts(small).flatMap(part => part.vertices);
+    const minX = WALL_INSET + start.x - Math.min(...vertices.map(vertex => vertex.x));
+    const maxX = WIDTH - WALL_INSET + start.x - Math.max(...vertices.map(vertex => vertex.x));
+    const maxY = HEIGHT - WALL_INSET + start.y - Math.max(...vertices.map(vertex => vertex.y));
+    // Start with the direction away from the larger piece's centre, biased upwards, then straight up.
+    const preferred = Math.atan2(start.y - big.position.y - 0.5 * RADII[big.game.level], start.x - big.position.x);
+    const angles = [preferred, -Math.PI / 2];
+    for (let i = 1; i < EJECT_DIRECTIONS; i += 1) angles.push(preferred + i * 2 * Math.PI / EJECT_DIRECTIONS);
+    let best = { ...start, cost: Infinity };
+    for (const angle of angles) {
+      let previous = { x: NaN, y: NaN };
+      for (let distance = 0; distance <= HEIGHT && distance * EJECT_DISTANCE_COST < best.cost; distance += EJECT_STEP) {
+        const spot = {
+          x: Math.min(maxX, Math.max(minX, start.x + Math.cos(angle) * distance)),
+          y: Math.min(maxY, start.y + Math.sin(angle) * distance),
+        };
+        if (spot.x === previous.x && spot.y === previous.y) break; // Stuck in a corner.
+        previous = spot;
+        Body.setPosition(small, spot);
+        if (this.overlaps(small, big)) continue;
+        let cost = distance * EJECT_DISTANCE_COST;
+        for (const other of this.pieces) if (other !== small && other !== big) cost += this.overlapDepth(small, other);
+        if (cost < best.cost) best = { ...spot, cost };
+        break;
       }
-      const insideBeaker = small.position.x > WALL_INSET + halfWidth && small.position.x < WIDTH - WALL_INSET - halfWidth;
-      if (insideBeaker && !this.overlaps(small, big)) break;
     }
+    Body.setPosition(small, best);
     Body.setVelocity(small, { x: big.velocity.x, y: Math.min(big.velocity.y, 0) });
     Body.setAngularVelocity(small, 0);
   }
