@@ -111,6 +111,8 @@ export class LogoGame {
   private activeDrop: GameBody | null = null;
   /** Half the gap between the tweezer tips; eased toward the held piece's width, or wider while empty. */
   private tweezerGap = 20;
+  /** Grip width of the last piece the tweezers held. */
+  private tweezerGrip = 20;
   /** Aim positions of clicks waiting for the spawn point to clear, oldest first. */
   private readonly queuedDrops: number[] = [];
   private pendingMerges: [GameBody, GameBody][] = [];
@@ -767,7 +769,9 @@ export class LogoGame {
     }
     if (USE_TWEEZERS && !this.gameOver) {
       // Pinch the held piece; spring open after a drop and stay open until the next piece is ready.
-      const target = showAim ? grip + 0.5 : Math.max(this.tweezerGap, grip) + 9;
+      // Open to a fixed amount past the piece just released (never relative to the current gap, which would keep growing).
+      if (showAim) this.tweezerGrip = grip;
+      const target = showAim ? grip + 0.5 : this.tweezerGrip + 9;
       this.tweezerGap += (target - this.tweezerGap) * 0.35;
       this.drawTweezers(x, this.tweezerGap);
     }
