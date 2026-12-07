@@ -207,6 +207,7 @@ async function start() {
     let game: LogoGame;
     let lastSnapshot: GameSnapshot | null = null;
     let lastChain: SelectionItem[] = [];
+    let gameOverDismissed = false;
     const update = (snapshot: GameSnapshot, chain: SelectionItem[]) => {
       lastSnapshot = snapshot;
       lastChain = chain;
@@ -220,7 +221,8 @@ async function start() {
       byId('status').textContent = snapshot.gameOver
         ? debugEnabled && snapshot.gameOverReason ? snapshot.gameOverReason : t('gameComplete')
         : t('currentStatus', { name: chain[snapshot.currentLevel].name, count: snapshot.pieceCount });
-      gameOver.hidden = !snapshot.gameOver;
+      if (!snapshot.gameOver) gameOverDismissed = false;
+      gameOver.hidden = !snapshot.gameOver || gameOverDismissed;
       byId('final-score').textContent = snapshot.score.toLocaleString();
       byId('final-level').textContent = String(snapshot.highestLevel + 1);
       if (!chainDragging) renderChain(snapshot, chainEditing ? editChain : chain);
@@ -305,7 +307,10 @@ async function start() {
     };
     byId('restart').addEventListener('click', restart);
     byId('game-over-restart').addEventListener('click', () => game.reset());
-    byId('game-over-close').addEventListener('click', () => { gameOver.hidden = true; });
+    byId('game-over-close').addEventListener('click', () => {
+      gameOverDismissed = true;
+      gameOver.hidden = true;
+    });
     const updateMute = () => {
       const muted = game.isMuted();
       const label = t(muted ? 'muteOff' : 'muteOn');

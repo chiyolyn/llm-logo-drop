@@ -84,6 +84,9 @@ interface SavedGame {
   pieces: SavedBody[];
 }
 
+const isLevel = (value: unknown, count: number) => Number.isInteger(value) && (value as number) >= 0 && (value as number) < count;
+const isDialogOpen = () => document.querySelector('dialog[open]') !== null;
+
 Common.setDecomp(decomp);
 
 export class LogoGame {
@@ -100,7 +103,8 @@ export class LogoGame {
   private nextLevel = 0;
   private currentX = WIDTH / 2;
   private activeDrop: GameBody | null = null;
-  private queuedDrops = 0;
+  /** Aim positions of clicks waiting for the spawn point to clear, oldest first. */
+  private readonly queuedDrops: number[] = [];
   private pendingMerges: [GameBody, GameBody][] = [];
   private readonly trappedContacts = new Map<string, { since: number; releasedAt: number | null }>();
   private readonly embeddedSince = new Map<string, number>();
@@ -125,7 +129,8 @@ export class LogoGame {
   private accumulator = 0;
   private previousSave = 0;
   private scale = 1;
-  private pointerId: number | null = null;
+  /** Pointers currently pressed on the game, oldest first; the newest one aims. */
+  private pointers: number[] = [];
   private allSettledSince: number | null = null;
 
   constructor(canvas: HTMLCanvasElement, assets: LoadedAssets, selection: AssetSelection, callbacks: Callbacks) {
@@ -204,14 +209,20 @@ export class LogoGame {
     // page scrolling and chain dragging on mobile keep working.
     const acceptsPointer = (event: PointerEvent) => {
       if (event.pointerType === 'mouse') {
-        if (document.querySelector('dialog[open]')) return false;
+        if (isDialogOpen()) return false;
         return !(event.target instanceof Element && event.target.closest(NO_DROP_TARGETS));
       }
       return event.target === this.canvas;
     };
+    /** Stops tracking a pointer; returns whether it was pressed on the game. */
+    const releasePointer = (event: PointerEvent) => {
+      const pressed = this.pointers.includes(event.pointerId);
+      this.pointers = this.pointers.filter(id => id !== event.pointerId);
+      return pressed;
+    };
     window.addEventListener('pointermove', event => {
       if (this.gameOver || this.paused) return;
-      if (event.pointerId !== this.pointerId && !acceptsPointer(event)) return;
+      if (this.pointers.includes(event.pointerId) ? event.pointerId !== this.pointers.at(-1) : !acceptsPointer(event)) return;
       this.currentX = this.clampX(this.toWorldX(event.clientX));
     });
     window.addEventListener('pointerdown', event => {
@@ -219,21 +230,31 @@ export class LogoGame {
       this.canvas.focus({ preventScroll: true });
       this.unlockAudio();
       this.currentX = this.clampX(this.toWorldX(event.clientX));
-      this.pointerId = event.pointerId;
+      releasePointer(event);
+      this.pointers.push(event.pointerId);
       if (event.target === this.canvas) this.canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
     });
     window.addEventListener('pointerup', event => {
-      if (event.pointerId !== this.pointerId) return;
-      this.pointerId = null;
+      if (!releasePointer(event) || isDialogOpen()) return;
       this.currentX = this.clampX(this.toWorldX(event.clientX));
       this.requestDrop();
     });
-    window.addEventListener('pointercancel', event => {
-      if (event.pointerId === this.pointerId) this.pointerId = null;
+    window.addEventListener('pointercancel', releasePointer);
+    // Clicking a button hands focus back to the game; otherwise Space would press that button again instead of
+    // dropping. Tab focus is unaffected, and dialogs keep the browser's default focus handling.
+    document.addEventListener('mousedown', event => {
+      if (!(event.target instanceof Element) || !event.target.closest('button') || event.target.closest('dialog')) return;
+      event.preventDefault();
+      this.canvas.focus({ preventScroll: true });
     });
     window.addEventListener('keydown', event => {
-      if (event.target instanceof HTMLElement && event.target.closest('button, input, select, textarea')) return;
+      // Leave browser shortcuts such as Cmd/Ctrl+R alone, and don't play behind an open dialog.
+      if (event.ctrlKey || event.metaKey || event.altKey || isDialogOpen()) return;
+      if (event.target instanceof Element) {
+        if (event.target.closest('input, select, textarea')) return;
+        if (event.key === ' ' && event.target.closest('button, a')) return;
+      }
       if (event.key === 'ArrowLeft') this.currentX = this.clampX(this.currentX - 12);
       else if (event.key === 'ArrowRight') this.currentX = this.clampX(this.currentX + 12);
       else if (event.key === ' ' || event.key === 'ArrowDown') {
@@ -361,17 +382,17 @@ export class LogoGame {
   /** Drop now if possible; otherwise queue the click (up to a few) and drop as soon as the spawn point is clear. */
   private requestDrop() {
     if (this.gameOver || this.paused) return;
-    if (!this.queuedDrops && this.canDrop()) this.drop();
-    else this.queuedDrops = Math.min(this.queuedDrops + 1, MAX_QUEUED_DROPS);
+    if (!this.queuedDrops.length && this.canDrop()) this.drop(this.currentX);
+    else if (this.queuedDrops.length < MAX_QUEUED_DROPS) this.queuedDrops.push(this.currentX);
   }
 
-  private drop() {
+  private drop(x: number) {
     if (this.gameOver || this.paused || !this.canDrop()) return;
     if (this.callbacks.onDropBlocked?.()) {
-      this.queuedDrops = 0;
+      this.queuedDrops.length = 0;
       return;
     }
-    const piece = this.createPiece(this.currentLevel, this.clampX(this.currentX) + (Math.random() - 0.5) * 0.01, SPAWN_Y);
+    const piece = this.createPiece(this.currentLevel, this.clampX(x) + (Math.random() - 0.5) * 0.01, SPAWN_Y);
     Body.setAngularVelocity(piece, (Math.random() - 0.5) * 0.08);
     piece.game.settled = false;
     this.activeDrop = piece;
@@ -558,7 +579,7 @@ export class LogoGame {
     this.gameOver = true;
     this.failedPiece = piece;
     this.activeDrop = null;
-    this.queuedDrops = 0;
+    this.queuedDrops.length = 0;
     const item = this.chain[piece.game.level];
     this.gameOverReason = t('gameOverReason', {
       name: item.name,
@@ -594,10 +615,7 @@ export class LogoGame {
         this.releaseTrappedContacts();
         this.ejectEmbeddedPieces();
         if (this.activeDrop && this.gameTime - this.activeDrop.game.bornAt >= 3000) this.activeDrop = null;
-        if (this.queuedDrops && this.canDrop()) {
-          this.queuedDrops -= 1;
-          this.drop();
-        }
+        if (this.queuedDrops.length && this.canDrop()) this.drop(this.queuedDrops.shift()!);
         this.processMerges();
         this.accumulator -= STEP;
       }
@@ -651,7 +669,8 @@ export class LogoGame {
     context.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     context.clearRect(0, 0, WIDTH, HEIGHT);
     const showAim = !this.gameOver && !this.paused && this.canDrop();
-    const x = this.clampX(this.currentX);
+    // While clicks are queued the claw waits where the next one was made.
+    const x = this.clampX(this.queuedDrops[0] ?? this.currentX);
     this.callbacks.onAim?.(x);
     if (showAim) {
       context.save();
@@ -739,9 +758,13 @@ export class LogoGame {
 
   private restore() {
     const saved = this.readJson(SAVE_KEY) as SavedGame | null;
-    const known = new Set(this.selection.map(item => item.provider_id));
-    if (!saved || saved.version !== 2 || saved.rotationMode !== this.rotationMode || saved.chain?.length !== this.chain.length || !saved.chain.every(id => known.has(id))) return false;
-    if (!saved.pieces.every(piece => Number.isInteger(piece.level) && piece.level >= 0 && piece.level < this.chain.length)) return false;
+    // A save may reorder the current chain, but not bring in logos that are no longer part of it.
+    const known = new Set(this.chain.map(item => item.provider_id));
+    const levels = this.chain.length;
+    if (!saved || saved.version !== 2 || saved.rotationMode !== this.rotationMode) return false;
+    if (!Array.isArray(saved.chain) || saved.chain.length !== levels || new Set(saved.chain).size !== levels || !saved.chain.every(id => known.has(id))) return false;
+    if (!Array.isArray(saved.pieces) || ![saved.score, saved.drops].every(Number.isFinite)) return false;
+    if (![saved.currentLevel, saved.nextLevel, saved.highestLevel].every(level => isLevel(level, levels))) return false;
     this.chain = saved.chain.map(id => this.selection.find(item => item.provider_id === id)!);
     this.score = saved.score;
     this.currentLevel = saved.currentLevel;
@@ -749,6 +772,8 @@ export class LogoGame {
     this.drops = saved.drops;
     this.highestLevel = saved.highestLevel;
     for (const piece of saved.pieces) {
+      // Skip a broken piece (JSON stores NaN as null) rather than losing the whole run.
+      if (!piece || !isLevel(piece.level, levels) || ![piece.x, piece.y, piece.angle, piece.vx, piece.vy, piece.va, piece.age].every(Number.isFinite)) continue;
       const body = this.createPiece(piece.level, piece.x, piece.y);
       Body.setAngle(body, piece.angle);
       Body.setVelocity(body, { x: piece.vx, y: piece.vy });
@@ -782,7 +807,7 @@ export class LogoGame {
     this.embeddedSince.clear();
     this.particles.length = 0;
     this.activeDrop = null;
-    this.queuedDrops = 0;
+    this.queuedDrops.length = 0;
     this.score = 0;
     this.drops = 0;
     this.highestLevel = 0;
