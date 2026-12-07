@@ -31,6 +31,12 @@ const GAME_OVER_STILL_MS = 1500;
 const GAME_OVER_STILL_DISPLACEMENT = 3;
 const GAME_OVER_SETTLED_ALL_MS = 2000;
 const GAME_OVER_CROSSING_LIMIT_MS = 5000;
+/** Colliders reach this far beyond the artwork, so a logo only looks over the line past this overlap. */
+const COLLIDER_PADDING = 2;
+/** Before the game ends, drops pause until the whole pile has been at rest this long… */
+const FINAL_CHECK_REST_MS = 1000;
+/** …or, for a pile that never stops jittering, until this much time has passed. */
+const FINAL_CHECK_LIMIT_MS = 10000;
 
 interface PieceMeta {
   level: number;
@@ -135,6 +141,8 @@ export class LogoGame {
   /** Pointers currently pressed on the game, oldest first; the newest one aims. */
   private pointers: number[] = [];
   private allSettledSince: number | null = null;
+  /** Set while drops are paused to see whether a piece over the line comes back down on its own. */
+  private finalCheckSince: number | null = null;
 
   constructor(canvas: HTMLCanvasElement, assets: LoadedAssets, selection: AssetSelection, callbacks: Callbacks) {
     this.canvas = canvas;
@@ -389,13 +397,14 @@ export class LogoGame {
 
   /** The previous drop no longer blocks once it has fallen clear of the spawn point. */
   private canDrop() {
+    if (this.finalCheckSince !== null) return false;
     if (!this.activeDrop) return true;
     return this.activeDrop.bounds.min.y > SPAWN_Y + this.spawnExtent(this.currentLevel) + SPAWN_CLEARANCE;
   }
 
   /** Drop now if possible; otherwise queue the click (up to a few) and drop as soon as the spawn point is clear. */
   private requestDrop() {
-    if (this.gameOver || this.paused) return;
+    if (this.gameOver || this.paused || this.finalCheckSince !== null) return;
     if (!this.queuedDrops.length && this.canDrop()) this.drop(this.currentX);
     else if (this.queuedDrops.length < MAX_QUEUED_DROPS) this.queuedDrops.push(this.currentX);
   }
@@ -570,10 +579,14 @@ export class LogoGame {
       } else piece.game.stillSince = null;
       piece.game.settled = piece.game.stillSince !== null && this.gameTime - piece.game.stillSince >= 300;
       if (!piece.game.settled) allSettled = false;
-      if (piece.bounds.min.y < LIMIT_Y) piece.game.crossingSince ??= this.gameTime;
+      if (piece.bounds.min.y < LIMIT_Y - COLLIDER_PADDING) piece.game.crossingSince ??= this.gameTime;
       else piece.game.crossingSince = null;
     }
     this.allSettledSince = allSettled ? this.allSettledSince ?? this.gameTime : null;
+    if (this.finalCheckSince !== null) {
+      this.finishFinalCheck(this.finalCheckSince);
+      return;
+    }
     for (const piece of this.pieces) {
       if (this.gameTime - piece.game.bornAt < 1200) continue;
       if (piece.game.crossingSince === null) continue;
@@ -582,10 +595,23 @@ export class LogoGame {
       const confirmedStuck = crossingFor >= GAME_OVER_STILL_MS && stillFor >= GAME_OVER_STILL_MS;
       const settledHold = this.allSettledSince !== null && this.gameTime - this.allSettledSince >= GAME_OVER_SETTLED_ALL_MS && crossingFor >= GAME_OVER_STILL_MS;
       if (confirmedStuck || settledHold || crossingFor >= GAME_OVER_CROSSING_LIMIT_MS) {
-        this.endGame(piece);
+        this.finalCheckSince = this.gameTime;
+        this.queuedDrops.length = 0;
         return;
       }
     }
+  }
+
+  /** Ends the game if a piece is still over the line once the pile is at rest; resumes play if none is. */
+  private finishFinalCheck(since: number) {
+    const crossing = [...this.pieces].filter(piece => piece.game.crossingSince !== null);
+    if (!crossing.length) {
+      this.finalCheckSince = null;
+      return;
+    }
+    const atRest = this.allSettledSince !== null && this.gameTime - this.allSettledSince >= FINAL_CHECK_REST_MS;
+    if (!atRest && this.gameTime - since < FINAL_CHECK_LIMIT_MS) return;
+    this.endGame(crossing.reduce((highest, piece) => piece.bounds.min.y < highest.bounds.min.y ? piece : highest));
   }
 
   private endGame(piece: GameBody) {
@@ -726,18 +752,23 @@ export class LogoGame {
         context.restore();
       }
     }
-    if (this.failedPiece) {
-      const { min, max } = this.failedPiece.bounds;
+    if (this.finalCheckSince !== null) {
       context.save();
       context.strokeStyle = '#e5484d';
-      context.fillStyle = 'rgba(229, 72, 77, .08)';
       context.lineWidth = 2;
       context.setLineDash([5, 4]);
       context.beginPath();
       context.moveTo(0, LIMIT_Y);
       context.lineTo(WIDTH, LIMIT_Y);
       context.stroke();
-      context.setLineDash([]);
+      context.restore();
+    }
+    if (this.failedPiece) {
+      const { min, max } = this.failedPiece.bounds;
+      context.save();
+      context.strokeStyle = '#e5484d';
+      context.fillStyle = 'rgba(229, 72, 77, .08)';
+      context.lineWidth = 2;
       context.fillRect(min.x - 3, min.y - 3, max.x - min.x + 6, max.y - min.y + 6);
       context.strokeRect(min.x - 3, min.y - 3, max.x - min.x + 6, max.y - min.y + 6);
       context.restore();
@@ -842,6 +873,7 @@ export class LogoGame {
     this.failedPiece = null;
     this.accumulator = 0;
     this.allSettledSince = null;
+    this.finalCheckSince = null;
     this.currentLevel = this.randomLevel();
     this.nextLevel = this.randomLevel();
     try { localStorage.removeItem(SAVE_KEY); } catch { /* Storage is optional. */ }

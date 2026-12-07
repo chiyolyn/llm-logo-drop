@@ -13,7 +13,7 @@ Each logo collides using its real outline instead of a circle. Pieces tip, wedge
 - **12-level merge chain**: HY → Ant Ling → MiniMax → Qwen → Meta → Grok → DeepSeek → Z.ai → Kimi → OpenAI → Gemini → Claude
 - **Irregular colliders**: every logo is a compound Matter.js body built offline from its outline, with cavities sealed and coverage checked by script
 - **Fixed-step physics**: 60 Hz with 2 substeps, so thin spikes don't tunnel through other pieces
-- **Fair game over**: a piece above the line only ends the game once it is confirmed stuck, after a bounded grace period
+- **Fair game over**: when a piece stays above the line, drops pause until the pile comes to rest (10 s at most); the game only ends if a piece is still over the line
 - **Custom chain order**: drag the evolution chain into any order; it is saved per variant
 - **Two skins**: line art and watercolor
 - **4 languages**: English, 繁體中文, 简体中文 and 日本語, chosen from your system language
