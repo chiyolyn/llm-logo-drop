@@ -1,5 +1,6 @@
 import selection from '../asset-selection.json';
 import { loadAssets } from './assets';
+import Sortable from 'sortablejs';
 import { LogoGame } from './game';
 import type { AssetSelection, GameSnapshot, SelectionItem } from './types';
 import { applyLanguage, bindLanguage, t } from './i18n';
@@ -84,7 +85,6 @@ confirmDialog.addEventListener('click', event => {
   if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) confirmDialog.close('cancel');
 });
 
-let onChainReorder: ((chain: SelectionItem[]) => void) | undefined;
 let chainEditing = false;
 let editChain: SelectionItem[] = [];
 const chainEditButton = byId<HTMLButtonElement>('chain-edit');
@@ -102,77 +102,8 @@ function updateChainActions() {
   chainCancelButton.hidden = !chainEditing;
   chainNote.textContent = t(chainEditing ? 'chainEditHint' : 'chainViewHint');
   chainElement.classList.toggle('is-editing', chainEditing);
-}
-
-let chainDrag: {
-  pointerId: number;
-  providerId: string;
-  startX: number;
-  startY: number;
-  moved: boolean;
-  insertIndex: number;
-  ghost: HTMLElement;
-  offsetX: number;
-  offsetY: number;
-  currentX: number;
-  currentY: number;
-  frame: number | null;
-} | null = null;
-
-function moveChainGhost(event: PointerEvent) {
-  const drag = chainDrag;
-  if (!drag) return;
-  drag.currentX = event.clientX;
-  drag.currentY = event.clientY;
-  if (drag.frame !== null) return;
-  drag.frame = requestAnimationFrame(() => {
-    drag.frame = null;
-    const x = drag.currentX - drag.offsetX;
-    const y = drag.currentY - drag.offsetY;
-    drag.ghost.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.06)`;
-  });
-}
-
-function clearChainDrag(resetOrder = false) {
-  if (chainDrag?.frame !== null && chainDrag?.frame !== undefined) cancelAnimationFrame(chainDrag.frame);
-  chainDrag?.ghost.remove();
-  chainDrag = null;
-  chainElement.querySelectorAll<HTMLElement>('.chain-item').forEach(element => {
-    element.classList.remove('is-dragging', 'is-drag-target');
-    if (resetOrder) element.style.order = '';
-  });
-}
-
-function captureChainPositions() {
-  const positions = new Map<string, DOMRect>();
-  chainElement.querySelectorAll<HTMLElement>('.chain-item').forEach(element => {
-    positions.set(element.dataset.providerId!, element.getBoundingClientRect());
-  });
-  return positions;
-}
-
-const chainAnimations = new WeakMap<HTMLElement, Animation>();
-
-function animateChainReorder(positions: Map<string, DOMRect>, exceptProviderId?: string) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  chainElement.querySelectorAll<HTMLElement>('.chain-item').forEach(element => {
-    if (element.dataset.providerId === exceptProviderId) return;
-    const before = positions.get(element.dataset.providerId!);
-    if (!before) return;
-    const after = element.getBoundingClientRect();
-    const x = before.left - after.left;
-    const y = before.top - after.top;
-    if (!x && !y) return;
-    chainAnimations.get(element)?.cancel();
-    const animation = element.animate([
-      { transform: `translate(${x}px, ${y}px)` },
-      { transform: 'translate(0, 0)' },
-    ], { duration: 240, easing: 'cubic-bezier(.22, 1, .36, 1)' });
-    chainAnimations.set(element, animation);
-    animation.addEventListener('finish', () => {
-      if (chainAnimations.get(element) === animation) chainAnimations.delete(element);
-    }, { once: true });
-  });
+  chainSortable ??= setupChainSortable();
+  chainSortable.option('disabled', !chainEditing);
 }
 
 function updateChainMetadata(chain: SelectionItem[]) {
@@ -197,27 +128,55 @@ function renderDebugChain(chain: SelectionItem[]) {
   }));
 }
 
-function getChainInsertionIndex(clientX: number, clientY: number, source: HTMLElement) {
-  const candidates = [...chainElement.querySelectorAll<HTMLElement>('.chain-item')].filter(element => element !== source);
-  if (!candidates.length) return 0;
-  for (let index = 0; index < candidates.length; index += 1) {
-    const bounds = candidates[index].getBoundingClientRect();
-    if (clientY < bounds.top) return index;
-    if (clientY <= bounds.bottom && clientX < bounds.left + bounds.width / 2) return index;
-  }
-  return candidates.length;
+let chainDragging = false;
+let chainSortable: Sortable | undefined;
+
+/** Current visual order of the chain icons, as edited by SortableJS. */
+function readChainOrderFromDom() {
+  const byId = new Map(editChain.map(item => [item.provider_id, item]));
+  return [...chainElement.querySelectorAll<HTMLElement>('.chain-item')]
+    .map(element => byId.get(element.dataset.providerId!))
+    .filter((item): item is SelectionItem => !!item);
 }
 
-function previewChainReorder(source: HTMLElement, insertIndex: number) {
-  const positions = captureChainPositions();
-  const candidates = [...chainElement.querySelectorAll<HTMLElement>('.chain-item')].filter(element => element !== source);
-  const movedItem = editChain.find(item => item.provider_id === source.dataset.providerId)!;
-  editChain = editChain.filter(item => item.provider_id !== movedItem.provider_id);
-  editChain.splice(insertIndex, 0, movedItem);
-  candidates.forEach((element, index) => { element.style.order = String(index); });
-  source.style.order = String(insertIndex);
-  animateChainReorder(positions, source.dataset.providerId);
-  updateChainMetadata(editChain);
+function setupChainSortable() {
+  return Sortable.create(chainElement, {
+    disabled: true,
+    draggable: '.chain-item',
+    animation: 180,
+    easing: 'cubic-bezier(.22, 1, .36, 1)',
+    // Custom fallback ghost behaves the same on desktop and iOS Safari, and never triggers native drag images.
+    forceFallback: true,
+    // Ghost lives on <body> (unscaled), so pointer deltas map 1:1; its start position is corrected in onStart.
+    fallbackOnBody: true,
+    fallbackTolerance: 4,
+    ghostClass: 'is-drag-placeholder',
+    chosenClass: 'is-chosen',
+    dragClass: 'chain-drag-ghost',
+    onStart: event => {
+      chainDragging = true;
+      // SortableJS misplaces the ghost when an ancestor is scaled (.game-layout uses scale(1.05) on wide screens):
+      // pin it over the grabbed icon's on-screen rect so it starts exactly under the pointer.
+      const ghost = document.querySelector<HTMLElement>('.chain-drag-ghost');
+      if (!ghost) return;
+      const bounds = event.item.getBoundingClientRect();
+      Object.assign(ghost.style, {
+        left: `${bounds.left}px`, top: `${bounds.top}px`, width: `${bounds.width}px`, height: `${bounds.height}px`,
+      });
+    },
+    onChange: event => {
+      updateChainMetadata(readChainOrderFromDom());
+      const ghost = document.querySelector<HTMLElement>('.chain-drag-ghost');
+      if (ghost) ghost.dataset.level = event.item.dataset.level;
+    },
+    onEnd: () => {
+      chainDragging = false;
+      editChain = readChainOrderFromDom();
+      // The DOM already shows the new order; record it so the next render does not rebuild the icons.
+      chainKey = chainOrderKey(editChain);
+      updateChainMetadata(editChain);
+    },
+  });
 }
 
 function renderChain(_snapshot: GameSnapshot, chain: SelectionItem[]) {
@@ -236,67 +195,6 @@ function renderChain(_snapshot: GameSnapshot, chain: SelectionItem[]) {
       image.alt = item.name;
       image.draggable = false;
       element.append(image);
-      element.addEventListener('pointerdown', event => {
-        if (!chainEditing || event.button !== 0) return;
-        event.preventDefault();
-        const bounds = element.getBoundingClientRect();
-        const ghost = element.cloneNode(true) as HTMLElement;
-        ghost.classList.add('chain-drag-ghost');
-        ghost.style.width = `${bounds.width}px`;
-        ghost.style.height = `${bounds.height}px`;
-        document.body.append(ghost);
-        chainDrag = {
-          pointerId: event.pointerId,
-          providerId: item.provider_id,
-          startX: event.clientX,
-          startY: event.clientY,
-          moved: false,
-          insertIndex: chain.findIndex(entry => entry.provider_id === item.provider_id),
-          ghost,
-          offsetX: event.clientX - bounds.left,
-          offsetY: event.clientY - bounds.top,
-          currentX: event.clientX,
-          currentY: event.clientY,
-          frame: null,
-        };
-        moveChainGhost(event);
-        element.setPointerCapture(event.pointerId);
-      });
-      element.addEventListener('pointermove', event => {
-        const drag = chainDrag;
-        if (!drag || drag.pointerId !== event.pointerId) return;
-        if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 5) return;
-        if (!drag.moved) {
-          drag.moved = true;
-          drag.ghost.classList.add('is-visible');
-          element.classList.add('is-dragging');
-        }
-        event.preventDefault();
-        moveChainGhost(event);
-        const insertIndex = getChainInsertionIndex(event.clientX, event.clientY, element);
-        if (insertIndex !== drag.insertIndex) {
-          previewChainReorder(element, insertIndex);
-          drag.insertIndex = insertIndex;
-        }
-      });
-      element.addEventListener('pointerup', event => {
-        const drag = chainDrag;
-        if (!drag || drag.pointerId !== event.pointerId) return;
-        const fromIndex = chain.findIndex(entry => entry.provider_id === drag.providerId);
-        const toIndex = drag.insertIndex;
-        const moved = drag.moved;
-        if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId);
-        clearChainDrag();
-        if (!moved || fromIndex < 0 || fromIndex === toIndex) return;
-        const reordered = chain.filter(entry => entry.provider_id !== drag.providerId);
-        reordered.splice(toIndex, 0, chain[fromIndex]);
-        onChainReorder?.(reordered);
-      });
-      element.addEventListener('pointercancel', () => {
-        const originalOrder = [...chain];
-        clearChainDrag(true);
-        onChainReorder?.(originalOrder);
-      });
       element.addEventListener('dragstart', event => event.preventDefault());
       return element;
     }));
@@ -325,7 +223,7 @@ async function start() {
       gameOver.hidden = !snapshot.gameOver;
       byId('final-score').textContent = snapshot.score.toLocaleString();
       byId('final-level').textContent = String(snapshot.highestLevel + 1);
-      if (!chainDrag) renderChain(snapshot, chainEditing ? editChain : chain);
+      if (!chainDragging) renderChain(snapshot, chainEditing ? editChain : chain);
       updateChainActions();
     };
     game = new LogoGame(byId<HTMLCanvasElement>('game-canvas'), assets, selection as AssetSelection, {
@@ -352,13 +250,6 @@ async function start() {
         return true;
       },
     });
-    onChainReorder = reordered => {
-      if (!chainEditing || !lastSnapshot) return;
-      const positions = captureChainPositions();
-      editChain = reordered;
-      renderChain(lastSnapshot, editChain);
-      animateChainReorder(positions);
-    };
     chainEditButton.addEventListener('click', () => {
       if (!lastSnapshot) return;
       if (!chainEditing) {
@@ -384,7 +275,7 @@ async function start() {
     const cancelChainEdit = () => {
       if (!lastSnapshot) return;
       chainEditing = false;
-      clearChainDrag(true);
+      chainKey = ''; // drop any order SortableJS left in the DOM
       renderChain(lastSnapshot, lastChain);
       updateChainActions();
     };

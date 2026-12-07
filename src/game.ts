@@ -1,14 +1,24 @@
-import { Bodies, Body, Common, Composite, Engine, Events, Vertices } from 'matter-js';
+import { Bodies, Body, Collision, Common, Composite, Engine, Events, Vertices } from 'matter-js';
 import type { Body as MatterBody } from 'matter-js';
 import decomp from 'poly-decomp';
 import type { AssetSelection, ColliderAsset, GameSnapshot, LoadedAssets, SelectionItem } from './types';
 import { t } from './i18n';
+import { PerfMeter } from './perf';
 
 const WIDTH = 330;
 const HEIGHT = 480;
 const WALL_INSET = 9;
 const LIMIT_Y = 66;
 const STEP = 1000 / 60;
+const SPAWN_Y = 56;
+const SPAWN_CLEARANCE = 2;
+const MAX_QUEUED_DROPS = 3;
+/** A smaller piece counts as embedded when its centre is inside a larger piece or it overlaps by this fraction of its radius. */
+const EMBED_DEPTH_RATIO = 0.35;
+const EMBED_HOLD_MS = 250;
+const EJECT_STEP = 2;
+const EJECT_MAX_STEPS = 120;
+const NO_DROP_TARGETS = 'button, a, input, select, textarea, label, dialog, .chain-panel, .game-over, .top-controls';
 const STORAGE_VARIANT = document.documentElement.dataset.gameVariant;
 const SAVE_KEY = STORAGE_VARIANT ? `llm-logo-drop-save-${STORAGE_VARIANT}-v2` : 'llm-logo-drop-save-v2';
 const BEST_KEY = STORAGE_VARIANT ? `llm-logo-drop-best-${STORAGE_VARIANT}` : 'llm-logo-drop-best';
@@ -90,8 +100,11 @@ export class LogoGame {
   private nextLevel = 0;
   private currentX = WIDTH / 2;
   private activeDrop: GameBody | null = null;
+  private queuedDrops = 0;
   private pendingMerges: [GameBody, GameBody][] = [];
   private readonly trappedContacts = new Map<string, { since: number; releasedAt: number | null }>();
+  private readonly embeddedSince = new Map<string, number>();
+  private readonly perf = PerfMeter.fromUrl();
   private score = 0;
   private best = 0;
   private drops = 0;
@@ -187,32 +200,47 @@ export class LogoGame {
     Events.on(this.engine, 'collisionStart', event => handleCollisions(event, true));
     Events.on(this.engine, 'collisionActive', event => handleCollisions(event, false));
 
-    this.canvas.addEventListener('pointermove', event => {
-      if (!this.gameOver && !this.paused) this.currentX = this.clampX(this.toWorldX(event.clientX));
-    });
-    this.canvas.addEventListener('pointerdown', event => {
+    // Mouse aims and drops from anywhere in the window; touch stays on the canvas so
+    // page scrolling and chain dragging on mobile keep working.
+    const acceptsPointer = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') {
+        if (document.querySelector('dialog[open]')) return false;
+        return !(event.target instanceof Element && event.target.closest(NO_DROP_TARGETS));
+      }
+      return event.target === this.canvas;
+    };
+    window.addEventListener('pointermove', event => {
       if (this.gameOver || this.paused) return;
-      this.canvas.focus();
+      if (event.pointerId !== this.pointerId && !acceptsPointer(event)) return;
+      this.currentX = this.clampX(this.toWorldX(event.clientX));
+    });
+    window.addEventListener('pointerdown', event => {
+      if (this.gameOver || this.paused || event.button !== 0 || !acceptsPointer(event)) return;
+      this.canvas.focus({ preventScroll: true });
       this.unlockAudio();
       this.currentX = this.clampX(this.toWorldX(event.clientX));
       this.pointerId = event.pointerId;
-      this.canvas.setPointerCapture(event.pointerId);
+      if (event.target === this.canvas) this.canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
     });
-    this.canvas.addEventListener('pointerup', event => {
+    window.addEventListener('pointerup', event => {
       if (event.pointerId !== this.pointerId) return;
       this.pointerId = null;
       this.currentX = this.clampX(this.toWorldX(event.clientX));
-      this.drop();
+      this.requestDrop();
     });
-    this.canvas.addEventListener('pointercancel', () => { this.pointerId = null; });
+    window.addEventListener('pointercancel', event => {
+      if (event.pointerId === this.pointerId) this.pointerId = null;
+    });
     window.addEventListener('keydown', event => {
       if (event.target instanceof HTMLElement && event.target.closest('button, input, select, textarea')) return;
       if (event.key === 'ArrowLeft') this.currentX = this.clampX(this.currentX - 12);
       else if (event.key === 'ArrowRight') this.currentX = this.clampX(this.currentX + 12);
       else if (event.key === ' ' || event.key === 'ArrowDown') {
-        this.unlockAudio();
-        this.drop();
+        if (!event.repeat) {
+          this.unlockAudio();
+          this.requestDrop();
+        }
       } else if (event.key.toLowerCase() === 'h' && this.debugEnabled) this.debug = !this.debug;
       else if (event.key.toLowerCase() === 'r') this.callbacks.onRequestRestart();
       else return;
@@ -317,10 +345,33 @@ export class LogoGame {
     return body;
   }
 
+  /** Distance from a freshly spawned piece's centre to its lowest point. */
+  private spawnExtent(level: number) {
+    const asset = this.assets.colliders.get(this.chain[level]?.provider_id);
+    const maxY = asset ? Math.max(...asset.parts.flat().map(([, py]) => Math.abs(py))) : 1;
+    return maxY * RADII[level];
+  }
+
+  /** The previous drop no longer blocks once it has fallen clear of the spawn point. */
+  private canDrop() {
+    if (!this.activeDrop) return true;
+    return this.activeDrop.bounds.min.y > SPAWN_Y + this.spawnExtent(this.currentLevel) + SPAWN_CLEARANCE;
+  }
+
+  /** Drop now if possible; otherwise queue the click (up to a few) and drop as soon as the spawn point is clear. */
+  private requestDrop() {
+    if (this.gameOver || this.paused) return;
+    if (!this.queuedDrops && this.canDrop()) this.drop();
+    else this.queuedDrops = Math.min(this.queuedDrops + 1, MAX_QUEUED_DROPS);
+  }
+
   private drop() {
-    if (this.gameOver || this.paused || this.activeDrop) return;
-    if (this.callbacks.onDropBlocked?.()) return;
-    const piece = this.createPiece(this.currentLevel, this.clampX(this.currentX) + (Math.random() - 0.5) * 0.01, 56);
+    if (this.gameOver || this.paused || !this.canDrop()) return;
+    if (this.callbacks.onDropBlocked?.()) {
+      this.queuedDrops = 0;
+      return;
+    }
+    const piece = this.createPiece(this.currentLevel, this.clampX(this.currentX) + (Math.random() - 0.5) * 0.01, SPAWN_Y);
     Body.setAngularVelocity(piece, (Math.random() - 0.5) * 0.08);
     piece.game.settled = false;
     this.activeDrop = piece;
@@ -329,6 +380,7 @@ export class LogoGame {
     this.currentLevel = this.nextLevel;
     this.nextLevel = this.randomLevel();
     this.playSound('drop', 0);
+    this.canvas.dispatchEvent(new CustomEvent('logodrop'));
     this.save();
     this.callbacks.onUpdate(this.snapshot(), this.chain);
   }
@@ -391,6 +443,71 @@ export class LogoGame {
     }
   }
 
+  /**
+   * Matter.js can let a small piece sink deep into (or fully inside) a larger compound body, e.g. when a merge
+   * spawns a big piece on top of a small one or in crowded stacks; the solver then never pushes it back out.
+   * When that persists, move the small piece out along the line away from the larger piece's centre (or straight
+   * up if that would leave the beaker) until the two no longer overlap.
+   */
+  private ejectEmbeddedPieces() {
+    const contacts = new Map<string, { small: GameBody; big: GameBody; depth: number }>();
+    for (const pair of this.engine.pairs.list) {
+      if (!pair.isActive) continue;
+      const a = pair.bodyA.parent as GameBody;
+      const b = pair.bodyB.parent as GameBody;
+      if (!a.game || !b.game || a === b) continue;
+      const [small, big] = a.game.level <= b.game.level ? [a, b] : [b, a];
+      const key = `${small.id}:${big.id}`;
+      const entry = contacts.get(key);
+      if (entry) entry.depth = Math.max(entry.depth, pair.collision.depth);
+      else contacts.set(key, { small, big, depth: pair.collision.depth });
+    }
+    for (const [key, { small, big, depth }] of contacts) {
+      const inside = this.solidParts(big).some(part => Vertices.contains(part.vertices, small.position));
+      if (!inside && depth < EMBED_DEPTH_RATIO * RADII[small.game.level]) {
+        contacts.delete(key);
+        continue;
+      }
+      const since = this.embeddedSince.get(key) ?? this.gameTime;
+      this.embeddedSince.set(key, since);
+      if (this.gameTime - since < EMBED_HOLD_MS) continue;
+      this.ejectPiece(small, big);
+      this.embeddedSince.delete(key);
+    }
+    for (const key of [...this.embeddedSince.keys()]) {
+      if (!contacts.has(key)) this.embeddedSince.delete(key);
+    }
+  }
+
+  private solidParts(body: MatterBody) {
+    return body.parts.length > 1 ? body.parts.slice(1) : body.parts;
+  }
+
+  private overlaps(a: MatterBody, b: MatterBody) {
+    return this.solidParts(a).some(partA => this.solidParts(b).some(partB => Collision.collides(partA, partB)));
+  }
+
+  private ejectPiece(small: GameBody, big: GameBody) {
+    // Bias the escape direction upwards so the piece pops out on top rather than into the pile below.
+    let dx = small.position.x - big.position.x;
+    let dy = small.position.y - big.position.y - 0.5 * RADII[big.game.level];
+    const length = Math.hypot(dx, dy) || 1;
+    dx /= length;
+    dy /= length;
+    const start = { x: small.position.x, y: small.position.y };
+    const halfWidth = 0.5 * RADII[small.game.level];
+    for (const direction of [{ x: dx, y: dy }, { x: 0, y: -1 }]) {
+      Body.setPosition(small, start);
+      for (let i = 0; i < EJECT_MAX_STEPS && this.overlaps(small, big); i += 1) {
+        Body.translate(small, { x: direction.x * EJECT_STEP, y: direction.y * EJECT_STEP });
+      }
+      const insideBeaker = small.position.x > WALL_INSET + halfWidth && small.position.x < WIDTH - WALL_INSET - halfWidth;
+      if (insideBeaker && !this.overlaps(small, big)) break;
+    }
+    Body.setVelocity(small, { x: big.velocity.x, y: Math.min(big.velocity.y, 0) });
+    Body.setAngularVelocity(small, 0);
+  }
+
   private addScore(points: number) {
     this.score += points;
     if (this.score > this.best) {
@@ -441,6 +558,7 @@ export class LogoGame {
     this.gameOver = true;
     this.failedPiece = piece;
     this.activeDrop = null;
+    this.queuedDrops = 0;
     const item = this.chain[piece.game.level];
     this.gameOverReason = t('gameOverReason', {
       name: item.name,
@@ -465,13 +583,21 @@ export class LogoGame {
     if (!this.previousFrame) this.previousFrame = time;
     const elapsed = Math.min(time - this.previousFrame, 100);
     this.previousFrame = time;
+    const physicsStart = performance.now();
+    let steps = 0;
     if (!this.gameOver && !this.paused) {
       this.accumulator += elapsed;
       while (this.accumulator >= STEP) {
+        steps += 1;
         this.gameTime += STEP;
         for (let substep = 0; substep < SUBSTEPS; substep += 1) Engine.update(this.engine, STEP / SUBSTEPS);
         this.releaseTrappedContacts();
+        this.ejectEmbeddedPieces();
         if (this.activeDrop && this.gameTime - this.activeDrop.game.bornAt >= 3000) this.activeDrop = null;
+        if (this.queuedDrops && this.canDrop()) {
+          this.queuedDrops -= 1;
+          this.drop();
+        }
         this.processMerges();
         this.accumulator -= STEP;
       }
@@ -479,7 +605,9 @@ export class LogoGame {
     }
     for (const particle of this.particles) particle.age += elapsed;
     while (this.particles.length && this.particles[0].age > 350) this.particles.shift();
+    const renderStart = performance.now();
     this.render();
+    this.perf?.frame(time, renderStart - physicsStart, steps, performance.now() - renderStart, this.pieces.size);
     if (!this.gameOver && this.drops > 0 && time - this.previousSave >= 500) {
       this.save();
       this.previousSave = time;
@@ -522,7 +650,7 @@ export class LogoGame {
     const context = this.context;
     context.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     context.clearRect(0, 0, WIDTH, HEIGHT);
-    const showAim = !this.gameOver && !this.paused && !this.activeDrop;
+    const showAim = !this.gameOver && !this.paused && this.canDrop();
     const x = this.clampX(this.currentX);
     this.callbacks.onAim?.(x);
     if (showAim) {
@@ -651,8 +779,10 @@ export class LogoGame {
     for (const piece of [...this.pieces]) this.removePiece(piece);
     this.pendingMerges = [];
     this.trappedContacts.clear();
+    this.embeddedSince.clear();
     this.particles.length = 0;
     this.activeDrop = null;
+    this.queuedDrops = 0;
     this.score = 0;
     this.drops = 0;
     this.highestLevel = 0;
