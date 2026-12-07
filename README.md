@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-A physics merge game played with LLM logos. Drop logos into a beaker. When two identical logos touch, they merge into the next one up the chain. Keep the stack below the line and try to reach Claude.
+A physics merge game played with LLM logos. Drop logos into a beaker. When two identical logos touch, they merge into the next one up the chain. Don't let anything spill out of the beaker, and try to reach Claude.
 
 Each logo collides using its real outline instead of a circle. Pieces tip, wedge into gaps and lever each other apart, and a merge can set off a chain reaction.
 
@@ -13,7 +13,7 @@ Each logo collides using its real outline instead of a circle. Pieces tip, wedge
 - **12-level merge chain**: HY → Ant Ling → MiniMax → Qwen → Meta → Grok → DeepSeek → Z.ai → Kimi → OpenAI → Gemini → Claude
 - **Irregular colliders**: every logo is a compound Matter.js body built offline from its outline, with cavities sealed and coverage checked by script
 - **Fixed-step physics**: 60 Hz with 2 substeps, so thin spikes don't tunnel through other pieces
-- **Fair game over**: when a piece stays above the line, drops pause until the pile comes to rest (10 s at most); the game only ends if a piece is still over the line
+- **Spill to lose**: there is no height line; the run ends only when a logo actually rolls out over the rim
 - **Custom chain order**: drag the evolution chain into any order; it is saved per variant
 - **Two skins**: line art and watercolor
 - **4 languages**: English, 繁體中文, 简体中文 and 日本語, chosen from your system language

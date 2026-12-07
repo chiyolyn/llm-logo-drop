@@ -272,7 +272,7 @@ async function start() {
         });
       },
       onAim: x => {
-        byId('drop-nozzle').style.setProperty('--nozzle-x', `${x / 330 * 100}%`);
+        document.getElementById('drop-nozzle')?.style.setProperty('--nozzle-x', `${x / 330 * 100}%`);
       },
       onDropBlocked: () => {
         if (!chainEditing) return false;
