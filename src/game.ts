@@ -9,9 +9,28 @@ import { PerfMeter } from './perf';
 const WIDTH = 330;
 const HEIGHT = 480;
 const WALL_INSET = 9;
-const LIMIT_Y = 66;
+/**
+ * The canvas reaches past the beaker so pieces piling over the rim, or spilling out, stay visible.
+ * World coordinates are unchanged: the beaker's inside still spans 0..WIDTH × 0..HEIGHT.
+ */
+const VIEW_LEFT = -66;
+/** Space above the rim (a quarter of the beaker's height) where the next piece is held before it drops. */
+const VIEW_TOP = -120;
+const VIEW_WIDTH = WIDTH - 2 * VIEW_LEFT;
+const VIEW_HEIGHT = HEIGHT - VIEW_TOP;
+/** The glass wall between WALL_INSET (inside) and RIM_OUTSIDE; a piece whose centre passes beyond it has spilled. */
+const RIM_OUTSIDE = -6;
 const STEP = 1000 / 60;
-const SPAWN_Y = 56;
+/** New pieces are held, and dropped, above the rim: here, or higher when the pile below reaches up. */
+const SPAWN_Y = -40;
+/** Space kept between the held piece and the top of the pile under it. */
+const HOLD_CLEARANCE = 6;
+/** How long the pile may fill the whole space above the beaker before the run ends. */
+const HOLD_FULL_MS = 1000;
+/** Tweezer release: snap open, then spring back with a small overshoot. */
+const TWEEZER_OPEN_MS = 70;
+const TWEEZER_SETTLE_MS = 330;
+const TWEEZER_OPEN_WIDTH = 11;
 const SPAWN_CLEARANCE = 2;
 const MAX_QUEUED_DROPS = 3;
 /** A smaller piece counts as embedded when its centre is inside a larger piece or it overlaps by this fraction of its radius. */
@@ -23,33 +42,19 @@ const EJECT_DIRECTIONS = 8;
 const EJECT_DISTANCE_COST = 0.25;
 const NO_DROP_TARGETS = 'button, a, input, select, textarea, label, dialog, .chain-panel, .game-over, .top-controls';
 const STORAGE_VARIANT = document.documentElement.dataset.gameVariant;
+const USE_TWEEZERS = STORAGE_VARIANT === 'clamp';
 const SAVE_KEY = STORAGE_VARIANT ? `llm-logo-drop-save-${STORAGE_VARIANT}-v2` : 'llm-logo-drop-save-v2';
 const BEST_KEY = STORAGE_VARIANT ? `llm-logo-drop-best-${STORAGE_VARIANT}` : 'llm-logo-drop-best';
 const SETTINGS_KEY = STORAGE_VARIANT ? `llm-logo-drop-settings-${STORAGE_VARIANT}` : 'llm-logo-drop-settings';
 const ORDER_KEY = STORAGE_VARIANT ? `llm-logo-drop-order-${STORAGE_VARIANT}` : 'llm-logo-drop-order';
 const RADII = [12.2, 16.1, 22.4, 26.3, 33.2, 41.9, 48.3, 59.1, 66.2, 81, 96, 112];
 const SUBSTEPS = 2;
-const GAME_OVER_STILL_MS = 1500;
-const GAME_OVER_STILL_DISPLACEMENT = 3;
-const GAME_OVER_SETTLED_ALL_MS = 2000;
-const GAME_OVER_CROSSING_LIMIT_MS = 5000;
-/** Colliders reach this far beyond the artwork, so a logo only looks over the line past this overlap. */
-const COLLIDER_PADDING = 2;
-/** Before the game ends, drops pause until the whole pile has been at rest this long… */
-const FINAL_CHECK_REST_MS = 1000;
-/** …or, for a pile that never stops jittering, until this much time has passed. */
-const FINAL_CHECK_LIMIT_MS = 10000;
 
 interface PieceMeta {
   level: number;
   assetId: string;
   bornAt: number;
   merged: boolean;
-  settled: boolean;
-  stillSince: number | null;
-  stillX: number;
-  stillY: number;
-  crossingSince: number | null;
 }
 
 type GameBody = MatterBody & { game: PieceMeta };
@@ -112,6 +117,13 @@ export class LogoGame {
   private nextLevel = 0;
   private currentX = WIDTH / 2;
   private activeDrop: GameBody | null = null;
+  /** Half the gap between the tweezer tips at rest; eased toward the held piece's width. */
+  private tweezerGap = 20;
+  /** performance.now() of the last release, for the open-and-spring-back animation. */
+  private tweezerReleasedAt = -Infinity;
+  /** Height the next piece is held and dropped at; rises above SPAWN_Y when the pile below reaches up. */
+  private holdY = SPAWN_Y;
+  private holdFullSince: number | null = null;
   /** Aim positions of clicks waiting for the spawn point to clear, oldest first. */
   private readonly queuedDrops: number[] = [];
   private pendingMerges: [GameBody, GameBody][] = [];
@@ -142,9 +154,6 @@ export class LogoGame {
   private scale = 1;
   /** Pointers currently pressed on the game, oldest first; the newest one aims. */
   private pointers: number[] = [];
-  private allSettledSince: number | null = null;
-  /** Set while drops are paused to see whether a piece over the line comes back down on its own. */
-  private finalCheckSince: number | null = null;
 
   constructor(canvas: HTMLCanvasElement, assets: LoadedAssets, selection: AssetSelection, callbacks: Callbacks) {
     this.canvas = canvas;
@@ -193,10 +202,27 @@ export class LogoGame {
     this.engine.gravity.y = 1;
     this.engine.enableSleeping = false;
     const wallOptions = { isStatic: true, friction: 0.2 / 6, frictionStatic: 0, restitution: 0 };
+    // The side walls end at the rim, with a thin top and a sloped outer face, so a piece pushed over the rim
+    // tips off instead of resting on top of the glass.
+    const wall = (inner: number, outer: number) => {
+      const outward = Math.sign(outer - inner);
+      const far = inner + outward * 200;
+      const vertices = [
+        { x: inner, y: 0 }, { x: outer, y: 0 }, { x: far, y: 200 },
+        { x: far, y: HEIGHT + 200 }, { x: inner, y: HEIGHT + 200 },
+      ];
+      return Bodies.fromVertices(0, 0, [vertices], wallOptions);
+    };
+    const walls = [wall(WALL_INSET, RIM_OUTSIDE), wall(WIDTH - WALL_INSET, WIDTH - RIM_OUTSIDE)];
+    // fromVertices recentres the shape on its centre of mass; move it back to where the vertices say.
+    for (const [index, body] of walls.entries()) {
+      const inner = index === 0 ? WALL_INSET : WIDTH - WALL_INSET;
+      const edge = index === 0 ? body.bounds.max.x : body.bounds.min.x;
+      Body.setPosition(body, { x: body.position.x + inner - edge, y: body.position.y - body.bounds.min.y });
+    }
     Composite.add(this.engine.world, [
       Bodies.rectangle(WIDTH / 2, HEIGHT - WALL_INSET + 100, WIDTH + 400, 200, wallOptions),
-      Bodies.rectangle(WALL_INSET - 100, HEIGHT / 2 - HEIGHT, 200, HEIGHT * 4, wallOptions),
-      Bodies.rectangle(WIDTH - WALL_INSET + 100, HEIGHT / 2 - HEIGHT, 200, HEIGHT * 4, wallOptions),
+      ...walls,
     ]);
   }
 
@@ -228,7 +254,8 @@ export class LogoGame {
         if (isDialogOpen()) return false;
         return !(event.target instanceof Element && event.target.closest(NO_DROP_TARGETS));
       }
-      return event.target === this.canvas;
+      // The canvas overhangs the beaker and ignores pointers, so touches land on the beaker itself.
+      return event.target instanceof Element && event.target.closest('.receiver') !== null && !event.target.closest('.game-over');
     };
     /** Stops tracking a pointer; returns whether it was pressed on the game. */
     const releasePointer = (event: PointerEvent) => {
@@ -248,7 +275,7 @@ export class LogoGame {
       this.currentX = this.clampX(this.toWorldX(event.clientX));
       releasePointer(event);
       this.pointers.push(event.pointerId);
-      if (event.target === this.canvas) this.canvas.setPointerCapture(event.pointerId);
+      if (event.pointerType !== 'mouse' && event.target instanceof Element) event.target.setPointerCapture(event.pointerId);
       event.preventDefault();
     });
     window.addEventListener('pointerup', event => {
@@ -301,7 +328,7 @@ export class LogoGame {
     if (this.canvas.width === width && this.canvas.height === height) return false;
     this.canvas.width = width;
     this.canvas.height = height;
-    this.scale = width / WIDTH;
+    this.scale = width / VIEW_WIDTH;
     // The default ("low") skips mipmaps, which leaves 512px logos jagged at small sizes. Resizing resets this.
     this.context.imageSmoothingQuality = 'medium';
     return true;
@@ -309,7 +336,7 @@ export class LogoGame {
 
   private toWorldX(clientX: number) {
     const bounds = this.canvas.getBoundingClientRect();
-    return (clientX - bounds.left) / bounds.width * WIDTH;
+    return VIEW_LEFT + (clientX - bounds.left) / bounds.width * VIEW_WIDTH;
   }
 
   private clampX(x: number) {
@@ -379,11 +406,6 @@ export class LogoGame {
       assetId: item.provider_id,
       bornAt: this.gameTime,
       merged: false,
-      settled: true,
-      stillSince: null,
-      stillX: 0,
-      stillY: 0,
-      crossingSince: null,
     };
     this.pieces.add(body);
     Composite.add(this.engine.world, body);
@@ -399,14 +421,13 @@ export class LogoGame {
 
   /** The previous drop no longer blocks once it has fallen clear of the spawn point. */
   private canDrop() {
-    if (this.finalCheckSince !== null) return false;
     if (!this.activeDrop) return true;
-    return this.activeDrop.bounds.min.y > SPAWN_Y + this.spawnExtent(this.currentLevel) + SPAWN_CLEARANCE;
+    return this.activeDrop.bounds.min.y > this.holdY + this.spawnExtent(this.currentLevel) + SPAWN_CLEARANCE;
   }
 
   /** Drop now if possible; otherwise queue the click (up to a few) and drop as soon as the spawn point is clear. */
   private requestDrop() {
-    if (this.gameOver || this.paused || this.finalCheckSince !== null) return;
+    if (this.gameOver || this.paused) return;
     if (!this.queuedDrops.length && this.canDrop()) this.drop(this.currentX);
     else if (this.queuedDrops.length < MAX_QUEUED_DROPS) this.queuedDrops.push(this.currentX);
   }
@@ -417,9 +438,9 @@ export class LogoGame {
       this.queuedDrops.length = 0;
       return;
     }
-    const piece = this.createPiece(this.currentLevel, this.clampX(x) + (Math.random() - 0.5) * 0.01, SPAWN_Y);
+    const piece = this.createPiece(this.currentLevel, this.clampX(x) + (Math.random() - 0.5) * 0.01, this.holdY);
+    this.tweezerReleasedAt = performance.now();
     Body.setAngularVelocity(piece, (Math.random() - 0.5) * 0.08);
-    piece.game.settled = false;
     this.activeDrop = piece;
     this.drops += 1;
     this.highestLevel = Math.max(this.highestLevel, this.currentLevel);
@@ -599,66 +620,55 @@ export class LogoGame {
     this.particles.push({ x, y, radius: Math.min(radius, 28), age: 0, color: '#2d8cff' });
   }
 
+  /** The run ends when a piece spills out of the beaker: over either rim, or out through the bottom. */
   private checkGameOver() {
-    let allSettled = true;
     for (const piece of this.pieces) {
-      const still = piece.speed < 0.25 && Math.abs(piece.angularVelocity) < 0.02;
-      if (still) {
-        if (piece.game.stillSince === null
-          || Math.hypot(piece.position.x - piece.game.stillX, piece.position.y - piece.game.stillY) > GAME_OVER_STILL_DISPLACEMENT) {
-          piece.game.stillSince = this.gameTime;
-          piece.game.stillX = piece.position.x;
-          piece.game.stillY = piece.position.y;
-        }
-      } else piece.game.stillSince = null;
-      piece.game.settled = piece.game.stillSince !== null && this.gameTime - piece.game.stillSince >= 300;
-      if (!piece.game.settled) allSettled = false;
-      if (piece.bounds.min.y < LIMIT_Y - COLLIDER_PADDING) piece.game.crossingSince ??= this.gameTime;
-      else piece.game.crossingSince = null;
-    }
-    this.allSettledSince = allSettled ? this.allSettledSince ?? this.gameTime : null;
-    if (this.finalCheckSince !== null) {
-      this.finishFinalCheck(this.finalCheckSince);
-      return;
-    }
-    for (const piece of this.pieces) {
-      if (this.gameTime - piece.game.bornAt < 1200) continue;
-      if (piece.game.crossingSince === null) continue;
-      const crossingFor = this.gameTime - piece.game.crossingSince;
-      const stillFor = piece.game.stillSince === null ? 0 : this.gameTime - piece.game.stillSince;
-      const confirmedStuck = crossingFor >= GAME_OVER_STILL_MS && stillFor >= GAME_OVER_STILL_MS;
-      const settledHold = this.allSettledSince !== null && this.gameTime - this.allSettledSince >= GAME_OVER_SETTLED_ALL_MS && crossingFor >= GAME_OVER_STILL_MS;
-      if (confirmedStuck || settledHold || crossingFor >= GAME_OVER_CROSSING_LIMIT_MS) {
-        this.finalCheckSince = this.gameTime;
-        this.queuedDrops.length = 0;
+      const { x, y } = piece.position;
+      if (x < RIM_OUTSIDE || x > WIDTH - RIM_OUTSIDE || y > HEIGHT + 40) {
+        this.endGame(piece);
         return;
       }
     }
   }
 
-  /** Ends the game if a piece is still over the line once the pile is at rest; resumes play if none is. */
-  private finishFinalCheck(since: number) {
-    const crossing = [...this.pieces].filter(piece => piece.game.crossingSince !== null);
-    if (!crossing.length) {
-      this.finalCheckSince = null;
-      return;
+  /**
+   * Keep the held piece just above the pile under it, so a pile that rises over the rim never runs into the
+   * tweezers. If there is no room left at the top of the view for a while, the run ends.
+   */
+  private updateHold() {
+    const x = this.clampX(this.queuedDrops[0] ?? this.currentX);
+    const extent = this.spawnExtent(this.currentLevel);
+    const halfWidth = (this.assets.colliders.get(this.chain[this.currentLevel]?.provider_id)?.halfWidth ?? 0.5) * RADII[this.currentLevel];
+    let top = Infinity;
+    let highest: GameBody | null = null;
+    for (const piece of this.pieces) {
+      // The piece just released falls from the hold; it only counts once it lands.
+      if (piece === this.activeDrop) continue;
+      if (piece.bounds.max.x < x - halfWidth - 2 || piece.bounds.min.x > x + halfWidth + 2) continue;
+      if (piece.bounds.min.y < top) {
+        top = piece.bounds.min.y;
+        highest = piece;
+      }
     }
-    const atRest = this.allSettledSince !== null && this.gameTime - this.allSettledSince >= FINAL_CHECK_REST_MS;
-    if (!atRest && this.gameTime - since < FINAL_CHECK_LIMIT_MS) return;
-    this.endGame(crossing.reduce((highest, piece) => piece.bounds.min.y < highest.bounds.min.y ? piece : highest));
+    const highestHold = VIEW_TOP + extent + 8;
+    const target = Math.min(SPAWN_Y, top - extent - HOLD_CLEARANCE);
+    // Rise quickly out of the pile's way, come back down gently.
+    this.holdY += (Math.max(highestHold, target) - this.holdY) * (target < this.holdY ? 0.3 : 0.08);
+    if (target < highestHold && highest) {
+      this.holdFullSince ??= this.gameTime;
+      if (this.gameTime - this.holdFullSince >= HOLD_FULL_MS) this.endGame(highest, 'gameOverReasonFull');
+    } else this.holdFullSince = null;
   }
 
-  private endGame(piece: GameBody) {
+  private endGame(piece: GameBody, reason: 'gameOverReason' | 'gameOverReasonFull' = 'gameOverReason') {
     if (this.gameOver) return;
     this.gameOver = true;
     this.failedPiece = piece;
     this.activeDrop = null;
     this.queuedDrops.length = 0;
     const item = this.chain[piece.game.level];
-    this.gameOverReason = t('gameOverReason', {
+    this.gameOverReason = t(reason, {
       name: item.name,
-      top: piece.bounds.min.y.toFixed(1),
-      limit: LIMIT_Y,
       x: piece.position.x.toFixed(1),
       y: piece.position.y.toFixed(1),
     });
@@ -691,6 +701,8 @@ export class LogoGame {
         this.releaseTrappedContacts();
         this.ejectEmbeddedPieces();
         if (this.activeDrop && this.gameTime - this.activeDrop.game.bornAt >= 3000) this.activeDrop = null;
+        this.updateHold();
+        if (this.gameOver) break;
         if (this.queuedDrops.length && this.canDrop()) this.drop(this.queuedDrops.shift()!);
         this.processMerges();
         this.accumulator -= STEP;
@@ -709,6 +721,37 @@ export class LogoGame {
       this.previousSave = time;
     }
     requestAnimationFrame(next => this.frame(next));
+  }
+
+  /** Lab tweezers hanging from above the view, tips pinching at the held piece's centre height. */
+  private drawTweezers(x: number, gap: number) {
+    const context = this.context;
+    const pivotY = VIEW_TOP - 14;
+    const tipY = this.holdY + 3;
+    context.save();
+    const gradient = context.createLinearGradient(x - gap, 0, x + gap, 0);
+    gradient.addColorStop(0, '#6b6e72');
+    gradient.addColorStop(0.5, '#25272a');
+    gradient.addColorStop(1, '#0b0c0d');
+    context.fillStyle = gradient;
+    context.shadowColor = 'rgba(20, 22, 24, .22)';
+    context.shadowBlur = 3 * this.scale;
+    context.shadowOffsetY = 1.5 * this.scale;
+    for (const side of [-1, 1]) {
+      const tipX = x + side * gap;
+      // Each arm tapers from the hinge to the tip, then turns inward a little to grip.
+      context.beginPath();
+      context.moveTo(x + side * 1, pivotY);
+      context.lineTo(x + side * 6, pivotY);
+      context.lineTo(tipX + side * 2.6, tipY - 10);
+      context.lineTo(tipX + side * 1.2, tipY + 2);
+      context.lineTo(tipX - side * 2.4, tipY + 3.5);
+      context.lineTo(tipX - side * 0.8, tipY - 1);
+      context.lineTo(tipX + side * 0.6, tipY - 10);
+      context.closePath();
+      context.fill();
+    }
+    context.restore();
   }
 
   private drawAsset(assetId: string, x: number, y: number, angle: number, radius: number) {
@@ -744,25 +787,41 @@ export class LogoGame {
 
   private render() {
     const context = this.context;
-    context.setTransform(this.scale, 0, 0, this.scale, 0, 0);
-    context.clearRect(0, 0, WIDTH, HEIGHT);
+    context.setTransform(this.scale, 0, 0, this.scale, -VIEW_LEFT * this.scale, -VIEW_TOP * this.scale);
+    context.clearRect(VIEW_LEFT, VIEW_TOP, VIEW_WIDTH, VIEW_HEIGHT);
     const showAim = !this.gameOver && !this.paused && this.canDrop();
-    // While clicks are queued the claw waits where the next one was made.
+    // While clicks are queued the dropper waits where the next one was made.
     const x = this.clampX(this.queuedDrops[0] ?? this.currentX);
     this.callbacks.onAim?.(x);
+    const held = this.chain[this.currentLevel];
+    const grip = (this.assets.colliders.get(held.provider_id)?.halfWidth ?? 0.5) * RADII[this.currentLevel];
     if (showAim) {
       context.save();
       context.strokeStyle = 'rgba(45, 140, 255, .42)';
       context.lineWidth = 1;
       context.setLineDash([4, 5]);
       context.beginPath();
-      context.moveTo(x, 64);
+      context.moveTo(x, this.holdY + this.spawnExtent(this.currentLevel) + 4);
       context.lineTo(x, HEIGHT - WALL_INSET);
       context.stroke();
       context.restore();
-      const previewRadius = Math.min(RADII[this.currentLevel], 30);
-      this.drawAsset(this.chain[this.currentLevel].provider_id, x, 30, 0, previewRadius);
-      if (this.debug) this.drawDebugAsset(this.assets.colliders.get(this.chain[this.currentLevel].provider_id)!, x, 30, 0, previewRadius);
+      // The held piece is drawn exactly where, and as large as, it will drop.
+      this.drawAsset(held.provider_id, x, this.holdY, 0, RADII[this.currentLevel]);
+      if (this.debug) this.drawDebugAsset(this.assets.colliders.get(held.provider_id)!, x, this.holdY, 0, RADII[this.currentLevel]);
+    }
+    if (USE_TWEEZERS && !this.gameOver) {
+      // Pinch the held piece; spring open after a drop and stay open until the next piece is ready.
+      // At rest the tips sit at the held piece's width (easing between sizes). Each release snaps them open,
+      // then they spring back with a small overshoot, whether or not the next piece is ready yet.
+      this.tweezerGap += (grip + 0.5 - this.tweezerGap) * 0.25;
+      const since = performance.now() - this.tweezerReleasedAt;
+      let open = 0;
+      if (since < TWEEZER_OPEN_MS) open = Math.sin(since / TWEEZER_OPEN_MS * Math.PI / 2);
+      else if (since < TWEEZER_OPEN_MS + TWEEZER_SETTLE_MS) {
+        const progress = (since - TWEEZER_OPEN_MS) / TWEEZER_SETTLE_MS;
+        open = Math.exp(-4 * progress) * Math.cos(3 * Math.PI * progress);
+      }
+      this.drawTweezers(x, this.tweezerGap + open * TWEEZER_OPEN_WIDTH);
     }
     // Once the game is over the pieces freeze at their exact positions, so the failure box lines up with them.
     const alpha = this.gameOver ? 1 : this.accumulator / STEP;
@@ -786,25 +845,13 @@ export class LogoGame {
         context.restore();
       }
     }
-    if (this.finalCheckSince !== null) {
-      context.save();
-      context.strokeStyle = '#e5484d';
-      context.lineWidth = 2;
-      context.setLineDash([5, 4]);
-      context.beginPath();
-      context.moveTo(0, LIMIT_Y);
-      context.lineTo(WIDTH, LIMIT_Y);
-      context.stroke();
-      context.restore();
-    }
     if (this.failedPiece) {
-      const { min, max } = this.failedPiece.bounds;
+      // Redraw the spilled logo with a red glow that follows its actual shape.
+      const piece = this.failedPiece;
       context.save();
-      context.strokeStyle = '#e5484d';
-      context.fillStyle = 'rgba(229, 72, 77, .08)';
-      context.lineWidth = 2;
-      context.fillRect(min.x - 3, min.y - 3, max.x - min.x + 6, max.y - min.y + 6);
-      context.strokeRect(min.x - 3, min.y - 3, max.x - min.x + 6, max.y - min.y + 6);
+      context.shadowColor = 'rgba(229, 72, 77, .95)';
+      context.shadowBlur = 14 * this.scale;
+      for (let pass = 0; pass < 2; pass += 1) this.drawAsset(piece.game.assetId, piece.position.x, piece.position.y, piece.angle, RADII[piece.game.level]);
       context.restore();
     }
     for (const particle of this.particles) {
@@ -868,7 +915,6 @@ export class LogoGame {
       Body.setVelocity(body, { x: piece.vx, y: piece.vy });
       Body.setAngularVelocity(body, piece.va);
       body.game.bornAt = this.gameTime - piece.age;
-      body.game.settled = true;
     }
     return true;
   }
@@ -897,6 +943,8 @@ export class LogoGame {
     this.particles.length = 0;
     this.activeDrop = null;
     this.queuedDrops.length = 0;
+    this.holdY = SPAWN_Y;
+    this.holdFullSince = null;
     this.score = 0;
     this.drops = 0;
     this.highestLevel = 0;
@@ -906,8 +954,6 @@ export class LogoGame {
     this.gameOverReason = null;
     this.failedPiece = null;
     this.accumulator = 0;
-    this.allSettledSince = null;
-    this.finalCheckSince = null;
     this.currentLevel = this.randomLevel();
     this.nextLevel = this.randomLevel();
     try { localStorage.removeItem(SAVE_KEY); } catch { /* Storage is optional. */ }

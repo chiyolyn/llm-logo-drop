@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f5f7f5" />
     <meta name="description" content="从实验装置中投下 LLM 图形标，碰撞并合成更强的模型。" />
     <title>Model Soup</title>
@@ -57,28 +57,29 @@
               <p data-i18n="debugHint">开启 `?debug=1` 后可指定当前等级。按 H 切换碰撞体。</p>
             </div>
           </aside>
-          <section class="receiver" aria-label="LLM 合成游戏区">
-            <svg class="receiver-outline" viewBox="0 0 330 480" preserveAspectRatio="none" aria-hidden="true">
-              <path vector-effect="non-scaling-stroke" d="M20 1.5H321Q328.5 1.5 328.5 10V463Q328.5 478.5 313 478.5H17Q1.5 478.5 1.5 463V16Q1.5 8 -13 1.5H20" />
-              <path class="inner-wall" vector-effect="non-scaling-stroke" d="M21 4H320Q325.5 4 325.5 11V462Q325.5 475.5 312 475.5H18Q4.5 475.5 4.5 462V19" />
-            </svg>
-            <div class="capacity-line"><span data-i18n="capacityLine">容量警戒线</span></div>
-            <div id="drop-nozzle" class="drop-nozzle" aria-hidden="true"><svg viewBox="0 0 24 36"><path class="nozzle-shell" d="M7 4H17V22L14 34H10L7 22Z" /><path class="nozzle-cap" d="M6 0h12v6H6Z" /></svg></div>
-            <canvas id="game-canvas" tabindex="0" data-i18n-aria="canvasLabel" aria-label="移动鼠标或手指瞄准，点击或松手投下模型"></canvas>
-            <div id="load-error" class="game-over" role="alert" hidden>
-              <h2 data-i18n="loadingError">资源装载失败</h2>
-              <p id="load-error-message" data-i18n="loadingErrorHint">请检查网络，然后重试。</p>
-              <button id="load-retry" class="button" type="button" data-i18n="retry">重试</button>
-            </div>
-            <div id="game-over" class="game-over" role="dialog" aria-modal="false" aria-labelledby="game-over-title" aria-describedby="game-over-score game-over-level" tabindex="-1" hidden>
-              <button id="game-over-close" class="game-over-close" type="button" data-i18n-aria="gameOverClose" aria-label="关闭结算并查看最后状态">×</button>
-              <div class="eyebrow">EXPERIMENT COMPLETE</div>
-              <h2 id="game-over-title" data-i18n="gameComplete">本次实验完成</h2>
-              <p id="game-over-score"><span data-i18n="finalScore">得分</span> <strong id="final-score">0</strong></p>
-              <p id="game-over-level"><span data-i18n="finalLevel">最高合成等级</span> <strong id="final-level">1</strong> / 12</p>
-              <button id="game-over-restart" class="button" type="button" data-i18n="gameOverRestart">再做一次实验</button>
-            </div>
-          </section>
+          <div class="stage">
+            <section class="receiver" aria-label="LLM 合成游戏区">
+              <svg class="receiver-outline" viewBox="0 0 330 480" preserveAspectRatio="none" aria-hidden="true">
+                <path vector-effect="non-scaling-stroke" d="M20 1.5H321Q328.5 1.5 328.5 10V463Q328.5 478.5 313 478.5H17Q1.5 478.5 1.5 463V16Q1.5 8 -13 1.5H20" />
+                <path class="inner-wall" vector-effect="non-scaling-stroke" d="M21 4H320Q325.5 4 325.5 11V462Q325.5 475.5 312 475.5H18Q4.5 475.5 4.5 462V19" />
+              </svg>
+              <div id="drop-nozzle" class="drop-nozzle" aria-hidden="true"><svg viewBox="0 0 24 36"><path class="nozzle-shell" d="M7 4H17V22L14 34H10L7 22Z" /><path class="nozzle-cap" d="M6 0h12v6H6Z" /></svg></div>
+              <canvas id="game-canvas" tabindex="0" data-i18n-aria="canvasLabel" aria-label="移动鼠标或手指瞄准，点击或松手投下模型"></canvas>
+              <div id="load-error" class="game-over" role="alert" hidden>
+                <h2 data-i18n="loadingError">资源装载失败</h2>
+                <p id="load-error-message" data-i18n="loadingErrorHint">请检查网络，然后重试。</p>
+                <button id="load-retry" class="button" type="button" data-i18n="retry">重试</button>
+              </div>
+              <div id="game-over" class="game-over" role="dialog" aria-modal="false" aria-labelledby="game-over-title" aria-describedby="game-over-score game-over-level" tabindex="-1" hidden>
+                <button id="game-over-close" class="game-over-close" type="button" data-i18n-aria="gameOverClose" aria-label="关闭结算并查看最后状态">×</button>
+                <div class="eyebrow">EXPERIMENT COMPLETE</div>
+                <h2 id="game-over-title" data-i18n="gameComplete">本次实验完成</h2>
+                <p id="game-over-score"><span data-i18n="finalScore">得分</span> <strong id="final-score">0</strong></p>
+                <p id="game-over-level"><span data-i18n="finalLevel">最高合成等级</span> <strong id="final-level">1</strong> / 12</p>
+                <button id="game-over-restart" class="button" type="button" data-i18n="gameOverRestart">再做一次实验</button>
+              </div>
+            </section>
+          </div>
           <aside class="right-panel">
             <section class="panel next-panel">
               <div class="eyebrow" data-i18n="next">下一个 / NEXT</div>
