@@ -53,6 +53,26 @@ for (const button of backgroundButtons) {
   button.addEventListener('click', () => setBackground(currentBackground === 'watercolor' ? 'line' : 'watercolor'));
 }
 
+// game.ts focuses the canvas on every pointerdown, which browsers also treat as :focus-visible,
+// so the canvas only shows its ring after Tab was used.
+window.addEventListener('keydown', event => {
+  if (event.key === 'Tab') document.documentElement.toggleAttribute('data-tab-focus', true);
+}, true);
+window.addEventListener('pointerdown', () => document.documentElement.removeAttribute('data-tab-focus'), true);
+
+const gameCanvas = byId<HTMLCanvasElement>('game-canvas');
+/** Focuses the panel, not a button, so a player still tapping Space does not restart by accident. */
+function focusGameOver() {
+  if (document.activeElement === gameCanvas || document.activeElement === document.body) gameOver.focus({ preventScroll: true });
+}
+let gameOverDismissed = false;
+function closeGameOver() {
+  gameOverDismissed = true;
+  gameOver.hidden = true;
+  gameCanvas.focus({ preventScroll: true });
+}
+gameOver.addEventListener('keydown', event => { if (event.key === 'Escape') closeGameOver(); });
+
 const helpDialog = byId<HTMLDialogElement>('help-dialog');
 byId('info-toggle').addEventListener('click', () => helpDialog.showModal());
 byId('help-close').addEventListener('click', () => helpDialog.close());
@@ -201,13 +221,23 @@ function renderChain(_snapshot: GameSnapshot, chain: SelectionItem[]) {
   }
 }
 
+const loadError = byId('load-error');
+const loadErrorMessage = byId('load-error-message');
+const loadRetry = byId<HTMLButtonElement>('load-retry');
+function setLoadErrorMessage(key: string) {
+  loadErrorMessage.dataset.i18n = key; // keeps it translated when the language changes
+  loadErrorMessage.textContent = t(key);
+}
+
 async function start() {
+  let assetsReady = false;
   try {
-    const assets = await loadAssets();
+    const assets = await loadAssets(defaultChain.map(item => item.provider_id));
+    assetsReady = true;
+    loadError.hidden = true;
     let game: LogoGame;
     let lastSnapshot: GameSnapshot | null = null;
     let lastChain: SelectionItem[] = [];
-    let gameOverDismissed = false;
     const update = (snapshot: GameSnapshot, chain: SelectionItem[]) => {
       lastSnapshot = snapshot;
       lastChain = chain;
@@ -220,7 +250,7 @@ async function start() {
       nextModel.textContent = next.model;
       byId('status').textContent = snapshot.gameOver
         ? debugEnabled && snapshot.gameOverReason ? snapshot.gameOverReason : t('gameComplete')
-        : t('currentStatus', { name: chain[snapshot.currentLevel].name, count: snapshot.pieceCount });
+        : ''; // a live region: stay quiet during play
       if (!snapshot.gameOver) gameOverDismissed = false;
       gameOver.hidden = !snapshot.gameOver || gameOverDismissed;
       byId('final-score').textContent = snapshot.score.toLocaleString();
@@ -228,12 +258,13 @@ async function start() {
       if (!chainDragging) renderChain(snapshot, chainEditing ? editChain : chain);
       updateChainActions();
     };
-    game = new LogoGame(byId<HTMLCanvasElement>('game-canvas'), assets, selection as AssetSelection, {
+    game = new LogoGame(gameCanvas, assets, selection as AssetSelection, {
       onUpdate: update,
       onGameOver: snapshot => {
         byId('final-score').textContent = snapshot.score.toLocaleString();
         byId('final-level').textContent = String(snapshot.highestLevel + 1);
         gameOver.hidden = false;
+        focusGameOver();
       },
       onRequestRestart: () => {
         void requestConfirm(t('restartTitle'), t('restartConfirm'), t('restart')).then(confirmed => {
@@ -306,11 +337,11 @@ async function start() {
       });
     };
     byId('restart').addEventListener('click', restart);
-    byId('game-over-restart').addEventListener('click', () => game.reset());
-    byId('game-over-close').addEventListener('click', () => {
-      gameOverDismissed = true;
-      gameOver.hidden = true;
+    byId('game-over-restart').addEventListener('click', () => {
+      game.reset();
+      gameCanvas.focus({ preventScroll: true });
     });
+    byId('game-over-close').addEventListener('click', closeGameOver);
     const updateMute = () => {
       const muted = game.isMuted();
       const label = t(muted ? 'muteOff' : 'muteOn');
@@ -341,7 +372,23 @@ async function start() {
 
   } catch (error) {
     console.error(error);
-    byId('status').textContent = error instanceof Error ? error.message : t('loadingError');
+    byId('status').textContent = '';
+    const retried = loadRetry.disabled;
+    loadRetry.disabled = false;
+    setLoadErrorMessage('loadingErrorHint');
+    if (assetsReady && error instanceof Error) {
+      delete loadErrorMessage.dataset.i18n;
+      loadErrorMessage.textContent = error.message;
+    }
+    loadError.hidden = false;
+    if (retried) loadRetry.focus();
+    loadRetry.onclick = () => {
+      // Nothing is bound before the assets arrive, so a failed download retries in place; later failures need a fresh page.
+      if (assetsReady) return location.reload();
+      loadRetry.disabled = true;
+      setLoadErrorMessage('statusLoading');
+      void start();
+    };
   }
 }
 
