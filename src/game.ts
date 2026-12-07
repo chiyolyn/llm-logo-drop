@@ -3,6 +3,7 @@ import type { Body as MatterBody } from 'matter-js';
 import decomp from 'poly-decomp';
 import type { AssetSelection, ColliderAsset, GameSnapshot, LoadedAssets, SelectionItem } from './types';
 import { t } from './i18n';
+import { StepInterpolator } from './interpolation';
 import { PerfMeter } from './perf';
 
 const WIDTH = 330;
@@ -109,6 +110,7 @@ export class LogoGame {
   private readonly trappedContacts = new Map<string, { since: number; releasedAt: number | null }>();
   private readonly embeddedSince = new Map<string, number>();
   private readonly perf = PerfMeter.fromUrl();
+  private readonly interpolator = new StepInterpolator();
   private score = 0;
   private best = 0;
   private drops = 0;
@@ -125,6 +127,7 @@ export class LogoGame {
   private readonly debugEnabled: boolean;
   private muted = false;
   private audioContext: AudioContext | null = null;
+  private pixelRatio = 0;
   private previousFrame = 0;
   private accumulator = 0;
   private previousSave = 0;
@@ -150,7 +153,10 @@ export class LogoGame {
     this.createWorld();
     this.bindEvents();
     this.resize();
-    new ResizeObserver(() => this.resize()).observe(canvas);
+    new ResizeObserver(() => {
+      // Runs after this frame's render() but before paint, and resizing clears the canvas, so draw again.
+      if (this.resize()) this.render();
+    }).observe(canvas);
     this.buildChain();
     if (!this.restore()) this.reset();
     this.callbacks.onUpdate(this.snapshot(), this.chain);
@@ -275,12 +281,20 @@ export class LogoGame {
     window.addEventListener('pagehide', () => this.save());
   }
 
+  /** Match the canvas to its size on screen. Returns whether it changed, which also clears it. */
   private resize() {
     const bounds = this.canvas.getBoundingClientRect();
+    this.pixelRatio = devicePixelRatio;
     const pixelRatio = Math.min(devicePixelRatio || 1, 2);
-    this.canvas.width = Math.max(1, Math.round(bounds.width * pixelRatio));
-    this.canvas.height = Math.max(1, Math.round(bounds.height * pixelRatio));
-    this.scale = this.canvas.width / WIDTH;
+    const width = Math.max(1, Math.round(bounds.width * pixelRatio));
+    const height = Math.max(1, Math.round(bounds.height * pixelRatio));
+    if (this.canvas.width === width && this.canvas.height === height) return false;
+    this.canvas.width = width;
+    this.canvas.height = height;
+    this.scale = width / WIDTH;
+    // The default ("low") skips mipmaps, which leaves 512px logos jagged at small sizes. Resizing resets this.
+    this.context.imageSmoothingQuality = 'medium';
+    return true;
   }
 
   private toWorldX(clientX: number) {
@@ -611,7 +625,9 @@ export class LogoGame {
       while (this.accumulator >= STEP) {
         steps += 1;
         this.gameTime += STEP;
-        for (let substep = 0; substep < SUBSTEPS; substep += 1) Engine.update(this.engine, STEP / SUBSTEPS);
+        this.interpolator.step(this.pieces, () => {
+          for (let substep = 0; substep < SUBSTEPS; substep += 1) Engine.update(this.engine, STEP / SUBSTEPS);
+        });
         this.releaseTrappedContacts();
         this.ejectEmbeddedPieces();
         if (this.activeDrop && this.gameTime - this.activeDrop.game.bornAt >= 3000) this.activeDrop = null;
@@ -624,6 +640,8 @@ export class LogoGame {
     for (const particle of this.particles) particle.age += elapsed;
     while (this.particles.length && this.particles[0].age > 350) this.particles.shift();
     const renderStart = performance.now();
+    // Moving the window to another display can change only the pixel ratio, which ResizeObserver does not report.
+    if (devicePixelRatio !== this.pixelRatio) this.resize();
     this.render();
     this.perf?.frame(time, renderStart - physicsStart, steps, performance.now() - renderStart, this.pieces.size);
     if (!this.gameOver && this.drops > 0 && time - this.previousSave >= 500) {
@@ -686,10 +704,16 @@ export class LogoGame {
       this.drawAsset(this.chain[this.currentLevel].provider_id, x, 30, 0, previewRadius);
       if (this.debug) this.drawDebugAsset(this.assets.colliders.get(this.chain[this.currentLevel].provider_id)!, x, 30, 0, previewRadius);
     }
+    // Once the game is over the pieces freeze at their exact positions, so the failure box lines up with them.
+    const alpha = this.gameOver ? 1 : this.accumulator / STEP;
     for (const piece of this.pieces) {
-      this.drawAsset(piece.game.assetId, piece.position.x, piece.position.y, piece.angle, RADII[piece.game.level]);
+      const pose = this.interpolator.pose(piece, alpha);
+      this.drawAsset(piece.game.assetId, pose.x, pose.y, pose.angle, RADII[piece.game.level]);
       if (this.debug) {
         context.save();
+        context.translate(pose.x, pose.y);
+        context.rotate(pose.angle - piece.angle);
+        context.translate(-piece.position.x, -piece.position.y);
         context.strokeStyle = '#ff3b6b';
         context.lineWidth = 0.8;
         const parts = piece.parts.length > 1 ? piece.parts.slice(1) : [piece];
