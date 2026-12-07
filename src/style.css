@@ -127,6 +127,7 @@ button:disabled { cursor: wait; opacity: .65; }
 [data-tab-focus] #game-canvas:focus { outline: 1px solid var(--focus); outline-offset: 5px; border-radius: 8px 8px 16px 16px; }
 .next-panel { text-align: center; }
 .next-icon { width: 88px; height: 88px; object-fit: contain; margin: 14px auto 6px; display: block; }
+.next-icon:not([src]) { visibility: hidden; }
 .next-name { font-size: 17px; font-weight: 600; }
 #next-model { display: none; }
 .chain-panel { margin-top: 18px; }

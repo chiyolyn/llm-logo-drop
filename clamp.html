@@ -86,6 +86,11 @@
               </svg>
             </div>
             <canvas id="game-canvas" tabindex="0" data-i18n-aria="canvasClampLabel" aria-label="移动夹爪瞄准，点击或松手投下模型"></canvas>
+            <div id="load-error" class="game-over" role="alert" hidden>
+              <h2 data-i18n="loadingError">资源装载失败</h2>
+              <p id="load-error-message" data-i18n="loadingErrorHint">请检查网络，然后重试。</p>
+              <button id="load-retry" class="button" type="button" data-i18n="retry">重试</button>
+            </div>
             <div id="game-over" class="game-over" role="dialog" aria-modal="false" aria-labelledby="game-over-title" aria-describedby="game-over-score game-over-level" tabindex="-1" hidden>
               <button id="game-over-close" class="game-over-close" type="button" data-i18n-aria="gameOverClose" aria-label="关闭结算并查看最后状态">×</button>
               <div class="eyebrow">EXPERIMENT COMPLETE</div>

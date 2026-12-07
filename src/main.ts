@@ -221,9 +221,20 @@ function renderChain(_snapshot: GameSnapshot, chain: SelectionItem[]) {
   }
 }
 
+const loadError = byId('load-error');
+const loadErrorMessage = byId('load-error-message');
+const loadRetry = byId<HTMLButtonElement>('load-retry');
+function setLoadErrorMessage(key: string) {
+  loadErrorMessage.dataset.i18n = key; // keeps it translated when the language changes
+  loadErrorMessage.textContent = t(key);
+}
+
 async function start() {
+  let assetsReady = false;
   try {
-    const assets = await loadAssets();
+    const assets = await loadAssets(defaultChain.map(item => item.provider_id));
+    assetsReady = true;
+    loadError.hidden = true;
     let game: LogoGame;
     let lastSnapshot: GameSnapshot | null = null;
     let lastChain: SelectionItem[] = [];
@@ -361,7 +372,23 @@ async function start() {
 
   } catch (error) {
     console.error(error);
-    byId('status').textContent = error instanceof Error ? error.message : t('loadingError');
+    byId('status').textContent = '';
+    const retried = loadRetry.disabled;
+    loadRetry.disabled = false;
+    setLoadErrorMessage('loadingErrorHint');
+    if (assetsReady && error instanceof Error) {
+      delete loadErrorMessage.dataset.i18n;
+      loadErrorMessage.textContent = error.message;
+    }
+    loadError.hidden = false;
+    if (retried) loadRetry.focus();
+    loadRetry.onclick = () => {
+      // Nothing is bound before the assets arrive, so a failed download retries in place; later failures need a fresh page.
+      if (assetsReady) return location.reload();
+      loadRetry.disabled = true;
+      setLoadErrorMessage('statusLoading');
+      void start();
+    };
   }
 }
 
