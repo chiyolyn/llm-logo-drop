@@ -129,6 +129,8 @@ button:disabled { cursor: wait; opacity: .65; }
    the rim and anything spilling out stay visible. It ignores pointers so it never blocks the panels around it;
    touches land on the beaker instead. */
 .receiver { touch-action: none; cursor: crosshair; }
+/* Touches on the held piece above the rim count as touches on the beaker. */
+.receiver::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 25%; }
 #game-canvas { display: block; position: absolute; z-index: 1; left: -20%; top: -25%; width: 140%; height: 125%; pointer-events: none; }
 #game-canvas:focus { outline: none; }
 [data-tab-focus] .receiver:has(#game-canvas:focus) { outline: 1px solid var(--focus); outline-offset: 5px; }
