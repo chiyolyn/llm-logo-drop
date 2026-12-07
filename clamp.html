@@ -86,12 +86,12 @@
               </svg>
             </div>
             <canvas id="game-canvas" tabindex="0" data-i18n-aria="canvasClampLabel" aria-label="移动夹爪瞄准，点击或松手投下模型"></canvas>
-            <div id="game-over" class="game-over" role="dialog" aria-modal="false" aria-labelledby="game-over-title" hidden>
+            <div id="game-over" class="game-over" role="dialog" aria-modal="false" aria-labelledby="game-over-title" aria-describedby="game-over-score game-over-level" tabindex="-1" hidden>
               <button id="game-over-close" class="game-over-close" type="button" data-i18n-aria="gameOverClose" aria-label="关闭结算并查看最后状态">×</button>
               <div class="eyebrow">EXPERIMENT COMPLETE</div>
               <h2 id="game-over-title" data-i18n="gameComplete">本次实验完成</h2>
-              <p><span data-i18n="finalScore">得分</span> <strong id="final-score">0</strong></p>
-              <p><span data-i18n="finalLevel">最高合成等级</span> <strong id="final-level">1</strong> / 12</p>
+              <p id="game-over-score"><span data-i18n="finalScore">得分</span> <strong id="final-score">0</strong></p>
+              <p id="game-over-level"><span data-i18n="finalLevel">最高合成等级</span> <strong id="final-level">1</strong> / 12</p>
               <button id="game-over-restart" class="button" type="button" data-i18n="gameOverRestart">再做一次实验</button>
             </div>
           </section>
