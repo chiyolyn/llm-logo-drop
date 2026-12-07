@@ -11,7 +11,4 @@ function releaseClamp() {
   releaseTimer = window.setTimeout(() => nozzle.classList.remove('is-open'), 180);
 }
 
-canvas.addEventListener('pointerup', releaseClamp);
-window.addEventListener('keydown', event => {
-  if (event.key === ' ' || event.key === 'ArrowDown') releaseClamp();
-});
+canvas.addEventListener('logodrop', releaseClamp);
