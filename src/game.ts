@@ -25,8 +25,14 @@ const STEP = 1000 / 60;
 const SPAWN_Y = -40;
 /** Space kept between the held piece and the top of the pile under it. */
 const HOLD_CLEARANCE = 6;
-/** How long the pile may fill the whole space above the beaker before the run ends. */
-const HOLD_FULL_MS = 1000;
+/** With no room left under the tweezers, the run ends once the pile has kept roughly still this long… */
+const HOLD_FULL_REST_MS = 1000;
+/** …meaning no piece has moved further than this… */
+const HOLD_FULL_REST_DISTANCE = 3;
+/** …or, so nobody waits long for a moving pile, after this long. */
+const HOLD_FULL_LIMIT_MS = 2000;
+/** The piece in the way is only marked after this long, so a logo bouncing past doesn't flash red. */
+const HOLD_FULL_MARK_MS = 250;
 /** Tweezer release: snap open, then spring back with a small overshoot. */
 const TWEEZER_OPEN_MS = 70;
 const TWEEZER_SETTLE_MS = 330;
@@ -123,7 +129,12 @@ export class LogoGame {
   private tweezerReleasedAt = -Infinity;
   /** Height the next piece is held and dropped at; rises above SPAWN_Y when the pile below reaches up. */
   private holdY = SPAWN_Y;
+  /** Set while there is no room under the tweezers; drops wait until there is. */
   private holdFullSince: number | null = null;
+  private holdBlocker: GameBody | null = null;
+  /** Where every piece was when the pile last moved, to tell when it has settled. */
+  private readonly restPositions = new Map<GameBody, { x: number; y: number }>();
+  private restSince = 0;
   /** Aim positions of clicks waiting for the spawn point to clear, oldest first. */
   private readonly queuedDrops: number[] = [];
   private pendingMerges: [GameBody, GameBody][] = [];
@@ -254,7 +265,8 @@ export class LogoGame {
         if (isDialogOpen()) return false;
         return !(event.target instanceof Element && event.target.closest(NO_DROP_TARGETS));
       }
-      // The canvas overhangs the beaker and ignores pointers, so touches land on the beaker itself.
+      // The canvas overhangs the beaker and ignores pointers, so touches land on the beaker itself, whose
+      // touch area also covers the held piece above the rim.
       return event.target instanceof Element && event.target.closest('.receiver') !== null && !event.target.closest('.game-over');
     };
     /** Stops tracking a pointer; returns whether it was pressed on the game. */
@@ -419,8 +431,9 @@ export class LogoGame {
     return maxY * RADII[level];
   }
 
-  /** The previous drop no longer blocks once it has fallen clear of the spawn point. */
+  /** Needs room under the tweezers. The previous drop no longer blocks once it has fallen clear of the spawn point. */
   private canDrop() {
+    if (this.holdFullSince !== null) return false;
     if (!this.activeDrop) return true;
     return this.activeDrop.bounds.min.y > this.holdY + this.spawnExtent(this.currentLevel) + SPAWN_CLEARANCE;
   }
@@ -633,7 +646,8 @@ export class LogoGame {
 
   /**
    * Keep the held piece just above the pile under it, so a pile that rises over the rim never runs into the
-   * tweezers. If there is no room left at the top of the view for a while, the run ends.
+   * tweezers. With no room left at the top of the view, drops wait: aiming elsewhere or the pile sinking lets
+   * play go on, and the run ends if there is still no room after a short wait for the pile to settle.
    */
   private updateHold() {
     const x = this.clampX(this.queuedDrops[0] ?? this.currentX);
@@ -654,10 +668,35 @@ export class LogoGame {
     const target = Math.min(SPAWN_Y, top - extent - HOLD_CLEARANCE);
     // Rise quickly out of the pile's way, come back down gently.
     this.holdY += (Math.max(highestHold, target) - this.holdY) * (target < this.holdY ? 0.3 : 0.08);
-    if (target < highestHold && highest) {
-      this.holdFullSince ??= this.gameTime;
-      if (this.gameTime - this.holdFullSince >= HOLD_FULL_MS) this.endGame(highest, 'gameOverReasonFull');
-    } else this.holdFullSince = null;
+    this.holdBlocker = target < highestHold ? highest : null;
+    if (!this.holdBlocker) {
+      this.holdFullSince = null;
+      return;
+    }
+    // Forget a click made where there is no room, so it doesn't keep the tweezers there.
+    this.queuedDrops.shift();
+    if (this.holdFullSince === null) {
+      this.holdFullSince = this.gameTime;
+      this.restPositions.clear();
+    }
+    if (this.pileMoved()) {
+      this.restSince = this.gameTime;
+      this.restPositions.clear();
+      for (const piece of this.pieces) this.restPositions.set(piece, { ...piece.position });
+    }
+    if (this.gameTime - this.restSince >= HOLD_FULL_REST_MS || this.gameTime - this.holdFullSince >= HOLD_FULL_LIMIT_MS) {
+      this.endGame(this.holdBlocker, 'gameOverReasonFull');
+    }
+  }
+
+  /** Whether any piece has moved, merged or been added since restPositions was taken. */
+  private pileMoved() {
+    if (this.restPositions.size !== this.pieces.size) return true;
+    for (const piece of this.pieces) {
+      const rest = this.restPositions.get(piece);
+      if (!rest || Math.hypot(piece.position.x - rest.x, piece.position.y - rest.y) > HOLD_FULL_REST_DISTANCE) return true;
+    }
+    return false;
   }
 
   private endGame(piece: GameBody, reason: 'gameOverReason' | 'gameOverReasonFull' = 'gameOverReason') {
@@ -845,13 +884,15 @@ export class LogoGame {
         context.restore();
       }
     }
-    if (this.failedPiece) {
-      // Redraw the spilled logo with a red glow that follows its actual shape.
-      const piece = this.failedPiece;
+    const blocking = this.holdFullSince !== null && this.gameTime - this.holdFullSince >= HOLD_FULL_MARK_MS;
+    const marked = this.failedPiece ?? (blocking ? this.holdBlocker : null);
+    if (marked && this.pieces.has(marked)) {
+      // Redraw the logo that spilled, or that is in the tweezers' way, with a red glow that follows its actual shape.
+      const pose = this.interpolator.pose(marked, alpha);
       context.save();
       context.shadowColor = 'rgba(229, 72, 77, .95)';
       context.shadowBlur = 14 * this.scale;
-      for (let pass = 0; pass < 2; pass += 1) this.drawAsset(piece.game.assetId, piece.position.x, piece.position.y, piece.angle, RADII[piece.game.level]);
+      for (let pass = 0; pass < 2; pass += 1) this.drawAsset(marked.game.assetId, pose.x, pose.y, pose.angle, RADII[marked.game.level]);
       context.restore();
     }
     for (const particle of this.particles) {
@@ -945,6 +986,8 @@ export class LogoGame {
     this.queuedDrops.length = 0;
     this.holdY = SPAWN_Y;
     this.holdFullSince = null;
+    this.holdBlocker = null;
+    this.restPositions.clear();
     this.score = 0;
     this.drops = 0;
     this.highestLevel = 0;
