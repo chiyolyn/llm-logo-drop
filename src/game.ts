@@ -21,8 +21,16 @@ const VIEW_HEIGHT = HEIGHT - VIEW_TOP;
 /** The glass wall between WALL_INSET (inside) and RIM_OUTSIDE; a piece whose centre passes beyond it has spilled. */
 const RIM_OUTSIDE = -6;
 const STEP = 1000 / 60;
-/** New pieces are held, and dropped, above the rim. */
+/** New pieces are held, and dropped, above the rim: here, or higher when the pile below reaches up. */
 const SPAWN_Y = -40;
+/** Space kept between the held piece and the top of the pile under it. */
+const HOLD_CLEARANCE = 6;
+/** How long the pile may fill the whole space above the beaker before the run ends. */
+const HOLD_FULL_MS = 1000;
+/** Tweezer release: snap open, then spring back with a small overshoot. */
+const TWEEZER_OPEN_MS = 70;
+const TWEEZER_SETTLE_MS = 330;
+const TWEEZER_OPEN_WIDTH = 11;
 const SPAWN_CLEARANCE = 2;
 const MAX_QUEUED_DROPS = 3;
 /** A smaller piece counts as embedded when its centre is inside a larger piece or it overlaps by this fraction of its radius. */
@@ -109,10 +117,13 @@ export class LogoGame {
   private nextLevel = 0;
   private currentX = WIDTH / 2;
   private activeDrop: GameBody | null = null;
-  /** Half the gap between the tweezer tips; eased toward the held piece's width, or wider while empty. */
+  /** Half the gap between the tweezer tips at rest; eased toward the held piece's width. */
   private tweezerGap = 20;
-  /** Grip width of the last piece the tweezers held. */
-  private tweezerGrip = 20;
+  /** performance.now() of the last release, for the open-and-spring-back animation. */
+  private tweezerReleasedAt = -Infinity;
+  /** Height the next piece is held and dropped at; rises above SPAWN_Y when the pile below reaches up. */
+  private holdY = SPAWN_Y;
+  private holdFullSince: number | null = null;
   /** Aim positions of clicks waiting for the spawn point to clear, oldest first. */
   private readonly queuedDrops: number[] = [];
   private pendingMerges: [GameBody, GameBody][] = [];
@@ -411,7 +422,7 @@ export class LogoGame {
   /** The previous drop no longer blocks once it has fallen clear of the spawn point. */
   private canDrop() {
     if (!this.activeDrop) return true;
-    return this.activeDrop.bounds.min.y > SPAWN_Y + this.spawnExtent(this.currentLevel) + SPAWN_CLEARANCE;
+    return this.activeDrop.bounds.min.y > this.holdY + this.spawnExtent(this.currentLevel) + SPAWN_CLEARANCE;
   }
 
   /** Drop now if possible; otherwise queue the click (up to a few) and drop as soon as the spawn point is clear. */
@@ -427,7 +438,8 @@ export class LogoGame {
       this.queuedDrops.length = 0;
       return;
     }
-    const piece = this.createPiece(this.currentLevel, this.clampX(x) + (Math.random() - 0.5) * 0.01, SPAWN_Y);
+    const piece = this.createPiece(this.currentLevel, this.clampX(x) + (Math.random() - 0.5) * 0.01, this.holdY);
+    this.tweezerReleasedAt = performance.now();
     Body.setAngularVelocity(piece, (Math.random() - 0.5) * 0.08);
     this.activeDrop = piece;
     this.drops += 1;
@@ -609,7 +621,6 @@ export class LogoGame {
   }
 
   /** The run ends when a piece spills out of the beaker: over either rim, or out through the bottom. */
-  /** The run ends when a piece spills out of the beaker: over either rim, or out through the bottom. */
   private checkGameOver() {
     for (const piece of this.pieces) {
       const { x, y } = piece.position;
@@ -620,14 +631,43 @@ export class LogoGame {
     }
   }
 
-  private endGame(piece: GameBody) {
+  /**
+   * Keep the held piece just above the pile under it, so a pile that rises over the rim never runs into the
+   * tweezers. If there is no room left at the top of the view for a while, the run ends.
+   */
+  private updateHold() {
+    const x = this.clampX(this.queuedDrops[0] ?? this.currentX);
+    const extent = this.spawnExtent(this.currentLevel);
+    const halfWidth = (this.assets.colliders.get(this.chain[this.currentLevel]?.provider_id)?.halfWidth ?? 0.5) * RADII[this.currentLevel];
+    let top = Infinity;
+    let highest: GameBody | null = null;
+    for (const piece of this.pieces) {
+      // The piece just released falls from the hold; it only counts once it lands.
+      if (piece === this.activeDrop) continue;
+      if (piece.bounds.max.x < x - halfWidth - 2 || piece.bounds.min.x > x + halfWidth + 2) continue;
+      if (piece.bounds.min.y < top) {
+        top = piece.bounds.min.y;
+        highest = piece;
+      }
+    }
+    const highestHold = VIEW_TOP + extent + 8;
+    const target = Math.min(SPAWN_Y, top - extent - HOLD_CLEARANCE);
+    // Rise quickly out of the pile's way, come back down gently.
+    this.holdY += (Math.max(highestHold, target) - this.holdY) * (target < this.holdY ? 0.3 : 0.08);
+    if (target < highestHold && highest) {
+      this.holdFullSince ??= this.gameTime;
+      if (this.gameTime - this.holdFullSince >= HOLD_FULL_MS) this.endGame(highest, 'gameOverReasonFull');
+    } else this.holdFullSince = null;
+  }
+
+  private endGame(piece: GameBody, reason: 'gameOverReason' | 'gameOverReasonFull' = 'gameOverReason') {
     if (this.gameOver) return;
     this.gameOver = true;
     this.failedPiece = piece;
     this.activeDrop = null;
     this.queuedDrops.length = 0;
     const item = this.chain[piece.game.level];
-    this.gameOverReason = t('gameOverReason', {
+    this.gameOverReason = t(reason, {
       name: item.name,
       x: piece.position.x.toFixed(1),
       y: piece.position.y.toFixed(1),
@@ -661,6 +701,8 @@ export class LogoGame {
         this.releaseTrappedContacts();
         this.ejectEmbeddedPieces();
         if (this.activeDrop && this.gameTime - this.activeDrop.game.bornAt >= 3000) this.activeDrop = null;
+        this.updateHold();
+        if (this.gameOver) break;
         if (this.queuedDrops.length && this.canDrop()) this.drop(this.queuedDrops.shift()!);
         this.processMerges();
         this.accumulator -= STEP;
@@ -685,7 +727,7 @@ export class LogoGame {
   private drawTweezers(x: number, gap: number) {
     const context = this.context;
     const pivotY = VIEW_TOP - 14;
-    const tipY = SPAWN_Y + 3;
+    const tipY = this.holdY + 3;
     context.save();
     const gradient = context.createLinearGradient(x - gap, 0, x + gap, 0);
     gradient.addColorStop(0, '#6b6e72');
@@ -759,21 +801,27 @@ export class LogoGame {
       context.lineWidth = 1;
       context.setLineDash([4, 5]);
       context.beginPath();
-      context.moveTo(x, SPAWN_Y + this.spawnExtent(this.currentLevel) + 4);
+      context.moveTo(x, this.holdY + this.spawnExtent(this.currentLevel) + 4);
       context.lineTo(x, HEIGHT - WALL_INSET);
       context.stroke();
       context.restore();
       // The held piece is drawn exactly where, and as large as, it will drop.
-      this.drawAsset(held.provider_id, x, SPAWN_Y, 0, RADII[this.currentLevel]);
-      if (this.debug) this.drawDebugAsset(this.assets.colliders.get(held.provider_id)!, x, SPAWN_Y, 0, RADII[this.currentLevel]);
+      this.drawAsset(held.provider_id, x, this.holdY, 0, RADII[this.currentLevel]);
+      if (this.debug) this.drawDebugAsset(this.assets.colliders.get(held.provider_id)!, x, this.holdY, 0, RADII[this.currentLevel]);
     }
     if (USE_TWEEZERS && !this.gameOver) {
       // Pinch the held piece; spring open after a drop and stay open until the next piece is ready.
-      // Open to a fixed amount past the piece just released (never relative to the current gap, which would keep growing).
-      if (showAim) this.tweezerGrip = grip;
-      const target = showAim ? grip + 0.5 : this.tweezerGrip + 9;
-      this.tweezerGap += (target - this.tweezerGap) * 0.35;
-      this.drawTweezers(x, this.tweezerGap);
+      // At rest the tips sit at the held piece's width (easing between sizes). Each release snaps them open,
+      // then they spring back with a small overshoot, whether or not the next piece is ready yet.
+      this.tweezerGap += (grip + 0.5 - this.tweezerGap) * 0.25;
+      const since = performance.now() - this.tweezerReleasedAt;
+      let open = 0;
+      if (since < TWEEZER_OPEN_MS) open = Math.sin(since / TWEEZER_OPEN_MS * Math.PI / 2);
+      else if (since < TWEEZER_OPEN_MS + TWEEZER_SETTLE_MS) {
+        const progress = (since - TWEEZER_OPEN_MS) / TWEEZER_SETTLE_MS;
+        open = Math.exp(-4 * progress) * Math.cos(3 * Math.PI * progress);
+      }
+      this.drawTweezers(x, this.tweezerGap + open * TWEEZER_OPEN_WIDTH);
     }
     // Once the game is over the pieces freeze at their exact positions, so the failure box lines up with them.
     const alpha = this.gameOver ? 1 : this.accumulator / STEP;
@@ -895,6 +943,8 @@ export class LogoGame {
     this.particles.length = 0;
     this.activeDrop = null;
     this.queuedDrops.length = 0;
+    this.holdY = SPAWN_Y;
+    this.holdFullSince = null;
     this.score = 0;
     this.drops = 0;
     this.highestLevel = 0;
