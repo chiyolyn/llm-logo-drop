@@ -6,6 +6,16 @@
 > 参考游戏：[合成巨颚 / Salmon Learn NW](https://salmon-learn-nw.gungee.jp/zh-hans/drop/)  
 > 分析日期：2026-12-02
 
+## 发布约定与后续备忘（2026-12-09）
+
+- **正式玩法与视觉只以夹爪版 `clamp.html` 为准。** 发布到 `https://chiyolyn.github.io/model-soup/index.html?bg=line` 时，线上 `index.html` 由夹爪版构建产物复制/改名而来；不要把源仓库的滴管版 `index.html` 直接发布到这个地址。
+- 发布前，在 GAME NOTES / Contributors 中按 [chiyo](https://github.com/chiyolyn)、[RaoHai](https://github.com/RaoHai)、[Appointat](https://github.com/Appointat) 的顺序列出作者与贡献者，并链接各自的 GitHub 主页。
+- 发布前 review 确认并修复了一个判负顺序边界：`frame()` 原先在 `updateHold()` 可能触发“堆到镊子”判负之后才调用 `processMerges()`；若同一帧已有同级接触，会不合并并腾出空间就直接结束。现改为先处理排队合并再检查堆满；固定测试场景通过（继续游戏、1 分/1 块），生产构建、5×200 次随机投下及 2376 组嵌入恢复测试均已复验。
+- 新版上线后再评估桌面端纵向布局：当前左右面板顶部明显高于烧杯杯口，烧杯在视觉上显矮；尝试让左右面板顶部与烧杯杯口对齐，而不是与镊子或画布上沿对齐，并检查与底部对齐、一屏显示之间的关系。
+- 根据“很难合成 Claude”的用户反馈，后续比较高段尺寸压缩、杯口上方缓冲空间/堆满判定、整体扩大烧杯三种方向。用户已确认优先采用按等级压缩高段尺寸：只调整等级排布对应的尺寸，仍须保证占用面积从小到大，不能单独写死某个品牌 Logo 的大小；移动端需要单独验收。
+- 许可继续使用 CC BY-NC 4.0，保留署名、禁止商用的要求。
+- 玩法与尺寸定稿后，再优化链接分享时显示的标题、文字简介及社交分享元信息。
+
 ## 运行当前版本
 
 ```bash

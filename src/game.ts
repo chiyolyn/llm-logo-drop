@@ -740,10 +740,10 @@ export class LogoGame {
         this.releaseTrappedContacts();
         this.ejectEmbeddedPieces();
         if (this.activeDrop && this.gameTime - this.activeDrop.game.bornAt >= 3000) this.activeDrop = null;
+        this.processMerges();
         this.updateHold();
         if (this.gameOver) break;
         if (this.queuedDrops.length && this.canDrop()) this.drop(this.queuedDrops.shift()!);
-        this.processMerges();
         this.accumulator -= STEP;
       }
       this.checkGameOver();
