@@ -4,6 +4,8 @@
 
 一款用 LLM 厂商 Logo 玩的物理合成小游戏：把 Logo 投进烧杯，两个相同 Logo 碰到一起就合成下一级。别让任何 Logo 从烧杯里溢出，目标是合成出 Claude。
 
+**[在线游玩 Model Soup](https://chiyolyn.github.io/model-soup/)**
+
 每个 Logo 都按真实外轮廓碰撞，而不是统一套一个圆。它们会翻倒、卡进缝隙、互相撬动，一次合成还可能引发连锁反应。
 
 > 灵感来自 ガンジー 的 [合成巨颚（Salmon Learn NW）](https://salmon-learn-nw.gungee.jp/zh-hans/drop/)。本项目不使用原游戏的任何图片、音频、文案或代码。

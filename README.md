@@ -4,6 +4,8 @@
 
 A physics merge game played with LLM logos. Drop logos into a beaker. When two identical logos touch, they merge into the next one up the chain. Don't let anything spill out of the beaker, and try to reach Claude.
 
+**[Play Model Soup](https://chiyolyn.github.io/model-soup/)**
+
 Each logo collides using its real outline instead of a circle. Pieces tip, wedge into gaps and lever each other apart, and a merge can set off a chain reaction.
 
 > Inspired by [合成巨颚 (Salmon Learn NW)](https://salmon-learn-nw.gungee.jp/zh-hans/drop/) by ガンジー. Model Soup does not use any of that game's art, audio, text or code.
