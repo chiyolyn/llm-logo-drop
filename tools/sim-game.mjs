@@ -40,7 +40,7 @@ const INTERVAL = positive('interval');
 
 // Geometry of the beaker and the thresholds used for reporting only; game.ts keeps its own copies.
 const WIDTH = 330, HEIGHT = 480, WALL_INSET = 9, LIMIT_Y = 66, STEP = 1000 / 60;
-const RADII = [12.2, 16.1, 22.4, 26.3, 33.2, 41.9, 48.3, 59.1, 66.2, 81, 96, 112];
+const RADII = [12.2, 16.1, 22.4, 26.3, 33.2, 41.9, 47, 55.8, 62, 73, 82, 90];
 const EMBED_DEPTH_RATIO = 0.35;
 const WATCH_STEPS = 30;
 

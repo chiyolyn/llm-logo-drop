@@ -12,9 +12,14 @@
 - 发布前，在 GAME NOTES / Contributors 中按 [chiyo](https://github.com/chiyolyn)、[RaoHai](https://github.com/RaoHai)、[Appointat](https://github.com/Appointat) 的顺序列出作者与贡献者，并链接各自的 GitHub 主页。
 - 发布前 review 确认并修复了一个判负顺序边界：`frame()` 原先在 `updateHold()` 可能触发“堆到镊子”判负之后才调用 `processMerges()`；若同一帧已有同级接触，会不合并并腾出空间就直接结束。现改为先处理排队合并再检查堆满；固定测试场景通过（继续游戏、1 分/1 块），生产构建、5×200 次随机投下及 2376 组嵌入恢复测试均已复验。
 - 新版上线后再评估桌面端纵向布局：当前左右面板顶部明显高于烧杯杯口，烧杯在视觉上显矮；尝试让左右面板顶部与烧杯杯口对齐，而不是与镊子或画布上沿对齐，并检查与底部对齐、一屏显示之间的关系。
-- 根据“很难合成 Claude”的用户反馈，后续比较高段尺寸压缩、杯口上方缓冲空间/堆满判定、整体扩大烧杯三种方向。用户已确认优先采用按等级压缩高段尺寸：只调整等级排布对应的尺寸，仍须保证占用面积从小到大，不能单独写死某个品牌 Logo 的大小；移动端需要单独验收。
+- 根据“很难合成 Claude”的用户反馈，已按等级压缩高段尺寸，不单独修改特定品牌 Logo。第 1–6 级保持不变，第 7–12 级确定为 47、55.8、62、73、82、90；等级等效面积保持递增，并兼顾相邻 Logo 的实际外形宽度。已通过生产构建、碰撞覆盖/凹洞检查、随机投下及嵌入恢复测试，并经用户实际试玩确认。
 - 许可继续使用 CC BY-NC 4.0，保留署名、禁止商用的要求。
 - 玩法与尺寸定稿后，再优化链接分享时显示的标题、文字简介及社交分享元信息。
+- **晃动烧杯可行性评估（待设计，暂未承诺实现）**：希望用小幅度晃动帮助部分 Logo 松脱、下落，但需要先确认：
+  1. 烧杯不能倒扣，杯口必须始终朝上；限制晃动角度、位移和持续时间，不能借晃动绕过现有溢出判负。
+  2. 调研手机 DeviceMotion / DeviceOrientation 的实际支持与权限要求，尤其 iOS 的用户手势授权；同时提供桌面端及不支持传感器手机的按钮/拖动等替代操作。传感器数据只在本机处理，不上传。
+  3. 设计触发条件、可用时机、次数与恢复方式：例如是否只在堆叠趋稳时允许、每局限量或通过合成恢复、是否需要冷却；需要与尺寸难度一起试玩，避免无限解卡或破坏紧张感。
+  4. 明确晃动与正在下落、待合并、暂停、结算、存档恢复及减少动态效果设置之间的关系，并分别验收桌面和手机。
 
 ## 运行当前版本
 
@@ -259,12 +264,12 @@ npm run dev
 | 4 | Qwen | Qwen4 Max | 43 | `alibaba-qwen/qwen-color.svg` | 26.3 |
 | 5 | Meta | Muse Wonder Full | 50 | `meta/meta-color.svg` | 33.2 |
 | 6 | Grok | Grok 4.7 | 35 | `xai/grok.svg` | 41.9 |
-| 7 | DeepSeek | DeepSeek V4.1 Flash 1017 | 32 | `deepseek/deepseek-color.svg` | 48.3 |
-| 8 | Z.ai | GLM-5.3 | 32 | `zai/zai.svg` | 59.1 |
-| 9 | Kimi | Kimi K3.1 Pro | 47 | `moonshot/kimi.svg` | 66.2 |
-| 10 | OpenAI | GPT-6.2 Astra | 62 | `openai/openai.svg` | 81 |
-| 11 | Gemini | Gemini 4 Neon | 62 | `google-deepmind/gemini-color.svg` | 96 |
-| 12 | Claude | Claude Fable 5.2 | 65 | `anthropic/claude-color.svg` | 112 |
+| 7 | DeepSeek | DeepSeek V4.1 Flash 1017 | 32 | `deepseek/deepseek-color.svg` | 47 |
+| 8 | Z.ai | GLM-5.3 | 32 | `zai/zai.svg` | 55.8 |
+| 9 | Kimi | Kimi K3.1 Pro | 47 | `moonshot/kimi.svg` | 62 |
+| 10 | OpenAI | GPT-6.2 Astra | 62 | `openai/openai.svg` | 73 |
+| 11 | Gemini | Gemini 4 Neon | 62 | `google-deepmind/gemini-color.svg` | 82 |
+| 12 | Claude | Claude Fable 5.2 | 65 | `anthropic/claude-color.svg` | 90 |
 
 | 备选顺序 | Logo | AA 代表模型 | 历史参考分 | 素材路径 |
 |---:|---|---|---:|---|
@@ -648,7 +653,7 @@ projects/llm-logo-drop/
 为了不阻塞后续工作，先采用以下默认值：
 
 - 当前名称：Model Soup / 模型汤。
-- 12 级，以原游戏半径序列为起点并为第 12 级扩展至 112。
+- 12 级，以原游戏半径序列为起点；针对后期难度，用户已试玩确认将第 7–12 级调整为 47、55.8、62、73、82、90。
 - 固定进化链，最高级两两消除。
 - 图形标而非横版字标。
 - 离线生成不规则碰撞体，内部小孔洞默认只对物理填充。

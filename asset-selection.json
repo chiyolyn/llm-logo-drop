@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04",
+  "updated_at": "2026-12-12",
   "asset_library": "assets/llm-logos/",
   "strength_basis": {
     "source": "Artificial Analysis Intelligence Index",
@@ -89,7 +89,7 @@
       "model": "DeepSeek V4.1 Flash 1017",
       "aa_score": 32,
       "aa_row": 21,
-      "radius": 48.3,
+      "radius": 47,
       "asset": "deepseek/deepseek-color.svg",
       "collision_asset": "sources/collision-deepseek.svg"
     },
@@ -105,7 +105,7 @@
       "collision_asset": "sources/collision-zai.svg",
       "decomposition": "optimal",
       "level": 8,
-      "radius": 59.1
+      "radius": 55.8
     },
     {
       "role": "main",
@@ -115,7 +115,7 @@
       "model": "Kimi K3.1 Pro",
       "aa_score": 47,
       "aa_row": 12,
-      "radius": 66.2,
+      "radius": 62,
       "asset": "moonshot/kimi.svg",
       "collision_asset": "sources/collision-moonshot.svg"
     },
@@ -127,7 +127,7 @@
       "model": "GPT-6.2 Astra",
       "aa_score": 62,
       "aa_row": 2,
-      "radius": 81,
+      "radius": 73,
       "asset": "openai/openai.svg",
       "collision_asset": "sources/collision-openai.svg"
     },
@@ -139,7 +139,7 @@
       "model": "Gemini 4 Neon",
       "aa_score": 62,
       "aa_row": 3,
-      "radius": 96,
+      "radius": 82,
       "asset": "google-deepmind/gemini-color.svg",
       "collision_asset": "sources/collision-gemini.svg"
     },
@@ -151,7 +151,7 @@
       "model": "Claude Fable 5.2",
       "aa_score": 65,
       "aa_row": 1,
-      "radius": 112,
+      "radius": 90,
       "asset": "anthropic/claude-color.svg"
     },
     {
