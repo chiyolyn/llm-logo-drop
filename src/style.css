@@ -24,6 +24,7 @@ body { margin: 0; touch-action: manipulation; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: wait; opacity: .65; }
+#shake:disabled, #crazy-shake:disabled { cursor: default; }
 .app-shell { min-height: 100dvh; }
 .app-shell[data-surface="beaker"] { --surface-background: linear-gradient(180deg, rgba(255,255,255,.18) 0%, rgba(248,251,252,.28) 58%, rgba(241,247,250,.42) 100%), linear-gradient(105deg, rgba(255,255,255,.42), rgba(255,255,255,.06) 12%, transparent 78%, rgba(199,224,234,.18)); --surface-filter: blur(10px) saturate(1.04); }
 .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -60,6 +61,7 @@ button:disabled { cursor: wait; opacity: .65; }
 .background-option { opacity: .36; }
 .background-option.is-active { opacity: 1; }
 .icon-button .sound-off { display: none; }
+.shake-count { position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: rgba(250,251,249,.95); font-size: 9px; font-weight: 600; line-height: 1; }
 .icon-button[data-muted="true"] .sound-on { display: none; }
 .icon-button[data-muted="true"] .sound-off { display: block; }
 .nozzle-shell { fill: url(#icon-glass); stroke: url(#icon-dark); stroke-width: 1.2; }
@@ -113,6 +115,7 @@ button:disabled { cursor: wait; opacity: .65; }
   margin-top: calc(var(--beaker-width) * .3636);
   aspect-ratio: 330 / 480;
   position: relative;
+  transform-origin: 50% 100%;
   border-radius: 8px 8px 16px 16px;
   background: var(--surface-background);
   -webkit-backdrop-filter: var(--surface-filter);
@@ -123,6 +126,12 @@ button:disabled { cursor: wait; opacity: .65; }
 .receiver-outline path { fill: none; stroke: #a9c0ca; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .receiver-outline .inner-wall { stroke: rgba(132,158,170,.28); stroke-width: 1.2; }
 .receiver::after { display: none; }
+.receiver.is-covered::after { content: ""; display: block; position: absolute; z-index: 4; left: -4px; right: -4px; top: -10px; height: 16px; border: 1px solid rgba(145,180,199,.72); border-radius: 10px 10px 5px 5px; background: radial-gradient(ellipse 20px 5px at 50% -2%, rgba(255,255,255,.76) 0 30%, rgba(174,204,219,.48) 45% 60%, transparent 68%), linear-gradient(105deg, rgba(255,255,255,.68) 0%, rgba(255,255,255,.2) 30%, rgba(184,216,232,.14) 58%, rgba(255,255,255,.46) 100%); box-shadow: 0 4px 10px rgba(76,119,140,.12), inset 0 1px 0 rgba(255,255,255,.88), inset 0 -1px 0 rgba(132,170,190,.18), inset 8px 0 14px rgba(255,255,255,.2); -webkit-backdrop-filter: blur(5px) saturate(1.1); backdrop-filter: blur(5px) saturate(1.1); pointer-events: none; animation: lid-close .6s cubic-bezier(.2,.8,.25,1) both; }
+@keyframes lid-close { from { top: -72px; opacity: 0; transform: scaleX(.94); } to { top: -10px; opacity: 1; transform: scaleX(1); } }
+.crazy-prompt { position: absolute; z-index: 7; left: 50%; top: 46%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 5px; width: max-content; max-width: calc(100% - 32px); padding: 14px 20px; border: 1px solid rgba(169,192,202,.9); border-radius: 8px; color: var(--ink); background: rgba(250,251,249,.94); box-shadow: 0 12px 32px rgba(39,74,94,.16); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.crazy-prompt strong { font-size: 16px; font-weight: 650; }
+.crazy-prompt span { color: var(--muted); font-size: 11px; }
+.crazy-prompt[hidden] { display: none; }
 .drop-nozzle { position: absolute; z-index: 4; left: var(--nozzle-x, 50%); top: -25%; width: 22px; height: 34px; transform: translateX(-50%); pointer-events: none; }
 .drop-nozzle svg { display: block; width: 100%; height: 100%; overflow: visible; }
 /* The canvas overhangs the beaker (VIEW_* in game.ts: 66 units each side, 120 above) so the held piece, the pile above
@@ -269,6 +278,10 @@ button:disabled { cursor: wait; opacity: .65; }
   .chain { gap: 5px; }
 }
 /* Phones in landscape, whatever their width: three columns, the beaker as tall as the screen allows. */
+.crazy-mobile { display: none; }
+@media (max-width: 900px) {
+  .crazy-mobile:not([hidden]) { display: inline-grid; }
+}
 @media (max-height: 600px) and (orientation: landscape) {
   .game-layout { transform: none; height: 100dvh; min-height: 0; grid-template-columns: minmax(150px, 200px) auto minmax(210px, 280px); grid-template-rows: minmax(0, 1fr); justify-content: center; align-items: center; gap: 16px; padding: 8px calc(16px + env(safe-area-inset-right)) 8px calc(16px + env(safe-area-inset-left)); }
   .stage { display: contents; }

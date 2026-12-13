@@ -61,6 +61,25 @@ window.addEventListener('keydown', event => {
 window.addEventListener('pointerdown', () => document.documentElement.removeAttribute('data-tab-focus'), true);
 
 const gameCanvas = byId<HTMLCanvasElement>('game-canvas');
+const gameReceiver = gameCanvas.closest<HTMLElement>('.receiver')!;
+const shakeButton = byId<HTMLButtonElement>('shake');
+const shakeCount = byId('shake-count');
+const crazyShakeButton = byId<HTMLButtonElement>('crazy-shake');
+const crazyStart = byId<HTMLButtonElement>('crazy-start');
+const crazyMobileButton = byId<HTMLButtonElement>('crazy-mobile');
+crazyMobileButton.hidden = !debugEnabled;
+function updateShake(snapshot: GameSnapshot) {
+  const seconds = Math.ceil(snapshot.shakeCooldown / 1000);
+  shakeCount.textContent = String(snapshot.shakesLeft);
+  shakeButton.disabled = !snapshot.shakeAvailable;
+  crazyShakeButton.disabled = !snapshot.crazyAvailable;
+  crazyMobileButton.disabled = !snapshot.crazyAvailable;
+  crazyShakeButton.hidden = !debugEnabled || !snapshot.crazyUnlocked;
+  crazyMobileButton.hidden = !debugEnabled || !snapshot.crazyUnlocked;
+  const label = snapshot.shaking ? t('shakeInProgress') : seconds > 0 ? t('shakeCooldown', { seconds }) : t('shake', { count: snapshot.shakesLeft });
+  shakeButton.setAttribute('aria-label', label);
+  shakeButton.title = label;
+}
 /** Focuses the panel, not a button, so a player still tapping Space does not restart by accident. */
 function focusGameOver() {
   if (document.activeElement === gameCanvas || document.activeElement === document.body) gameOver.focus({ preventScroll: true });
@@ -255,6 +274,7 @@ async function start() {
       gameOver.hidden = !snapshot.gameOver || gameOverDismissed;
       byId('final-score').textContent = snapshot.score.toLocaleString();
       byId('final-level').textContent = String(snapshot.highestLevel + 1);
+      updateShake(snapshot);
       if (!chainDragging) renderChain(snapshot, chainEditing ? editChain : chain);
       updateChainActions();
     };
@@ -273,6 +293,13 @@ async function start() {
       },
       onAim: x => {
         document.getElementById('drop-nozzle')?.style.setProperty('--nozzle-x', `${x / 330 * 100}%`);
+      },
+      onShake: (x, angle, y = 0, covered = false, waiting = false) => {
+        crazyStart.hidden = !waiting;
+        gameReceiver.classList.toggle('is-covered', covered);
+        gameReceiver.style.transformOrigin = covered ? '50% 50%' : '50% 100%';
+        if (x === 0 && angle === 0 && y === 0) gameReceiver.style.removeProperty('transform');
+        else gameReceiver.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg)`;
       },
       onDropBlocked: () => {
         if (!chainEditing) return false;
@@ -337,6 +364,10 @@ async function start() {
       });
     };
     byId('restart').addEventListener('click', restart);
+    shakeButton.addEventListener('click', () => game.requestShake());
+    crazyShakeButton.addEventListener('click', () => game.requestCrazyShake());
+    crazyStart.addEventListener('click', () => game.startCrazyRotation());
+    crazyMobileButton.addEventListener('click', () => game.requestCrazyShake());
     byId('game-over-restart').addEventListener('click', () => {
       game.reset();
       gameCanvas.focus({ preventScroll: true });

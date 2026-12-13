@@ -55,4 +55,10 @@ export interface GameSnapshot {
   rotationMode: boolean;
   highestLevel: number;
   pieceCount: number;
+  shakesLeft: number;
+  shakeCooldown: number;
+  shaking: boolean;
+  shakeAvailable: boolean;
+  crazyAvailable: boolean;
+  crazyUnlocked: boolean;
 }

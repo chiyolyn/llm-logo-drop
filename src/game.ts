@@ -55,6 +55,20 @@ const SETTINGS_KEY = STORAGE_VARIANT ? `llm-logo-drop-settings-${STORAGE_VARIANT
 const ORDER_KEY = STORAGE_VARIANT ? `llm-logo-drop-order-${STORAGE_VARIANT}` : 'llm-logo-drop-order';
 const RADII = [12.2, 16.1, 22.4, 26.3, 33.2, 41.9, 47, 55.8, 62, 73, 82, 90];
 const SUBSTEPS = 2;
+const SHAKES_PER_RUN = 3;
+const SHAKE_COOLDOWN_MS = 5000;
+const SHAKE_DURATION_MS = 900;
+const SHAKE_GRAVITY = 0.35;
+const SHAKE_ANGLE = 2.5;
+const SHAKE_OFFSET = 4;
+const MOTION_TRIGGER = 18;
+const MOTION_INTERVAL_MS = 1500;
+const CRAZY_SHAKE_DURATION_MS = 3000;
+const CRAZY_COVER_MS = 600;
+const CRAZY_SHAKE_TURNS = 2;
+const CRAZY_SHAKE_GRAVITY = 1.1;
+const CRAZY_SHAKE_OFFSET = 8;
+const CRAZY_UNLOCK_SCORE = 1000;
 
 interface PieceMeta {
   level: number;
@@ -78,6 +92,7 @@ interface Callbacks {
   onGameOver: (snapshot: GameSnapshot) => void;
   onRequestRestart: () => void;
   onAim?: (x: number) => void;
+  onShake?: (x: number, angle: number, y?: number, covered?: boolean, waiting?: boolean) => void;
   onDropBlocked?: () => boolean;
 }
 
@@ -101,6 +116,9 @@ interface SavedGame {
   nextLevel: number;
   drops: number;
   highestLevel: number;
+  shakesLeft?: number;
+  shakeCooldown?: number;
+  crazyUsed?: boolean;
   pieces: SavedBody[];
 }
 
@@ -123,6 +141,23 @@ export class LogoGame {
   private nextLevel = 0;
   private currentX = WIDTH / 2;
   private activeDrop: GameBody | null = null;
+  private shakesLeft = SHAKES_PER_RUN;
+  private shakeReadyAt = 0;
+  private shakeStartedAt: number | null = null;
+  private shakeX = 0;
+  private shakeAngle = 0;
+  private lastShakeUiSecond = -1;
+  private motionRequested = false;
+  private motionEnabled = false;
+  private motionBaseline: { x: number; y: number; z: number } | null = null;
+  private lastMotionAt = 0;
+  private crazyPhase: 'covering' | 'waiting' | 'shaking' | null = null;
+  private crazyPhaseStartedAt = 0;
+  private crazyUsed = false;
+  private crazyWalls: MatterBody[] = [];
+  private crazyX = 0;
+  private crazyY = 0;
+  private crazyAngle = 0;
   /** Half the gap between the tweezer tips at rest; eased toward the held piece's width. */
   private tweezerGap = 20;
   /** performance.now() of the last release, for the open-and-spring-back animation. */
@@ -156,6 +191,7 @@ export class LogoGame {
   private rotationMode = false;
   private debug = false;
   private readonly debugEnabled: boolean;
+  private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private muted = false;
   private audioContext: AudioContext | null = null;
   private pixelRatio = 0;
@@ -244,7 +280,10 @@ export class LogoGame {
         const b = pair.bodyB.parent as GameBody;
         if (this.activeDrop && (a === this.activeDrop || b === this.activeDrop)) {
           const other = a === this.activeDrop ? b : a;
-          if (other.isStatic || other.game) this.activeDrop = null;
+          if (other.isStatic || other.game) {
+            this.activeDrop = null;
+            this.callbacks.onUpdate(this.snapshot(), this.chain);
+          }
         }
         if (!a.game || !b.game) continue;
         if (initial) pair.restitution = 0.1;
@@ -317,7 +356,8 @@ export class LogoGame {
           this.unlockAudio();
           this.requestDrop();
         }
-      } else if (event.key.toLowerCase() === 'h' && this.debugEnabled) this.debug = !this.debug;
+      } else if (event.key.toLowerCase() === 's' && !event.repeat) this.requestShake();
+      else if (event.key.toLowerCase() === 'h' && this.debugEnabled) this.debug = !this.debug;
       else if (event.key.toLowerCase() === 'r') this.callbacks.onRequestRestart();
       else return;
       event.preventDefault();
@@ -325,9 +365,15 @@ export class LogoGame {
     document.addEventListener('visibilitychange', () => {
       this.paused = document.hidden;
       this.previousFrame = 0;
-      if (this.paused) this.save();
+      if (this.paused) {
+        this.cancelShake();
+        this.save();
+      }
     });
-    window.addEventListener('pagehide', () => this.save());
+    window.addEventListener('pagehide', () => {
+      this.cancelShake();
+      this.save();
+    });
   }
 
   /** Match the canvas to its size on screen. Returns whether it changed, which also clears it. */
@@ -431,16 +477,184 @@ export class LogoGame {
     return maxY * RADII[level];
   }
 
+  private canCrazyShake() {
+    return this.debugEnabled && !this.gameOver && !this.paused && !this.activeDrop && this.queuedDrops.length === 0
+      && this.score >= CRAZY_UNLOCK_SCORE && !this.crazyUsed
+      && this.pieces.size >= 2 && this.shakeStartedAt === null && this.crazyPhase === null;
+  }
+
+  requestCrazyShake() {
+    if (!this.canCrazyShake()) return false;
+    this.crazyUsed = true;
+    this.enableMotion();
+    const options = { isStatic: true, friction: 0, restitution: 0 };
+    this.crazyWalls = [
+      Bodies.rectangle(WALL_INSET - 100, 0, 200, HEIGHT * 2, options),
+      Bodies.rectangle(WIDTH - WALL_INSET + 100, 0, 200, HEIGHT * 2, options),
+      Bodies.rectangle(WIDTH / 2, -4, WIDTH + 400, 8, options),
+    ];
+    Composite.add(this.engine.world, this.crazyWalls);
+    this.crazyPhase = 'covering';
+    this.crazyPhaseStartedAt = this.gameTime;
+    this.holdFullSince = null;
+    this.holdBlocker = null;
+    this.restPositions.clear();
+    this.callbacks.onShake?.(0, 0, 0, true, false);
+    this.callbacks.onUpdate(this.snapshot(), this.chain);
+    this.playSound('lid', 0);
+    this.save();
+    return true;
+  }
+
+  private beginCrazyRotation() {
+    if (this.crazyPhase === null) return;
+    this.crazyPhase = 'shaking';
+    this.crazyPhaseStartedAt = this.gameTime;
+    this.callbacks.onShake?.(0, 0, 0, true, false);
+    this.callbacks.onUpdate(this.snapshot(), this.chain);
+  }
+
+  startCrazyRotation() {
+    if (this.crazyPhase !== 'waiting') return false;
+    this.beginCrazyRotation();
+    return true;
+  }
+
+  private updateCrazyShake() {
+    if (this.crazyPhase === null) return;
+    const elapsed = this.gameTime - this.crazyPhaseStartedAt;
+    if (this.crazyPhase === 'covering') {
+      if (elapsed < CRAZY_COVER_MS) return;
+      const touchDevice = window.matchMedia('(pointer: coarse)').matches
+        || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
+      if (touchDevice) {
+        this.crazyPhase = 'waiting';
+        this.crazyPhaseStartedAt = this.gameTime;
+        this.callbacks.onShake?.(0, 0, 0, true, true);
+        this.callbacks.onUpdate(this.snapshot(), this.chain);
+      } else this.beginCrazyRotation();
+      return;
+    }
+    if (this.crazyPhase === 'waiting') return;
+    if (elapsed >= CRAZY_SHAKE_DURATION_MS) {
+      this.cancelShake();
+      this.callbacks.onUpdate(this.snapshot(), this.chain);
+      return;
+    }
+    const progress = elapsed / CRAZY_SHAKE_DURATION_MS;
+    const angle = progress * Math.PI * 2 * CRAZY_SHAKE_TURNS;
+    this.engine.gravity.x = Math.sin(angle) * CRAZY_SHAKE_GRAVITY;
+    this.engine.gravity.y = Math.cos(angle) * CRAZY_SHAKE_GRAVITY;
+    const envelope = Math.sin(progress * Math.PI);
+    this.crazyX = this.reducedMotion ? 0 : Math.sin(progress * Math.PI * 12) * CRAZY_SHAKE_OFFSET * envelope;
+    this.crazyY = this.reducedMotion ? 0 : Math.sin(progress * Math.PI * 16) * CRAZY_SHAKE_OFFSET * 0.5 * envelope;
+    this.crazyAngle = this.reducedMotion ? 0 : angle * 180 / Math.PI;
+  }
+
+  private canShake() {
+    return !this.gameOver && !this.paused && !this.activeDrop && this.queuedDrops.length === 0
+      && this.pieces.size >= 2 && this.shakesLeft > 0 && this.shakeStartedAt === null
+      && this.crazyPhase === null && this.gameTime >= this.shakeReadyAt;
+  }
+
+  requestShake() {
+    this.enableMotion();
+    if (!this.canShake()) return false;
+    this.shakesLeft -= 1;
+    this.shakeStartedAt = this.gameTime;
+    this.shakeReadyAt = this.gameTime + SHAKE_COOLDOWN_MS;
+    this.lastShakeUiSecond = -1;
+    this.holdFullSince = null;
+    this.holdBlocker = null;
+    this.restPositions.clear();
+    this.callbacks.onUpdate(this.snapshot(), this.chain);
+    this.save();
+    return true;
+  }
+
+  private cancelShake() {
+    this.shakeStartedAt = null;
+    this.crazyPhase = null;
+    for (const wall of this.crazyWalls) Composite.remove(this.engine.world, wall);
+    this.crazyWalls = [];
+    this.shakeX = 0;
+    this.shakeAngle = 0;
+    this.crazyX = 0;
+    this.crazyY = 0;
+    this.crazyAngle = 0;
+    this.engine.gravity.x = 0;
+    this.engine.gravity.y = 1;
+    this.callbacks.onShake?.(0, 0, 0, false);
+  }
+
+  private updateShake() {
+    if (this.crazyPhase !== null) return;
+    if (this.shakeStartedAt !== null) {
+      const elapsed = this.gameTime - this.shakeStartedAt;
+      if (elapsed >= SHAKE_DURATION_MS) {
+        this.cancelShake();
+        this.callbacks.onUpdate(this.snapshot(), this.chain);
+      } else {
+        const progress = elapsed / SHAKE_DURATION_MS;
+        const wave = Math.sin(progress * Math.PI * 6) * (1 - progress);
+        this.shakeX = this.reducedMotion ? 0 : wave * SHAKE_OFFSET;
+        this.shakeAngle = this.reducedMotion ? 0 : wave * SHAKE_ANGLE;
+        this.engine.gravity.x = wave * SHAKE_GRAVITY;
+        return;
+      }
+    }
+    const second = Math.ceil(Math.max(0, this.shakeReadyAt - this.gameTime) / 1000);
+    if (second !== this.lastShakeUiSecond) {
+      this.lastShakeUiSecond = second;
+      this.callbacks.onUpdate(this.snapshot(), this.chain);
+    }
+  }
+
+  private enableMotion() {
+    if (this.motionRequested) return;
+    this.motionRequested = true;
+    const DeviceMotion = globalThis.DeviceMotionEvent as typeof DeviceMotionEvent & { requestPermission?: () => Promise<string> };
+    if (!DeviceMotion) return;
+    if (DeviceMotion.requestPermission) {
+      void DeviceMotion.requestPermission().then(result => {
+        if (result === 'granted') this.startMotionListening();
+      }).catch(() => { /* Button and keyboard shaking remain available. */ });
+    } else this.startMotionListening();
+  }
+
+  private startMotionListening() {
+    if (this.motionEnabled) return;
+    this.motionEnabled = true;
+    window.addEventListener('devicemotion', event => {
+      if (this.gameOver || this.paused) return;
+      const linear = event.acceleration?.x != null ? event.acceleration : event.accelerationIncludingGravity;
+      if (!linear) return;
+      const current = { x: linear.x ?? 0, y: linear.y ?? 0, z: linear.z ?? 0 };
+      const previous = this.motionBaseline ?? current;
+      this.motionBaseline = current;
+      const movement = Math.hypot(current.x - previous.x, current.y - previous.y, current.z - previous.z);
+      const now = performance.now();
+      if (movement >= MOTION_TRIGGER && now - this.lastMotionAt >= MOTION_INTERVAL_MS) {
+        this.lastMotionAt = now;
+        if (this.crazyPhase === 'waiting') {
+          this.beginCrazyRotation();
+          return;
+        }
+        this.requestShake();
+      }
+    });
+  }
+
   /** Needs room under the tweezers. The previous drop no longer blocks once it has fallen clear of the spawn point. */
   private canDrop() {
-    if (this.holdFullSince !== null) return false;
+    if (this.shakeStartedAt !== null || this.crazyPhase !== null || this.holdFullSince !== null) return false;
     if (!this.activeDrop) return true;
     return this.activeDrop.bounds.min.y > this.holdY + this.spawnExtent(this.currentLevel) + SPAWN_CLEARANCE;
   }
 
   /** Drop now if possible; otherwise queue the click (up to a few) and drop as soon as the spawn point is clear. */
   private requestDrop() {
-    if (this.gameOver || this.paused) return;
+    if (this.gameOver || this.paused || this.shakeStartedAt !== null || this.crazyPhase !== null) return;
     if (!this.queuedDrops.length && this.canDrop()) this.drop(this.currentX);
     else if (this.queuedDrops.length < MAX_QUEUED_DROPS) this.queuedDrops.push(this.currentX);
   }
@@ -635,6 +849,7 @@ export class LogoGame {
 
   /** The run ends when a piece spills out of the beaker: over either rim, or out through the bottom. */
   private checkGameOver() {
+    if (this.crazyPhase !== null) return;
     for (const piece of this.pieces) {
       const { x, y } = piece.position;
       if (x < RIM_OUTSIDE || x > WIDTH - RIM_OUTSIDE || y > HEIGHT + 40) {
@@ -650,6 +865,11 @@ export class LogoGame {
    * play go on, and the run ends if there is still no room after a short wait for the pile to settle.
    */
   private updateHold() {
+    if (this.shakeStartedAt !== null || this.crazyPhase !== null) {
+      this.holdFullSince = null;
+      this.holdBlocker = null;
+      return;
+    }
     const x = this.clampX(this.queuedDrops[0] ?? this.currentX);
     const extent = this.spawnExtent(this.currentLevel);
     const halfWidth = (this.assets.colliders.get(this.chain[this.currentLevel]?.provider_id)?.halfWidth ?? 0.5) * RADII[this.currentLevel];
@@ -703,6 +923,7 @@ export class LogoGame {
     if (this.gameOver) return;
     this.gameOver = true;
     this.failedPiece = piece;
+    this.cancelShake();
     this.activeDrop = null;
     this.queuedDrops.length = 0;
     const item = this.chain[piece.game.level];
@@ -734,12 +955,17 @@ export class LogoGame {
       while (this.accumulator >= STEP) {
         steps += 1;
         this.gameTime += STEP;
+        this.updateCrazyShake();
+        this.updateShake();
         this.interpolator.step(this.pieces, () => {
           for (let substep = 0; substep < SUBSTEPS; substep += 1) Engine.update(this.engine, STEP / SUBSTEPS);
         });
         this.releaseTrappedContacts();
         this.ejectEmbeddedPieces();
-        if (this.activeDrop && this.gameTime - this.activeDrop.game.bornAt >= 3000) this.activeDrop = null;
+        if (this.activeDrop && this.gameTime - this.activeDrop.game.bornAt >= 3000) {
+          this.activeDrop = null;
+          this.callbacks.onUpdate(this.snapshot(), this.chain);
+        }
         this.processMerges();
         this.updateHold();
         if (this.gameOver) break;
@@ -826,6 +1052,8 @@ export class LogoGame {
 
   private render() {
     const context = this.context;
+    if (this.crazyPhase !== null) this.callbacks.onShake?.(this.crazyX, this.crazyAngle, this.crazyY, true, this.crazyPhase === 'waiting');
+    else this.callbacks.onShake?.(this.shakeX, this.shakeAngle, 0, false, false);
     context.setTransform(this.scale, 0, 0, this.scale, -VIEW_LEFT * this.scale, -VIEW_TOP * this.scale);
     context.clearRect(VIEW_LEFT, VIEW_TOP, VIEW_WIDTH, VIEW_HEIGHT);
     const showAim = !this.gameOver && !this.paused && this.canDrop();
@@ -848,7 +1076,7 @@ export class LogoGame {
       this.drawAsset(held.provider_id, x, this.holdY, 0, RADII[this.currentLevel]);
       if (this.debug) this.drawDebugAsset(this.assets.colliders.get(held.provider_id)!, x, this.holdY, 0, RADII[this.currentLevel]);
     }
-    if (USE_TWEEZERS && !this.gameOver) {
+    if (USE_TWEEZERS && !this.gameOver && this.crazyPhase === null) {
       // Pinch the held piece; spring open after a drop and stay open until the next piece is ready.
       // At rest the tips sit at the held piece's width (easing between sizes). Each release snaps them open,
       // then they spring back with a small overshoot, whether or not the next piece is ready yet.
@@ -919,6 +1147,9 @@ export class LogoGame {
       nextLevel: this.nextLevel,
       drops: this.drops,
       highestLevel: this.highestLevel,
+      shakesLeft: this.shakesLeft,
+      shakeCooldown: Math.max(0, this.shakeReadyAt - this.gameTime),
+      crazyUsed: this.crazyUsed,
       pieces: [...this.pieces].map(piece => ({
         level: piece.game.level,
         x: piece.position.x,
@@ -942,12 +1173,18 @@ export class LogoGame {
     if (!Array.isArray(saved.chain) || saved.chain.length !== levels || new Set(saved.chain).size !== levels || !saved.chain.every(id => known.has(id))) return false;
     if (!Array.isArray(saved.pieces) || ![saved.score, saved.drops].every(Number.isFinite)) return false;
     if (![saved.currentLevel, saved.nextLevel, saved.highestLevel].every(level => isLevel(level, levels))) return false;
+    if (saved.shakesLeft !== undefined && (!Number.isInteger(saved.shakesLeft) || saved.shakesLeft < 0 || saved.shakesLeft > SHAKES_PER_RUN)) return false;
+    if (saved.shakeCooldown !== undefined && (!Number.isFinite(saved.shakeCooldown) || saved.shakeCooldown < 0)) return false;
+    if (saved.crazyUsed !== undefined && typeof saved.crazyUsed !== 'boolean') return false;
     this.chain = saved.chain.map(id => this.selection.find(item => item.provider_id === id)!);
     this.score = saved.score;
     this.currentLevel = saved.currentLevel;
     this.nextLevel = saved.nextLevel;
     this.drops = saved.drops;
     this.highestLevel = saved.highestLevel;
+    this.shakesLeft = saved.shakesLeft ?? SHAKES_PER_RUN;
+    this.shakeReadyAt = this.gameTime + (saved.shakeCooldown ?? 0);
+    this.crazyUsed = saved.crazyUsed ?? false;
     for (const piece of saved.pieces) {
       // Skip a broken piece (JSON stores NaN as null) rather than losing the whole run.
       if (!piece || !isLevel(piece.level, levels) || ![piece.x, piece.y, piece.angle, piece.vx, piece.vy, piece.va, piece.age].every(Number.isFinite)) continue;
@@ -972,6 +1209,12 @@ export class LogoGame {
       rotationMode: this.rotationMode,
       highestLevel: this.highestLevel,
       pieceCount: this.pieces.size,
+      shakesLeft: this.shakesLeft,
+      shakeCooldown: Math.max(0, this.shakeReadyAt - this.gameTime),
+      shaking: this.shakeStartedAt !== null || this.crazyPhase !== null,
+      shakeAvailable: this.canShake(),
+      crazyAvailable: this.canCrazyShake(),
+      crazyUnlocked: this.score >= CRAZY_UNLOCK_SCORE && !this.crazyUsed,
     };
   }
 
@@ -983,6 +1226,11 @@ export class LogoGame {
     this.embeddedSince.clear();
     this.particles.length = 0;
     this.activeDrop = null;
+    this.cancelShake();
+    this.crazyUsed = false;
+    this.shakesLeft = SHAKES_PER_RUN;
+    this.shakeReadyAt = 0;
+    this.lastShakeUiSecond = -1;
     this.queuedDrops.length = 0;
     this.holdY = SPAWN_Y;
     this.holdFullSince = null;
@@ -1064,7 +1312,7 @@ export class LogoGame {
     return this.muted;
   }
 
-  private playSound(kind: 'drop' | 'merge' | 'final', level: number) {
+  private playSound(kind: 'drop' | 'merge' | 'final' | 'lid', level: number) {
     if (this.muted) return;
     this.unlockAudio();
     const audio = this.audioContext;
@@ -1073,13 +1321,14 @@ export class LogoGame {
     const gain = audio.createGain();
     const now = audio.currentTime;
     oscillator.type = kind === 'drop' ? 'sine' : 'triangle';
-    oscillator.frequency.setValueAtTime(kind === 'drop' ? 190 : 300 + level * 38, now);
-    if (kind !== 'drop') oscillator.frequency.exponentialRampToValueAtTime(460 + level * 45, now + 0.12);
+    oscillator.frequency.setValueAtTime(kind === 'lid' ? 1200 : kind === 'drop' ? 190 : 300 + level * 38, now);
+    if (kind === 'lid') oscillator.frequency.exponentialRampToValueAtTime(480, now + 0.09);
+    else if (kind !== 'drop') oscillator.frequency.exponentialRampToValueAtTime(460 + level * 45, now + 0.12);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(kind === 'final' ? 0.12 : 0.07, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + (kind === 'final' ? 0.42 : 0.18));
+    gain.gain.exponentialRampToValueAtTime(kind === 'final' ? 0.12 : kind === 'lid' ? 0.09 : 0.07, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + (kind === 'final' ? 0.42 : kind === 'lid' ? 0.14 : 0.18));
     oscillator.connect(gain).connect(audio.destination);
     oscillator.start(now);
-    oscillator.stop(now + (kind === 'final' ? 0.44 : 0.2));
+    oscillator.stop(now + (kind === 'final' ? 0.44 : kind === 'lid' ? 0.16 : 0.2));
   }
 }
