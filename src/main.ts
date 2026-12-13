@@ -108,10 +108,11 @@ chainEditDialog.addEventListener('click', event => {
   const bounds = chainEditDialog.getBoundingClientRect();
   if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) chainEditDialog.close('continue');
 });
-function requestConfirm(title: string, message: string, acceptLabel: string): Promise<boolean> {
+function requestConfirm(title: string, message: string, acceptLabel: string, cancelLabel = t('cancel')): Promise<boolean> {
   byId('confirm-title').textContent = title;
   byId('confirm-message').textContent = message;
   byId('confirm-accept').textContent = acceptLabel;
+  byId('confirm-cancel').textContent = cancelLabel;
   confirmDialog.returnValue = 'cancel';
   confirmDialog.showModal();
   return new Promise(resolve => {
@@ -310,6 +311,16 @@ async function start() {
         return true;
       },
     });
+    const runWithMotionConsent = async (action: () => void) => {
+      const touchDevice = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+      if (!touchDevice || game.hasMotionPreference()) {
+        action();
+        return;
+      }
+      const enableMotion = await requestConfirm(t('motionTitle'), t('motionMessage'), t('motionEnable'), t('motionButtonOnly'));
+      game.setMotionPreference(enableMotion ? 'enabled' : 'button');
+      action();
+    };
     chainEditButton.addEventListener('click', () => {
       if (!lastSnapshot) return;
       if (!chainEditing) {
@@ -364,10 +375,10 @@ async function start() {
       });
     };
     byId('restart').addEventListener('click', restart);
-    shakeButton.addEventListener('click', () => game.requestShake());
-    crazyShakeButton.addEventListener('click', () => game.requestCrazyShake());
+    shakeButton.addEventListener('click', () => { void runWithMotionConsent(() => game.requestShake()); });
+    crazyShakeButton.addEventListener('click', () => { void runWithMotionConsent(() => game.requestCrazyShake()); });
     crazyStart.addEventListener('click', () => game.startCrazyRotation());
-    crazyMobileButton.addEventListener('click', () => game.requestCrazyShake());
+    crazyMobileButton.addEventListener('click', () => { void runWithMotionConsent(() => game.requestCrazyShake()); });
     byId('game-over-restart').addEventListener('click', () => {
       game.reset();
       gameCanvas.focus({ preventScroll: true });
@@ -393,6 +404,16 @@ async function start() {
 
     if (debugEnabled) {
       debugPanel.hidden = false;
+      const params = new URLSearchParams(location.search);
+      if (params.has('reset')) {
+        game.reset();
+        game.resetMotionPreferenceForDebug();
+        updateMute();
+        params.delete('reset');
+        const url = new URL(location.href);
+        url.search = params.toString();
+        window.history.replaceState(null, '', url);
+      }
       debugLevel.addEventListener('change', () => game.setCurrentLevelForDebug(Number(debugLevel.value)));
       byId('clear-data').addEventListener('click', () => {
         game.clearDataForDebug();

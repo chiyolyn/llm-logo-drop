@@ -61,7 +61,7 @@ const SHAKE_DURATION_MS = 900;
 const SHAKE_GRAVITY = 0.35;
 const SHAKE_ANGLE = 2.5;
 const SHAKE_OFFSET = 4;
-const MOTION_TRIGGER = 18;
+const MOTION_TRIGGER = 30;
 const MOTION_INTERVAL_MS = 1500;
 const CRAZY_SHAKE_DURATION_MS = 3000;
 const CRAZY_COVER_MS = 600;
@@ -148,6 +148,7 @@ export class LogoGame {
   private shakeAngle = 0;
   private lastShakeUiSecond = -1;
   private motionRequested = false;
+  private motionPreference: 'enabled' | 'button' | null = null;
   private motionEnabled = false;
   private motionBaseline: { x: number; y: number; z: number } | null = null;
   private lastMotionAt = 0;
@@ -213,8 +214,9 @@ export class LogoGame {
     this.debugEnabled = new URLSearchParams(location.search).has('debug');
     this.debug = false;
     this.best = this.readNumber(BEST_KEY);
-    const settings = this.readJson(SETTINGS_KEY) as { muted?: boolean; rotationMode?: boolean } | null;
+    const settings = this.readJson(SETTINGS_KEY) as { muted?: boolean; rotationMode?: boolean; motionPreference?: 'enabled' | 'button' } | null;
     this.muted = settings?.muted === true;
+    this.motionPreference = settings?.motionPreference ?? null;
     this.rotationMode = false;
     this.createWorld();
     this.bindEvents();
@@ -610,8 +612,27 @@ export class LogoGame {
     }
   }
 
+  hasMotionPreference() {
+    return this.motionPreference !== null;
+  }
+
+  setMotionPreference(value: 'enabled' | 'button') {
+    this.motionPreference = value;
+    const settings = (this.readJson(SETTINGS_KEY) as { muted?: boolean; rotationMode?: boolean; motionPreference?: 'enabled' | 'button' } | null) ?? {};
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...settings, motionPreference: value })); } catch { /* Storage is optional. */ }
+  }
+
+  resetMotionPreferenceForDebug() {
+    if (!this.debugEnabled) return;
+    this.motionPreference = null;
+    this.motionRequested = false;
+    const settings = (this.readJson(SETTINGS_KEY) as { muted?: boolean; rotationMode?: boolean; motionPreference?: 'enabled' | 'button' } | null) ?? {};
+    delete settings.motionPreference;
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* Storage is optional. */ }
+  }
+
   private enableMotion() {
-    if (this.motionRequested) return;
+    if (this.motionPreference !== 'enabled' || this.motionRequested) return;
     this.motionRequested = true;
     const DeviceMotion = globalThis.DeviceMotionEvent as typeof DeviceMotionEvent & { requestPermission?: () => Promise<string> };
     if (!DeviceMotion) return;
@@ -626,7 +647,7 @@ export class LogoGame {
     if (this.motionEnabled) return;
     this.motionEnabled = true;
     window.addEventListener('devicemotion', event => {
-      if (this.gameOver || this.paused) return;
+      if (this.motionPreference !== 'enabled' || this.gameOver || this.paused) return;
       const linear = event.acceleration?.x != null ? event.acceleration : event.accelerationIncludingGravity;
       if (!linear) return;
       const current = { x: linear.x ?? 0, y: linear.y ?? 0, z: linear.z ?? 0 };
@@ -1303,6 +1324,7 @@ export class LogoGame {
     } catch { /* Storage is optional. */ }
     this.best = 0;
     this.muted = false;
+    this.motionPreference = null;
     this.rotationMode = false;
     this.buildChain();
     this.reset();
