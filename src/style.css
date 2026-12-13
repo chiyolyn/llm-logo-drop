@@ -278,9 +278,9 @@ button:disabled { cursor: wait; opacity: .65; }
   .chain { gap: 5px; }
 }
 /* Phones in landscape, whatever their width: three columns, the beaker as tall as the screen allows. */
-.crazy-mobile { display: none; }
+.button.icon-button.crazy-mobile { display: none; }
 @media (max-width: 900px) {
-  .crazy-mobile:not([hidden]) { display: inline-grid; }
+  .button.icon-button.crazy-mobile:not([hidden]) { display: inline-grid; }
 }
 @media (max-height: 600px) and (orientation: landscape) {
   .game-layout { transform: none; height: 100dvh; min-height: 0; grid-template-columns: minmax(150px, 200px) auto minmax(210px, 280px); grid-template-rows: minmax(0, 1fr); justify-content: center; align-items: center; gap: 16px; padding: 8px calc(16px + env(safe-area-inset-right)) 8px calc(16px + env(safe-area-inset-left)); }
