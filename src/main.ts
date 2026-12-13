@@ -58,7 +58,10 @@ for (const button of backgroundButtons) {
 window.addEventListener('keydown', event => {
   if (event.key === 'Tab') document.documentElement.toggleAttribute('data-tab-focus', true);
 }, true);
-window.addEventListener('pointerdown', () => document.documentElement.removeAttribute('data-tab-focus'), true);
+window.addEventListener('pointerdown', event => {
+  document.documentElement.removeAttribute('data-tab-focus');
+  if (event.target instanceof Element && !event.target.closest('.help-dialog')) window.getSelection()?.removeAllRanges();
+}, true);
 
 const gameCanvas = byId<HTMLCanvasElement>('game-canvas');
 const gameReceiver = gameCanvas.closest<HTMLElement>('.receiver')!;

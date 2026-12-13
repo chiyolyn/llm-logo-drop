@@ -25,7 +25,7 @@ button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: wait; opacity: .65; }
 #shake:disabled, #crazy-shake:disabled { cursor: default; }
-.app-shell { min-height: 100dvh; }
+.app-shell { min-height: 100dvh; -webkit-user-select: none; user-select: none; }
 .app-shell[data-surface="beaker"] { --surface-background: linear-gradient(180deg, rgba(255,255,255,.18) 0%, rgba(248,251,252,.28) 58%, rgba(241,247,250,.42) 100%), linear-gradient(105deg, rgba(255,255,255,.42), rgba(255,255,255,.06) 12%, transparent 78%, rgba(199,224,234,.18)); --surface-filter: blur(10px) saturate(1.04); }
 .svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .top-controls { position: fixed; z-index: 20; top: 10px; right: 12px; display: flex; align-items: center; gap: 6px; }
@@ -184,7 +184,7 @@ button:disabled { cursor: wait; opacity: .65; }
 .game-over h2 { font-size: 22px; margin: 10px 0; }
 .game-over p { color: var(--muted); margin: 5px 0 14px; }
 .game-over p strong { color: var(--ink); }
-.help-dialog { width: min(390px, calc(100vw - 32px)); max-height: 85dvh; overflow: auto; padding: 24px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: rgba(250,251,249,.98); box-shadow: 0 18px 50px rgba(39,74,94,.18); }
+.help-dialog { width: min(390px, calc(100vw - 32px)); max-height: 85dvh; overflow: auto; padding: 24px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: rgba(250,251,249,.98); box-shadow: 0 18px 50px rgba(39,74,94,.18); -webkit-user-select: text; user-select: text; }
 .help-dialog::backdrop { background: rgba(39,49,55,.2); }
 .help-dialog h2 { margin: 0; font-size: 18px; font-weight: 600; }
 .help-dialog h3 { margin: 20px 0 6px; font-size: 13px; font-weight: 600; }
