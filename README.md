@@ -16,6 +16,7 @@ Each logo collides using its real outline instead of a circle. Pieces tip, wedge
 - **Irregular colliders**: every logo is a compound Matter.js body built offline from its outline, with cavities sealed and coverage checked by script
 - **Fixed-step physics**: 60 Hz with 2 substeps, so thin spikes don't tunnel through other pieces
 - **Spill to lose**: there is no height line; the run ends only when a logo actually rolls out over the rim
+- **Shake abilities**: three gentle shakes per run, plus a one-time covered wild shake unlocked at 1,000 points
 - **Custom chain order**: drag the evolution chain into any order; it is saved per variant
 - **Two skins**: line art and watercolor
 - **4 languages**: English, 繁體中文, 简体中文 and 日本語, chosen from your system language

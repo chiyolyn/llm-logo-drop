@@ -67,18 +67,15 @@ const gameCanvas = byId<HTMLCanvasElement>('game-canvas');
 const gameReceiver = gameCanvas.closest<HTMLElement>('.receiver')!;
 const shakeButton = byId<HTMLButtonElement>('shake');
 const shakeCount = byId('shake-count');
-const crazyShakeButton = byId<HTMLButtonElement>('crazy-shake');
 const crazyStart = byId<HTMLButtonElement>('crazy-start');
-const crazyMobileButton = byId<HTMLButtonElement>('crazy-mobile');
-crazyMobileButton.hidden = !debugEnabled;
+const crazyEntryButton = byId<HTMLButtonElement>('crazy-entry');
+crazyEntryButton.hidden = true;
 function updateShake(snapshot: GameSnapshot) {
   const seconds = Math.ceil(snapshot.shakeCooldown / 1000);
   shakeCount.textContent = String(snapshot.shakesLeft);
   shakeButton.disabled = !snapshot.shakeAvailable;
-  crazyShakeButton.disabled = !snapshot.crazyAvailable;
-  crazyMobileButton.disabled = !snapshot.crazyAvailable;
-  crazyShakeButton.hidden = !debugEnabled || !snapshot.crazyUnlocked;
-  crazyMobileButton.hidden = !debugEnabled || !snapshot.crazyUnlocked;
+  crazyEntryButton.disabled = !snapshot.crazyAvailable;
+  crazyEntryButton.hidden = !snapshot.crazyUnlocked;
   const label = snapshot.shaking ? t('shakeInProgress') : seconds > 0 ? t('shakeCooldown', { seconds }) : t('shake', { count: snapshot.shakesLeft });
   shakeButton.setAttribute('aria-label', label);
   shakeButton.title = label;
@@ -320,8 +317,15 @@ async function start() {
         action();
         return;
       }
+      const acceptButton = byId<HTMLButtonElement>('confirm-accept');
+      const requestPermission = () => {
+        game.setMotionPreference('enabled');
+        game.enableMotion();
+      };
+      acceptButton.addEventListener('click', requestPermission, { once: true });
       const enableMotion = await requestConfirm(t('motionTitle'), t('motionMessage'), t('motionEnable'), t('motionButtonOnly'));
-      game.setMotionPreference(enableMotion ? 'enabled' : 'button');
+      acceptButton.removeEventListener('click', requestPermission);
+      if (!enableMotion) game.setMotionPreference('button');
       action();
     };
     chainEditButton.addEventListener('click', () => {
@@ -379,9 +383,8 @@ async function start() {
     };
     byId('restart').addEventListener('click', restart);
     shakeButton.addEventListener('click', () => { void runWithMotionConsent(() => game.requestShake()); });
-    crazyShakeButton.addEventListener('click', () => { void runWithMotionConsent(() => game.requestCrazyShake()); });
+    crazyEntryButton.addEventListener('click', () => { void runWithMotionConsent(() => game.requestCrazyShake()); });
     crazyStart.addEventListener('click', () => game.startCrazyRotation());
-    crazyMobileButton.addEventListener('click', () => { void runWithMotionConsent(() => game.requestCrazyShake()); });
     byId('game-over-restart').addEventListener('click', () => {
       game.reset();
       gameCanvas.focus({ preventScroll: true });
@@ -410,7 +413,7 @@ async function start() {
       const params = new URLSearchParams(location.search);
       if (params.has('reset')) {
         game.reset();
-        game.resetMotionPreferenceForDebug();
+        game.resetMotionPreference();
         updateMute();
         params.delete('reset');
         const url = new URL(location.href);

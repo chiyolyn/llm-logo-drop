@@ -480,7 +480,7 @@ export class LogoGame {
   }
 
   private canCrazyShake() {
-    return this.debugEnabled && !this.gameOver && !this.paused && !this.activeDrop && this.queuedDrops.length === 0
+    return !this.gameOver && !this.paused && !this.activeDrop && this.queuedDrops.length === 0
       && this.score >= CRAZY_UNLOCK_SCORE && !this.crazyUsed
       && this.pieces.size >= 2 && this.shakeStartedAt === null && this.crazyPhase === null;
   }
@@ -622,8 +622,7 @@ export class LogoGame {
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...settings, motionPreference: value })); } catch { /* Storage is optional. */ }
   }
 
-  resetMotionPreferenceForDebug() {
-    if (!this.debugEnabled) return;
+  resetMotionPreference() {
     this.motionPreference = null;
     this.motionRequested = false;
     const settings = (this.readJson(SETTINGS_KEY) as { muted?: boolean; rotationMode?: boolean; motionPreference?: 'enabled' | 'button' } | null) ?? {};
@@ -631,15 +630,20 @@ export class LogoGame {
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* Storage is optional. */ }
   }
 
-  private enableMotion() {
-    if (this.motionPreference !== 'enabled' || this.motionRequested) return;
-    this.motionRequested = true;
+  enableMotion() {
+    if (this.motionPreference !== 'enabled' || this.motionRequested || this.motionEnabled) return;
     const DeviceMotion = globalThis.DeviceMotionEvent as typeof DeviceMotionEvent & { requestPermission?: () => Promise<string> };
     if (!DeviceMotion) return;
     if (DeviceMotion.requestPermission) {
+      this.motionRequested = true;
       void DeviceMotion.requestPermission().then(result => {
+        this.motionRequested = false;
         if (result === 'granted') this.startMotionListening();
-      }).catch(() => { /* Button and keyboard shaking remain available. */ });
+        else this.resetMotionPreference();
+      }).catch(() => {
+        this.motionRequested = false;
+        this.resetMotionPreference();
+      });
     } else this.startMotionListening();
   }
 
